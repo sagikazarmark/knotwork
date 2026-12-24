@@ -43,7 +43,7 @@ dioxus-icons = "0.1.0"
 dioxus-primitives = { version = "0.0.1", git = "https://github.com/DioxusLabs/components", rev = "8db95e8d6e024f3181547100ba74724db0793780", default-features = false, features = ["router"] }
 # Fluent bundles with embedded .ftl resources.
 fluent-bundle = "0.16"
-fluent-langneg = "0.13"
+fluent-langneg = "0.14"
 form_urlencoded = "1"
 # Underlay image sizes from PNG and JPEG headers (already in the tree through
 # resvg/usvg).

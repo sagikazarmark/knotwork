@@ -2,7 +2,7 @@
 
 use alloc::vec::Vec;
 
-use rand_core::RngCore;
+use rand_core::Rng;
 
 use crate::random::below;
 use crate::scaffold::UnionFind;
@@ -39,7 +39,7 @@ pub struct JoinOutcome {
 
 /// Reduces the Strand count of a Grid Design towards one. `knot` must be
 /// the current Knot of `design`.
-pub fn join_strands<R: RngCore>(
+pub fn join_strands<R: Rng>(
     design: &mut Design,
     knot: &Knot,
     policy: &JoinPolicy,
@@ -91,7 +91,7 @@ fn write_orbit(design: &mut Design, orbit: &Orbit, b: Break) -> Result<(), Error
     Ok(())
 }
 
-fn symmetric<R: RngCore>(
+fn symmetric<R: Rng>(
     design: &mut Design,
     ops: &[SymmetryOp],
     passes: u32,

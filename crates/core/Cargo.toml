@@ -18,8 +18,8 @@ std = []
 
 [dependencies]
 libm = { workspace = true }
-rand_chacha = { version = "0.9", default-features = false }
-rand_core = { version = "0.9", default-features = false }
+rand_chacha = { version = "0.10", default-features = false }
+rand_core = { version = "0.10", default-features = false }
 serde = { workspace = true, features = ["alloc"], optional = true }
 
 [dev-dependencies]

@@ -86,7 +86,7 @@ pub use weave::{
 /// construct exactly the generator [`random`] expects.
 pub use rand_chacha::ChaCha8Rng;
 /// Re-exported so callers can seed [`ChaCha8Rng`] without a direct dependency.
-pub use rand_core::{RngCore, SeedableRng};
+pub use rand_core::{Rng as RngCore, SeedableRng};
 
 /// Greatest common divisor (`gcd(0, n) = n`).
 pub fn gcd(a: u64, b: u64) -> u64 {
