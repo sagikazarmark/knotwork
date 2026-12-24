@@ -5,6 +5,15 @@ updates:
     directory: /
     schedule:
       interval: daily
+    ignore:
+      # These releases change the geometry snapshots and stencil cut paths.
+      - dependency-name: kurbo
+        versions: ["=0.13.2"]
+      - dependency-name: i_overlay
+        versions: [">=9.2.0, <=9.4.0"]
+      # Keep the font parser in sync with krilla (ADR 0010).
+      - dependency-name: skrifa
+        versions: [">=0.43.0, <=0.50.0"]
     groups:
       cargo:
         patterns: ["*"]

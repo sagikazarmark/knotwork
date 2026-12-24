@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 use core::ops::RangeInclusive;
 
 use rand_chacha::ChaCha8Rng;
-use rand_core::RngCore;
+use rand_core::Rng;
 
 use crate::design::GridSource;
 use crate::join::{JoinPolicy, join_strands};
@@ -84,7 +84,7 @@ impl RandomSpec {
 }
 
 /// A uniform integer in `0..n` by rejection (deterministic across targets).
-pub(crate) fn below<R: RngCore>(rng: &mut R, n: u32) -> u32 {
+pub(crate) fn below<R: Rng>(rng: &mut R, n: u32) -> u32 {
     assert!(n > 0);
     let threshold = n.wrapping_neg() % n;
     loop {

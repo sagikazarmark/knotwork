@@ -159,8 +159,7 @@ impl Lang {
     /// region as the standard says, an unparsable tag skipped — against the
     /// available languages; `default` when nothing matches.
     fn negotiate(requested: &[impl AsRef<str>], default: Option<Lang>, available: &[Lang]) -> Option<Lang> {
-        use fluent_langneg::{NegotiationStrategy, negotiate_languages};
-        use unic_langid::LanguageIdentifier;
+        use fluent_langneg::{LanguageIdentifier, NegotiationStrategy, negotiate_languages};
         let available_ids: Vec<LanguageIdentifier> =
             available.iter().map(|l| l.tag().parse().expect("a shipped tag parses")).collect();
         let requested: Vec<LanguageIdentifier> = requested
