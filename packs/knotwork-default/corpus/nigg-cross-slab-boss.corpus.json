@@ -1,0 +1,33 @@
+{
+  "id": "knot.corpus.nigg-cross-slab-boss",
+  "title_id": "corpus-nigg-cross-slab-boss-title",
+  "place": "Nigg, Easter Ross",
+  "region": "pictish",
+  "date_range": [750, 850],
+  "object": {
+    "kind": "stone",
+    "catalogue_no": "the Nigg cross-slab",
+    "location": "Nigg Old Church, Easter Ross"
+  },
+  "citation": {
+    "author": "J. Romilly Allen and Joseph Anderson",
+    "title": "The Early Christian Monuments of Scotland",
+    "year": "1903",
+    "locator": "Part III, Nigg (Ross-shire)",
+    "publisher": "Edinburgh: Society of Antiquaries of Scotland"
+  },
+  "see_also": [
+    {
+      "author": "A. Åström and C. Åström",
+      "title": "Circular knotworks consisting of pattern no. 295: a mathematical approach",
+      "year": "2011",
+      "locator": "Journal of Mathematics and the Arts 5(4), pp. 185–197",
+      "url": "https://doi.org/10.1080/17513472.2011.631460"
+    }
+  ],
+  "image_licence_note": "No image of the object is included in this pack, and none ever will be. The slab is displayed in Nigg Old Church; the 1903 corpus figures it. The Design is our own schematic work, released under CC0-1.0; it conveys no rights in the object or in any photograph of it.",
+  "reconstruction_notes": "Schematic: a Polar disc of 8 sectors and 2 rings standing for the circular knotwork of the slab's bosses. Åström & Åström analyse those as Allen & Anderson's pattern No. 295; this Design does not reproduce No. 295, and its sector and ring counts are not taken from the stone. Date range approximate.",
+  "reconstruction_confidence": "schematic",
+  "design": "corpus/nigg-cross-slab-boss.knot",
+  "tags": ["stone", "pictish", "cross-slab", "circular"]
+}

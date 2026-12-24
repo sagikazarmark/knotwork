@@ -1,0 +1,290 @@
+{
+  "format": "knot-pack",
+  "format_version": "1.0.0",
+  "id": "knot.default",
+  "name": "Knotwork default pack",
+  "version": "1.0.0",
+  "author": "The Knotwork contributors",
+  "licence": "CC0-1.0",
+  "description": "The six-step lesson flow, Mercat-style exercises, schematic historical corpus entries with citations, and J. Romilly Allen's eight elementary knots. No images.",
+  "languages": ["en", "cy", "de", "es", "fr", "hu", "it"],
+  "templates": [
+    {
+      "file": "templates/plait-4x6.knot",
+      "id": "knot.plait.4x6",
+      "title_id": "template-plait-4x6",
+      "description_id": "template-plait-4x6-desc",
+      "category": "plait",
+      "tags": ["lesson"]
+    },
+    {
+      "file": "templates/plait-5x7.knot",
+      "id": "knot.plait.5x7",
+      "title_id": "template-plait-5x7",
+      "description_id": "template-plait-5x7-desc",
+      "category": "plait",
+      "tags": ["lesson"]
+    },
+    {
+      "file": "templates/plait-6x9.knot",
+      "id": "knot.plait.6x9",
+      "title_id": "template-plait-6x9",
+      "description_id": "template-plait-6x9-desc",
+      "category": "plait",
+      "tags": ["lesson"]
+    },
+    {
+      "file": "templates/plait-6x6.knot",
+      "id": "knot.plait.6x6",
+      "title_id": "template-plait-6x6",
+      "description_id": "template-plait-6x6-desc",
+      "category": "plait",
+      "tags": ["lesson"]
+    },
+    {
+      "file": "templates/allen-1.knot",
+      "id": "knot.allen.1",
+      "title_id": "template-allen-1",
+      "description_id": "template-allen-1-desc",
+      "category": "border",
+      "tags": ["allen", "elementary-knot"],
+      "repeat": 2,
+      "unverified": true,
+      "notes": "Break positions read from Allen's figures or assumed; verify against the plates before freezing counts."
+    },
+    {
+      "file": "templates/allen-2.knot",
+      "id": "knot.allen.2",
+      "title_id": "template-allen-2",
+      "description_id": "template-allen-2-desc",
+      "category": "border",
+      "tags": ["allen", "elementary-knot"],
+      "repeat": 3,
+      "unverified": true,
+      "notes": "Break positions read from Allen's figures or assumed; verify against the plates before freezing counts."
+    },
+    {
+      "file": "templates/allen-3.knot",
+      "id": "knot.allen.3",
+      "title_id": "template-allen-3",
+      "description_id": "template-allen-3-desc",
+      "category": "border",
+      "tags": ["allen", "elementary-knot"],
+      "repeat": 3,
+      "notes": "Recipe from Allen's text; counts frozen as fixtures."
+    },
+    {
+      "file": "templates/allen-4.knot",
+      "id": "knot.allen.4",
+      "title_id": "template-allen-4",
+      "description_id": "template-allen-4-desc",
+      "category": "border",
+      "tags": ["allen", "elementary-knot"],
+      "repeat": 3,
+      "unverified": true,
+      "notes": "Break positions read from Allen's figures or assumed; verify against the plates before freezing counts."
+    },
+    {
+      "file": "templates/allen-5.knot",
+      "id": "knot.allen.5",
+      "title_id": "template-allen-5",
+      "description_id": "template-allen-5-desc",
+      "category": "border",
+      "tags": ["allen", "elementary-knot"],
+      "repeat": 3,
+      "unverified": true,
+      "notes": "Break positions read from Allen's figures or assumed; verify against the plates before freezing counts."
+    },
+    {
+      "file": "templates/allen-6.knot",
+      "id": "knot.allen.6",
+      "title_id": "template-allen-6",
+      "description_id": "template-allen-6-desc",
+      "category": "border",
+      "tags": ["allen", "elementary-knot"],
+      "repeat": 2,
+      "notes": "Recipe from Allen's text; counts frozen as fixtures."
+    },
+    {
+      "file": "templates/allen-7.knot",
+      "id": "knot.allen.7",
+      "title_id": "template-allen-7",
+      "description_id": "template-allen-7-desc",
+      "category": "border",
+      "tags": ["allen", "elementary-knot"],
+      "repeat": 2,
+      "unverified": true,
+      "notes": "Break positions read from Allen's figures or assumed; verify against the plates before freezing counts."
+    },
+    {
+      "file": "templates/allen-8.knot",
+      "id": "knot.allen.8",
+      "title_id": "template-allen-8",
+      "description_id": "template-allen-8-desc",
+      "category": "border",
+      "tags": ["allen", "elementary-knot"],
+      "repeat": 2,
+      "unverified": true,
+      "notes": "Break positions read from Allen's figures or assumed; verify against the plates before freezing counts."
+    }
+  ],
+  "lessons": [
+    {
+      "file": "lessons/default-six-step.lesson.json"
+    }
+  ],
+  "exercises": [
+    {
+      "file": "exercises/strings-12x9.exercise.json"
+    },
+    {
+      "file": "exercises/strings-4x5.exercise.json"
+    },
+    {
+      "file": "exercises/strings-triangle-3.exercise.json"
+    },
+    {
+      "file": "exercises/graph-crossings.exercise.json"
+    },
+    {
+      "file": "exercises/trefoil-from-square.exercise.json"
+    },
+    {
+      "file": "exercises/tailor-4x4.exercise.json"
+    },
+    {
+      "file": "exercises/copy-allen-6.exercise.json"
+    }
+  ],
+  "corpus": [
+    {
+      "file": "corpus/lindisfarne-f26v-panel-1.corpus.json"
+    },
+    {
+      "file": "corpus/aberlemno-3-cross-shaft.corpus.json"
+    },
+    {
+      "file": "corpus/nigg-cross-slab-boss.corpus.json"
+    },
+    {
+      "file": "corpus/hilton-of-cadboll-frame.corpus.json"
+    },
+    {
+      "file": "corpus/govan-stones-panel.corpus.json"
+    }
+  ],
+  "i18n": [
+    {
+      "lang": "en",
+      "file": "i18n/en/template.ftl"
+    },
+    {
+      "lang": "en",
+      "file": "i18n/en/lesson.ftl"
+    },
+    {
+      "lang": "en",
+      "file": "i18n/en/exercise.ftl"
+    },
+    {
+      "lang": "en",
+      "file": "i18n/en/corpus.ftl"
+    },
+    {
+      "lang": "cy",
+      "file": "i18n/cy/template.ftl"
+    },
+    {
+      "lang": "cy",
+      "file": "i18n/cy/lesson.ftl"
+    },
+    {
+      "lang": "cy",
+      "file": "i18n/cy/exercise.ftl"
+    },
+    {
+      "lang": "cy",
+      "file": "i18n/cy/corpus.ftl"
+    },
+    {
+      "lang": "de",
+      "file": "i18n/de/template.ftl"
+    },
+    {
+      "lang": "de",
+      "file": "i18n/de/lesson.ftl"
+    },
+    {
+      "lang": "de",
+      "file": "i18n/de/exercise.ftl"
+    },
+    {
+      "lang": "de",
+      "file": "i18n/de/corpus.ftl"
+    },
+    {
+      "lang": "es",
+      "file": "i18n/es/template.ftl"
+    },
+    {
+      "lang": "es",
+      "file": "i18n/es/lesson.ftl"
+    },
+    {
+      "lang": "es",
+      "file": "i18n/es/exercise.ftl"
+    },
+    {
+      "lang": "es",
+      "file": "i18n/es/corpus.ftl"
+    },
+    {
+      "lang": "fr",
+      "file": "i18n/fr/template.ftl"
+    },
+    {
+      "lang": "fr",
+      "file": "i18n/fr/lesson.ftl"
+    },
+    {
+      "lang": "fr",
+      "file": "i18n/fr/exercise.ftl"
+    },
+    {
+      "lang": "fr",
+      "file": "i18n/fr/corpus.ftl"
+    },
+    {
+      "lang": "hu",
+      "file": "i18n/hu/template.ftl"
+    },
+    {
+      "lang": "hu",
+      "file": "i18n/hu/lesson.ftl"
+    },
+    {
+      "lang": "hu",
+      "file": "i18n/hu/exercise.ftl"
+    },
+    {
+      "lang": "hu",
+      "file": "i18n/hu/corpus.ftl"
+    },
+    {
+      "lang": "it",
+      "file": "i18n/it/template.ftl"
+    },
+    {
+      "lang": "it",
+      "file": "i18n/it/lesson.ftl"
+    },
+    {
+      "lang": "it",
+      "file": "i18n/it/exercise.ftl"
+    },
+    {
+      "lang": "it",
+      "file": "i18n/it/corpus.ftl"
+    }
+  ]
+}

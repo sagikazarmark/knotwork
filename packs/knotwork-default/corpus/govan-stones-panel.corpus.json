@@ -1,0 +1,34 @@
+{
+  "id": "knot.corpus.govan-stones-panel",
+  "title_id": "corpus-govan-stones-panel-title",
+  "place": "Govan, Glasgow",
+  "region": "scottish",
+  "date_range": [800, 1099],
+  "object": {
+    "kind": "stone",
+    "catalogue_no": "the Govan Stones (stone not identified)",
+    "location": "Govan Old Parish Church, Glasgow"
+  },
+  "citation": {
+    "author": "Rachel Antonsen and Laura Taalman",
+    "title": "Categorizing Celtic Knot Designs",
+    "year": "2021",
+    "locator": "Proceedings of Bridges 2021, pp. 87–94, p. 93 (\"the govan stone pattern\")",
+    "publisher": "Tessellations Publishing",
+    "url": "https://archive.bridgesmathart.org/2021/bridges2021-87.html"
+  },
+  "see_also": [
+    {
+      "author": "J. Romilly Allen and Joseph Anderson",
+      "title": "The Early Christian Monuments of Scotland",
+      "year": "1903",
+      "locator": "Part III, Govan (Lanarkshire)",
+      "publisher": "Edinburgh: Society of Antiquaries of Scotland"
+    }
+  ],
+  "image_licence_note": "No image of the object is included in this pack, and none ever will be. The Govan Stones are displayed at Govan Old Parish Church, Glasgow. The Design is our own schematic work, released under CC0-1.0; it conveys no rights in the object or in any photograph of it.",
+  "reconstruction_notes": "Schematic, and a teaching example: Antonsen & Taalman cite \"the govan stone pattern\" as a design whose crossings were chosen so that the weave does not alternate. This 6 × 4 panel shows the idea — two Crossings carry a Flip, so the Validity is Non-alternating — but neither the stone nor the panel was identified, and nothing here is traced from it. Date range (9th–11th century) approximate.",
+  "reconstruction_confidence": "schematic",
+  "design": "corpus/govan-stones-panel.knot",
+  "tags": ["stone", "scottish", "non-alternating"]
+}

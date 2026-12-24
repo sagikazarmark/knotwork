@@ -1,0 +1,28 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "tool",
+  "id": "v_tool_60_6",
+  "name": "V-tool 60° × 6 mm (lime)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "kind": "v_tool",
+    "width": {
+      "value": 6,
+      "unit": "mm"
+    },
+    "angle_deg": 60,
+    "min_gap": {
+      "value": 2.5,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "min_radius": {
+      "value": 3,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "notes": ["fab-note-tool-oak-gap"]
+  }
+}

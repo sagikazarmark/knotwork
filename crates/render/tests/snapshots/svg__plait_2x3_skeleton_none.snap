@@ -1,0 +1,16 @@
+---
+source: crates/render/tests/svg.rs
+expression: svg
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="18.9mm" height="28.9mm" viewBox="0 0 18.9 28.9" version="1.1">
+ <title>Celtic knot — 2×3 grid, 1 strand, 7 crossings</title>
+ <desc>alternating; width 3 mm, gap 1.5 mm; view skeleton</desc>
+ <rect id="background" width="18.9" height="28.9" fill="#ffffff"/>
+ <g id="layer-strands" inkscape:groupmode="layer" inkscape:label="Strands" fill="none" stroke="#e69f00" stroke-width="0.35" stroke-linecap="round" stroke-linejoin="round">
+  <g id="strand-0">
+   <title>Strand 1</title>
+   <path d="M 9.45 4.45 L 14.45 9.45 C 15.82 10.82 16.95 12.513 16.95 14.45 C 16.95 16.387 15.82 18.08 14.45 19.45 L 9.45 24.45 C 8.08 25.82 6.387 26.95 4.45 26.95 L 1.95 26.95 L 1.95 24.45 C 1.95 22.513 3.08 20.82 4.45 19.45 L 14.45 9.45 C 15.82 8.08 16.95 6.387 16.95 4.45 L 16.95 1.95 L 14.45 1.95 C 12.513 1.95 10.82 3.08 9.45 4.45 L 4.45 9.45 C 3.08 10.82 1.95 12.513 1.95 14.45 C 1.95 16.387 3.08 18.08 4.45 19.45 L 9.45 24.45 C 10.82 25.82 12.513 26.95 14.45 26.95 L 16.95 26.95 L 16.95 24.45 C 16.95 22.513 15.82 20.82 14.45 19.45 L 4.45 9.45 C 3.08 8.08 1.95 6.387 1.95 4.45 L 1.95 1.95 L 4.45 1.95 C 6.387 1.95 8.08 3.08 9.45 4.45 Z"/>
+  </g>
+ </g>
+</svg>

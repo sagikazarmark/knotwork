@@ -1,0 +1,257 @@
+/* Tailwind CSS 4 + daisyUI 5 input for knotwork-studio. `npm run css`
+   (and `dx`, which autodetects this file) compiles it to assets/tailwind.css,
+   the app's ONE stylesheet, bundled by ui/mod.rs with asset!(). Nothing else
+   is linked at runtime (CSP: style-src-elem 'self').
+
+   Cascade layers, lowest first for normal declarations. Keep overrides normal:
+   !important reverses layer precedence and can defeat accessibility rules.
+
+     theme        Tailwind's design tokens and daisyUI's theme variables.
+     base         Tailwind Preflight (the element reset).
+     knot         Studio layout, the canvas, rulers, SVG overlays and cursors.
+     components   Tailwind's layer for `@layer components` additions (none
+                  yet). daisyUI 5 itself emits its component classes into
+                  `utilities` as the sublayer `daisyui.l1.l2.l3`, beneath
+                  the plain utilities, so `btn` and `p-2` both beat `knot`.
+     utilities    Tailwind utilities (scanned from ./src), daisyUI and scoped
+                  adjustments to framework controls and responsive behaviour.
+     knot-a11y    Rules that must beat the framework: the focus ring, the
+                  contrast adapter for daisyUI's controls, the high-contrast
+                  and dyslexia presets, reduced motion and the 44 px coarse
+                  targets.
+
+   Unlayered app CSS is not allowed. */
+@layer theme, base, knot, components, utilities, knot-a11y;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+
+/* Import the readers separately so daisyUI omits :root:has() scroll-lock
+   setters from its components. The focus manager supplies the state below. */
+@import "daisyui/base/rootscrolllock.css";
+@import "daisyui/base/rootscrollgutter.css";
+
+@import "./assets/knot.css" layer(knot);
+/* Each surface declares its own knot layout and utilities adjustments. */
+@import "./assets/knot-dialogs.css";
+@import "./assets/knot-creation.css";
+@import "./assets/knot-studio.css";
+@import "./assets/knot-a11y.css" layer(knot-a11y);
+
+/* Knotwork Studio's tokens as Tailwind colours, so the utilities exist:
+   text-knot-muted, border-knot-border, border-knot-control, bg-knot-accent-bg,
+   outline-knot-focus, bg-knot-ruler, bg-knot-canvas. `inline` emits the
+   var() directly, so each resolves under the active data-theme. */
+@theme inline {
+  --color-knot-muted: var(--knot-fg-muted);
+  --color-knot-border: var(--knot-border);
+  --color-knot-control: var(--knot-control-border);
+  --color-knot-accent-bg: var(--knot-accent-bg);
+  --color-knot-focus: var(--knot-focus);
+  --color-knot-ruler: var(--knot-ruler);
+  --color-knot-canvas: var(--knot-canvas-bg);
+  --color-knot-editor-ink: var(--knot-editor-ink);
+  --color-knot-editor-muted: var(--knot-editor-muted);
+  --color-knot-editor-surface: var(--knot-editor-surface);
+  --color-knot-editor-selection: var(--knot-editor-selection);
+  --color-knot-editor-focus: var(--knot-editor-focus);
+  --color-knot-editor-guide: var(--knot-editor-guide);
+  --color-knot-editor-danger: var(--knot-editor-danger);
+}
+
+/* Only the app's own source is scanned for class names. Class names must be
+   complete literals in Rust; dynamic variants are written out in
+   full or safelisted with `@source inline()`. */
+@source "./src";
+
+/* Reserve a clear text-to-caret gap at every select size, including w-auto.
+   Plain utilities outrank daisyUI's size variants. */
+@layer utilities {
+  select.select:not([multiple]) { padding-inline-end: 2.5rem; }
+  /* Use readable type even on daisyUI's compact control sizes. */
+  :where(.knot-output-frame, .studio-inspector-body, .creation-dialog, .studio-header, .home-header)
+    :is(.input, .select, .btn, .label, .fieldset-legend) { font-size: .94rem; }
+}
+
+/* daisyUI 5 from node_modules (package.json beside this file). The built-in
+   themes are off; Knotwork Studio ships its own three, selected by `data-theme`
+   on <html>. A theme block accepts arbitrary custom properties, so Knotwork Studio's
+   own tokens that daisyUI has no slot for ride along. */
+@plugin "daisyui" {
+  themes: false;
+  /* Exclude unused sibling selectors and root :has() rules: a single
+     crossing edit would otherwise invalidate the entire canvas. */
+  exclude: fab, stack, toggle, rootscrolllock, rootscrollgutter;
+}
+/* Knotwork Studio renders native input toggles, not daisyUI's icon-wrapper variant. */
+@plugin "./scripts/input-toggle.mjs";
+
+@layer base {
+  /* An empty custom property enables the var(--page-scroll-lock) declarations. */
+  :root.knot-modal-open { --page-scroll-lock: ; }
+}
+
+@plugin "daisyui/theme" {
+  themecontroller: false;
+  name: "knot-light";
+  default: true;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f6f4;
+  --color-base-300: #ececea;
+  --color-base-content: #1b1b1f;
+  --color-primary: #0b5cad;
+  --color-primary-content: #ffffff;
+  --color-secondary: #55565f;
+  --color-secondary-content: #ffffff;
+  --color-accent: #0b5cad;
+  --color-accent-content: #ffffff;
+  --color-neutral: #1b1b1f;
+  --color-neutral-content: #ffffff;
+  --color-info: #3a3f99;
+  --color-info-content: #ffffff;
+  --color-success: #17663a;
+  --color-success-content: #ffffff;
+  --color-warning: #8a5300;
+  --color-warning-content: #ffffff;
+  --color-error: #9b1c1c;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.3rem;
+  --radius-field: 0.3rem;
+  --radius-box: 0.6rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+
+  /* Knotwork Studio tokens without a daisyUI slot. */
+  --knot-fg-muted: #55565f;
+  --knot-border: #d4d4d8;
+  --knot-control-border: #7c7c86;
+  --knot-accent-bg: #e3eefa;
+  --knot-focus: #b4006e;
+  --knot-ruler: #ececea;
+  --knot-canvas-bg: #e9e9e6;
+  --knot-ruler-tick: #76767e;
+  --knot-editor-ink: #4a4a52;
+  --knot-editor-muted: #76767e;
+  --knot-editor-surface: #ffffff;
+  --knot-editor-selection: #0b5cad;
+  --knot-editor-focus: #b4006e;
+  --knot-editor-guide: #007f99;
+  --knot-editor-danger: #b91c32;
+}
+
+/* UI surfaces only. The Document's background, ribbons and preview colours
+   remain explicit Scene colours; never invert or recolour rendered artwork. */
+@plugin "daisyui/theme" {
+  themecontroller: false;
+  name: "knot-dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+
+  --color-base-100: #22252b;
+  --color-base-200: #191c21;
+  --color-base-300: #30343c;
+  --color-base-content: #f0f1f4;
+  --color-primary: #8ac4ff;
+  --color-primary-content: #102942;
+  --color-secondary: #c0bddb;
+  --color-secondary-content: #242238;
+  --color-accent: #8ac4ff;
+  --color-accent-content: #102942;
+  --color-neutral: #c4cad4;
+  --color-neutral-content: #191c21;
+  --color-info: #b3b8ff;
+  --color-info-content: #23244a;
+  --color-success: #86d8a6;
+  --color-success-content: #123322;
+  --color-warning: #f5ca7e;
+  --color-warning-content: #3b290d;
+  --color-error: #ffaaaa;
+  --color-error-content: #491919;
+
+  --radius-selector: 0.3rem;
+  --radius-field: 0.3rem;
+  --radius-box: 0.6rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+
+  --knot-fg-muted: #b6bdc9;
+  --knot-border: #505762;
+  --knot-control-border: #858e9e;
+  --knot-accent-bg: #233f5c;
+  --knot-focus: #ff92cf;
+  --knot-ruler: #252a32;
+  --knot-canvas-bg: #12151a;
+  --knot-ruler-tick: #a2abba;
+  --knot-editor-ink: #e0e5ed;
+  --knot-editor-muted: #a2abba;
+  --knot-editor-surface: #22252b;
+  --knot-editor-selection: #8ac4ff;
+  --knot-editor-focus: #ff92cf;
+  --knot-editor-guide: #7bd8ec;
+  --knot-editor-danger: #ffaaaa;
+}
+
+/* High contrast: black, white, yellow and blue. */
+@plugin "daisyui/theme" {
+  themecontroller: false;
+  name: "knot-hc";
+  default: false;
+  color-scheme: light;
+
+  --color-base-100: #ffffff;
+  --color-base-200: #ffffff;
+  --color-base-300: #ffffff;
+  --color-base-content: #000000;
+  --color-primary: #0033cc;
+  --color-primary-content: #ffffff;
+  --color-secondary: #000000;
+  --color-secondary-content: #ffffff;
+  --color-accent: #0033cc;
+  --color-accent-content: #ffffff;
+  --color-neutral: #000000;
+  --color-neutral-content: #ffffff;
+  --color-info: #0033cc;
+  --color-info-content: #ffffff;
+  --color-success: #005a1e;
+  --color-success-content: #ffffff;
+  --color-warning: #000000;
+  --color-warning-content: #ffff00;
+  --color-error: #9b1c1c;
+  --color-error-content: #ffffff;
+
+  --radius-selector: 0.3rem;
+  --radius-field: 0.3rem;
+  --radius-box: 0.6rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+
+  --knot-fg-muted: #000000;
+  --knot-border: #000000;
+  --knot-control-border: #000000;
+  --knot-accent-bg: #ffff00;
+  --knot-focus: #0000c8;
+  --knot-ruler: #ffffff;
+  --knot-canvas-bg: #ffffff;
+  --knot-ruler-tick: #000000;
+  --knot-editor-ink: #000000;
+  --knot-editor-muted: #000000;
+  --knot-editor-surface: #ffffff;
+  --knot-editor-selection: #0033cc;
+  --knot-editor-focus: #0000c8;
+  --knot-editor-guide: #0033cc;
+  --knot-editor-danger: #9b1c1c;
+}

@@ -1,0 +1,16 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "aida_16",
+  "name": "Aida 16 count",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "fabric",
+    "laser": "allowed",
+    "fabric": {
+      "count_per_in": 16
+    }
+  }
+}

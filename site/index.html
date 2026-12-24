@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knotwork · Design and print Celtic knotwork</title>
+  <meta name="description" content="Make a Celtic knot, fit it to your workpiece and print it at actual size. Try five editable patterns in a free, open-source browser editor.">
+  <link rel="canonical" href="https://knotwork.cc/">
+  <link rel="icon" href="knot.svg">
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="knot.svg" width="38" height="38" alt="">Knotwork</a>
+    <nav aria-label="Main">
+      <a href="#patterns">Patterns</a>
+      <a href="#lesson">Tutorial</a>
+      <a href="#downloads">Downloads</a>
+      <a href="https://studio.knotwork.cc/help">Help</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro wrap" aria-labelledby="title">
+      <div class="pitch">
+        <h1 id="title">Design your own Celtic knot.</h1>
+        <p>
+          <span class="finished">Tap a dot in Studio to turn the weave. Print to fit your workpiece.</span>
+          <span class="centrelines" id="studio-view">In Studio, choose <b>View → Skeleton</b> to see the centrelines.</span>
+        </p>
+      </div>
+      <figure class="proof">
+        <div class="plate">
+          <img class="finished" src="patterns/tidepool.svg" width="540" height="540" fetchpriority="high" alt="Tidepool, a rosette of six interwoven blue, green and gold strands">
+          <img class="centrelines" src="patterns/skeleton.svg" width="540" height="540" alt="The same rosette drawn along the centre of each strand">
+        </div>
+        <figcaption>
+          <fieldset>
+            <legend>View Tidepool</legend>
+            <label><input type="radio" name="view" checked>Finished</label>
+            <label><input type="radio" name="view" id="lines" aria-describedby="studio-view">Centrelines</label>
+          </fieldset>
+          <span class="caption"><b>Tidepool</b> <span><span class="boundary"><span>Finished </span>artwork:</span> <span class="size">67.48 × 67.48 mm</span></span></span>
+          <div class="preview-error" hidden>
+            <span role="status"></span>
+            <button type="button">Retry</button>
+          </div>
+        </figcaption>
+      </figure>
+      <div class="launch">
+        <div class="actions">
+          <a class="button" href="https://studio.knotwork.cc/#example=tidepool">Edit Tidepool in Studio
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+          </a>
+          <a href="patterns/tidepool.knot" download="Tidepool.knot" aria-label="Download .knot for Tidepool">Download .knot</a>
+        </div>
+        <p class="note">Free and open source. No account needed.</p>
+      </div>
+    </section>
+    <section class="gallery" id="patterns" aria-labelledby="patterns-title">
+      <div class="wrap">
+        <h2 id="patterns-title">Patterns to make your own</h2>
+        <p>Each size measures the finished artwork from the outer edges of the ribbons. Resize a copy in Studio or download the editable <b>.knot</b> file.</p>
+        <div class="samples">
+          <article>
+            <img src="patterns/seal.svg" loading="lazy" width="320" height="320" alt="A copper trefoil threaded through a gold ring">
+            <h3>Copper seal</h3>
+            <div class="size">68.59 × 65.36 mm</div>
+            <p>Trace the copper trefoil for a leather stamp.</p>
+            <div class="actions"><a href="https://studio.knotwork.cc/#example=seal">Edit Copper seal</a><a href="patterns/seal.knot" download="Copper seal.knot" aria-label="Download .knot for Copper seal">Download .knot</a></div>
+          </article>
+          <article>
+            <img src="patterns/frame.svg" loading="lazy" width="320" height="320" alt="A square woven frame with a clear centre">
+            <h3>Bookplate</h3>
+            <div class="size">78.64 × 78.64 mm</div>
+            <p>Frame a name or initials in a book.</p>
+            <div class="actions"><a href="https://studio.knotwork.cc/#example=frame">Edit Bookplate</a><a href="patterns/frame.knot" download="Bookplate.knot" aria-label="Download .knot for Bookplate">Download .knot</a></div>
+          </article>
+          <article>
+            <img src="patterns/tile.svg" loading="lazy" width="320" height="320" alt="Nine blue strands folded into a square tile">
+            <h3>Porcelain</h3>
+            <div class="size">49.09 × 49.09 mm</div>
+            <p>Recolour the interlocking loops for a tile.</p>
+            <div class="actions"><a href="https://studio.knotwork.cc/#example=tile">Edit Porcelain</a><a href="patterns/tile.knot" download="Porcelain.knot" aria-label="Download .knot for Porcelain">Download .knot</a></div>
+          </article>
+          <article class="band">
+            <img src="patterns/vine.svg" loading="lazy" width="1200" height="300" alt="A long green and ochre braid with repeating pointed turns">
+            <div>
+              <h3>Vine border</h3>
+              <div class="size">120.15 × 30.15 mm</div>
+              <p>Fit the plait to a box lid. Print a transfer sheet to trace the edges onto wood.</p>
+              <div class="actions"><a href="https://studio.knotwork.cc/#example=vine">Edit Vine border</a><a href="patterns/vine.knot" download="Vine border.knot" aria-label="Download .knot for Vine border">Download .knot</a></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section class="lesson wrap" id="lesson" aria-labelledby="lesson-title">
+      <h2 id="lesson-title">Your first knot in two minutes</h2>
+      <p>Join two strands with a single turn, then print an 80 mm square motif.</p>
+      <ol>
+        <li>
+          <div>
+            <h3>Create a 4 × 4 Grid</h3>
+            <p>Choose <b>Create a Document → Grid</b>. Set both columns and rows to <b>4</b>, then choose <b>Create Document</b>.</p>
+            <p>Studio draws the starting weave for you. Look for <b>4 Strands</b> below the drawing.</p>
+            <a class="button" href="https://studio.knotwork.cc/" target="_blank" rel="noopener">Open Studio in a new tab</a>
+          </div>
+          <figure>
+            <svg class="grid-view" viewBox="286 220 474 474" role="img" aria-label="Starting Grid. The blue circle marks the third dot from the left on the middle row.">
+              <image href="images/start.png" width="1330" height="840"/>
+            </svg>
+            <figcaption><a href="images/start.png" target="_blank" rel="noopener">Full starting Grid (new tab)</a></figcaption>
+          </figure>
+        </li>
+        <li>
+          <div>
+            <h3>Turn one crossing</h3>
+            <p>With <b>Break</b> selected, tap the <b>third dot from the left on the middle row</b> once. The blue circle in the picture marks row 4, column 3. Studio’s cursor may start elsewhere.</p>
+            <p>Two bends should replace the crossing here. Select the strand count below the drawing to see both counts in <b>Analysis</b>.</p>
+            <details>
+              <summary>Using a keyboard</summary>
+              <p>Focus the drawing. Press <b>Ctrl+Home</b> (<b>Command+Home</b> on Mac) to return to the first dot. Check for <b>row 1, column 1</b>, then press Down three times, Right once and Enter.</p>
+            </details>
+          </div>
+          <figure>
+            <div class="comparison">
+              <div>
+                <b>Before</b>
+                <svg viewBox="461 336 240 240" role="img" aria-label="The yellow strand crosses over the gold strand at the marked dot.">
+                  <image href="images/start.png" width="1330" height="840"/>
+                </svg>
+                4 Strands<br>24 Crossings
+              </div>
+              <div>
+                <b>After</b>
+                <svg viewBox="461 336 240 240" role="img" aria-label="Two gold bends face each other above and below a short horizontal line.">
+                  <image href="images/break.png" width="1330" height="840"/>
+                </svg>
+                3 Strands<br>23 Crossings
+              </div>
+            </div>
+            <figcaption><a href="images/break.png" target="_blank" rel="noopener">Full result in Studio (new tab)</a></figcaption>
+          </figure>
+          <p class="retry">Turn in the wrong place? Choose <b>Undo</b> until you see the original weave with <b>4 Strands</b> and <b>24 Crossings</b>. Try row 4, column 3 again.</p>
+        </li>
+        <li>
+          <div>
+            <h3>Fit the artwork</h3>
+            <p>Choose <b>Export → Print</b>. Set <b>Size by</b> to <b>Finished artwork</b> and <b>Longest side</b> to <b>80&nbsp;mm</b>. Choose A4 and leave the scale bar on.</p>
+            <p>Check both sizes in the proof. The Grid extends beyond the ribbons, so it’s slightly larger.</p>
+            <dl class="proof-sizes">
+              <div><dt>Construction Grid</dt><dd>82.95 × 82.95 mm</dd></div>
+              <div><dt>Finished artwork</dt><dd>80 × 80 mm</dd></div>
+            </dl>
+            <p>Look for <b>Fits one page</b> at the bottom.</p>
+          </div>
+          <figure class="print-view">
+            <svg viewBox="238 246 394 120" role="img" aria-label="Print settings: Size by Finished artwork, Longest side 80 mm.">
+              <image href="images/print.png" width="1330" height="840"/>
+            </svg>
+            <svg class="proof-rows" viewBox="640 173 453 65" aria-hidden="true">
+              <image href="images/print.png" width="1330" height="840"/>
+            </svg>
+            <svg viewBox="231 754 318 32" role="img" aria-label="Design 80 × 80 mm. Fits one page.">
+              <image href="images/print.png" width="1330" height="840"/>
+            </svg>
+            <figcaption><a href="images/print.png" target="_blank" rel="noopener">Full print proof (new tab)</a></figcaption>
+          </figure>
+        </li>
+        <li>
+          <div>
+            <h3>Print at actual size</h3>
+            <p>Choose <b>Download PDF</b>. In your PDF viewer, print at <b>100%</b> or <b>Actual size</b>. Turn off “Fit to page”.</p>
+            <a href="first-knot.pdf">Compare with the 80 mm motif (PDF)</a>
+          </div>
+          <p>Measure the bar on the printed page. It should be <b>100 mm</b> long. If it’s off, check the paper size and scaling before tracing the design.</p>
+        </li>
+      </ol>
+    </section>
+    <section class="resources" id="downloads" aria-labelledby="downloads-title">
+      <div class="wrap">
+        <h2 id="downloads-title">Downloads and guides</h2>
+        <p>Keep an editable copy with <b>Document → Save</b> or <b>Download</b>. Clearing your browser data can erase autosaves.</p>
+        <div class="guides">
+          <nav aria-labelledby="files-title">
+            <h3 id="files-title">Pattern files</h3>
+            <a href="patterns/tidepool.knot" download>Editable Tidepool (.knot)</a>
+            <a href="patterns/tidepool.svg" download>Finished Tidepool (SVG)</a>
+            <a href="#patterns">More .knot files: Copper seal, Bookplate, Porcelain and Vine border</a>
+            <a href="first-knot.pdf" download>80 mm tutorial motif (PDF)</a>
+          </nav>
+          <nav aria-labelledby="learn-title">
+            <h3 id="learn-title">Learn Studio</h3>
+            <a href="https://studio.knotwork.cc/">Studio home</a>
+            <a href="https://studio.knotwork.cc/help">Editor help and shortcuts</a>
+            <a href="https://studio.knotwork.cc/learn">Lessons and exercises</a>
+            <a href="https://studio.knotwork.cc/templates">More templates</a>
+          </nav>
+        </div>
+        <h3>Work offline</h3>
+        <p>Open Studio while connected and wait for <b>Offline ready</b> in Settings. You can then reopen Studio in the same browser without a connection.</p>
+        <a class="offline" href="https://studio.knotwork.cc/">Open Knotwork Studio</a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">Knotwork · MIT or Apache 2.0 · Patterns CC0</footer>
+</body>
+</html>

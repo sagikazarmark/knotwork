@@ -1,0 +1,41 @@
+[package]
+name = "knotwork-geom"
+description = "Celtic knotwork geometry: centrelines, ribbons, cusps, under-gaps and true cut geometry from a Knotwork and a Style"
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["std"]
+std = ["knotwork-core/std", "kurbo/std"]
+layout-profile = ["std"]
+serde = ["dep:serde", "knotwork-core/serde", "kurbo/serde"]
+
+[dependencies]
+knotwork-core = { workspace = true }
+# 0.13.2 changes Bézier offsets in the geometry and SVG fixtures.
+kurbo = { version = "=0.13.1", default-features = false, features = ["libm"] }
+libm = "0.2"
+# 9.2 changed intersection rounding, altering stencil cut paths.
+i_overlay = { version = "=9.1.0", default-features = false }
+serde = { version = "1", default-features = false, features = ["derive", "alloc"], optional = true }
+
+[dev-dependencies]
+insta = { version = "1", features = ["json"] }
+# Test-only back edge: omit it from the published manifest so geom can
+# publish before render, which depends on geom.
+knotwork-render = { path = "../render", default-features = false, features = ["std", "raster"] }
+png = "0.18"
+proptest = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+
+
+[lints]
+workspace = true

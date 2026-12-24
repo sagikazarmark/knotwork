@@ -1,0 +1,39 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "silver_925",
+  "name": "Sterling silver 925 (lost wax)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "metal",
+    "laser": "allowed",
+    "printability": {
+      "min_wall": {
+        "value": 0.8,
+        "unit": "mm"
+      },
+      "min_wire": {
+        "value": 1,
+        "unit": "mm"
+      },
+      "detail": {
+        "value": 0.3,
+        "unit": "mm"
+      },
+      "clearance": {
+        "value": 0.3,
+        "unit": "mm"
+      },
+      "shrink_pct": 3,
+      "confidence": "verified"
+    },
+    "density": {
+      "value": 10.4,
+      "unit": "g/cm3",
+      "confidence": "convention"
+    },
+    "notes": ["fab-material-note-cast-shrink"]
+  }
+}

@@ -1,0 +1,9 @@
+# Versions used by local release scripts and the app CI jobs.
+rust = "1.99.1"
+dx = "0.7.10"
+bun = "1.4.5"
+playwright = "1.56.1"
+# Keep Chromium comparable to the existing performance baseline. WebKit 26.0
+# intermittently traps while navigating between the production split modules.
+playwright-webkit = "1.66.1"
+cargo-about = "0.9.0"

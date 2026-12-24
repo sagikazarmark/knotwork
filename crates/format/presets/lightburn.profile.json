@@ -1,0 +1,82 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "lightburn",
+  "name": "LightBurn",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["laser"],
+    "format": "svg",
+    "alt_formats": ["dxf"],
+    "layers": [
+      {
+        "layer": "cut",
+        "label": "C02",
+        "stroke": "#FF0000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "CUT",
+        "aci": 1,
+        "output": true
+      },
+      {
+        "layer": "score",
+        "label": "C01",
+        "stroke": "#0000FF",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "SCORE",
+        "aci": 5,
+        "output": true
+      },
+      {
+        "layer": "engrave",
+        "label": "C00",
+        "fill": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "ENGRAVE",
+        "aci": 7,
+        "output": true
+      },
+      {
+        "layer": "registration",
+        "label": "T1",
+        "stroke": "#F36926",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "REG",
+        "aci": 30,
+        "output": false
+      }
+    ],
+    "units": {
+      "kind": "svg_mm",
+      "note_72dpi": false
+    },
+    "forbidden": ["clip", "mask", "pattern", "text", "image", "gradient", "transform", "use", "filter"],
+    "budget": {
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "kerf": "cam",
+    "cut_order": "inner_first",
+    "registration": "tool_layer",
+    "dxf": "r2000_layered",
+    "cutter": {
+      "laser": true
+    }
+  }
+}

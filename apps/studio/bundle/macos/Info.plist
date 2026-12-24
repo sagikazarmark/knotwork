@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Info.plist of the macOS bundle (dx bundle, platform desktop; Dioxus.toml
+     [bundle.macos] info_plist_path). dx 0.7.10 writes no document types, so
+     this file is complete: keep CFBundleShortVersionString / CFBundleVersion in
+     step with the workspace version, CFBundleExecutable with the binary name
+     and CFBundleIconFile with the .icns dx generates (<product name>.icns). -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+	</array>
+	<key>CFBundleDisplayName</key>
+	<string>Knotwork Studio</string>
+	<key>CFBundleName</key>
+	<string>Knotwork Studio</string>
+	<key>CFBundleExecutable</key>
+	<string>knotwork-studio</string>
+	<key>CFBundleIconFile</key>
+	<string>KnotworkStudio.icns</string>
+	<key>CFBundleIdentifier</key>
+	<string>cc.knotwork.studio</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.0.0</string>
+	<key>CFBundleVersion</key>
+	<string>0.0.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.graphics-design</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>11.0</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © Márk Sági-Kazár. MIT OR Apache-2.0.</string>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>Knotwork Document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Owner</string>
+			<key>CFBundleTypeIconFile</key>
+			<string>KnotworkStudio.icns</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>cc.knotwork.document</string>
+			</array>
+		</dict>
+	</array>
+	<key>UTExportedTypeDeclarations</key>
+	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>cc.knotwork.document</string>
+			<key>UTTypeDescription</key>
+			<string>Knotwork Document</string>
+			<key>UTTypeIconFile</key>
+			<string>KnotworkStudio.icns</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.json</string>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array>
+					<string>knot</string>
+				</array>
+				<key>public.mime-type</key>
+				<array>
+					<string>application/vnd.knot+json</string>
+				</array>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>

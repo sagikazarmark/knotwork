@@ -1,0 +1,27 @@
+[package]
+name = "knotwork-fonts"
+publish = false
+description = "The typeface Knotwork embeds in PDFs for reading (Atkinson Hyperlegible Next, OFL-1.1): one pinned file, its licence notice, and its character coverage"
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+# The wrapper code is the workspace's; the font bytes are the font's (OFL-1.1,
+# no Reserved Font Name). cargo-deny evaluates the AND.
+license = "(MIT OR Apache-2.0) AND OFL-1.1"
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+keywords = ["celtic", "knotwork", "font", "pdf", "accessibility"]
+categories = ["graphics", "accessibility"]
+include = ["src/**", "fonts/**", "README.md", "Cargo.toml"]
+
+[dependencies]
+# Pinned to krilla's major (knotwork-fab's PDF writer), so one copy of skrifa is linked.
+skrifa = "0.42"
+
+[dev-dependencies]
+sha2 = "0.11"
+
+[lints]
+workspace = true

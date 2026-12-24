@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <!-- No network after load: every origin is 'self'.
+             'wasm-unsafe-eval' compiles the app's WebAssembly; 'unsafe-eval' is
+             required by Dioxus 0.7's document::eval (it builds a Function from
+             the script text; used for document.title and the app's DOM glue);
+             inline `style` attributes (Dioxus sets them; no inline <style> elements:
+             style-src-elem 'self'; style-src is the fallback for older engines).
+             blob: frames/objects print PDFs from a hidden iframe.
+             docs/web-release.md explains each directive. -->
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self' blob:; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+        <meta name="referrer" content="no-referrer">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="color-scheme" content="light">
+        <meta name="theme-color" content="#0b5cad">
+        <meta name="description" content="Design, render and fabricate Celtic knotwork. Works offline; nothing leaves your device.">
+        <title>{app_title}</title>
+        <link rel="manifest" href="/{base_path}/manifest.webmanifest">
+        <link rel="icon" href="/{base_path}/icons/knot-small.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/{base_path}/icons/knot-180.png">
+    </head>
+    <body>
+        <div id="main"></div>
+    </body>
+</html>

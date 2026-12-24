@@ -1,0 +1,46 @@
+# knotwork-server: the optional render API, private storage and share links.
+#
+# Build from the repository root (the build needs the workspace):
+#
+#   docker build -f apps/server/Containerfile -t knotwork-server .
+#   podman build -f apps/server/Containerfile \
+#     --ignorefile apps/server/Containerfile.dockerignore -t knotwork-server .
+#
+# (Docker/BuildKit picks up Containerfile.dockerignore by itself; it keeps
+# target/, .git and docs/ out of the context.)
+#
+# Run (render API only):
+#
+#   docker run --rm -p 8080:8080 knotwork-server
+#
+# Run with private storage (tokens file from `knotwork-server token new <owner>`):
+#
+#   docker run --rm -p 8080:8080 \
+#     -v knotwork-data:/data -v "$PWD/tokens:/etc/knotwork-server/tokens:ro" \
+#     -e KNOTWORK_SERVER_PUBLIC_URL=https://knotwork.example.org \
+#     knotwork-server --data-dir /data --tokens-file /etc/knotwork-server/tokens
+#
+# The image runs as an unprivileged user, listens on 0.0.0.0:8080, keeps
+# private storage in the /data volume and needs no network access of its own.
+# Liveness/readiness: GET /healthz (the distroless base has no shell or curl,
+# so probe from the orchestrator rather than with HEALTHCHECK).
+
+# MSRV (Cargo.toml rust-version); edition 2024.
+FROM docker.io/library/rust:1.92-slim-bookworm AS build
+WORKDIR /src
+COPY . .
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    cargo build --release --locked -p knotwork-server \
+    && install -D -m 0755 target/release/knotwork-server /out/knotwork-server \
+    && install -d -m 0700 /out/data
+
+# glibc + libgcc only, no shell, nonroot (uid 65532).
+FROM gcr.io/distroless/cc-debian12:nonroot
+COPY --from=build /out/knotwork-server /usr/local/bin/knotwork-server
+COPY --from=build --chown=65532:65532 /out/data /data
+ENV KNOTWORK_SERVER_BIND=0.0.0.0:8080
+EXPOSE 8080
+VOLUME ["/data"]
+USER 65532:65532
+ENTRYPOINT ["/usr/local/bin/knotwork-server"]

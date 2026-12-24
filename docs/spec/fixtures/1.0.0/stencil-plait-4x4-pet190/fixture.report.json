@@ -1,0 +1,63 @@
+{
+  "format": "knot-report",
+  "format_version": "1.0.0",
+  "document": "docs/spec/fixtures/1.0.0/stencil-plait-4x4-pet190/fixture.knot",
+  "ok": true,
+  "purpose": "cut_stencil",
+  "profile": "silhouette_svg",
+  "material": "pet_190",
+  "size_mm": [
+    69.758,
+    69.758
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "notes": 2,
+    "pages": 0,
+    "bed_fit": true,
+    "pieces": 1,
+    "islands": 0,
+    "min_bridge_mm": 1.949,
+    "min_feature_mm": 2.4,
+    "paths": 25,
+    "nodes": 469,
+    "open_paths": 0,
+    "duplicate_segments": 0,
+    "scale_to_legal": null
+  },
+  "issues": [
+    {
+      "code": "S12",
+      "severity": "note",
+      "message_id": "fab-s12-note",
+      "params": {
+        "note": "fab-note-72dpi"
+      },
+      "location": {
+        "kind": "global"
+      },
+      "measured": null,
+      "limit": null,
+      "fixes": []
+    },
+    {
+      "code": "S12",
+      "severity": "note",
+      "message_id": "fab-s12-note",
+      "params": {
+        "note": "fab-note-weed-negatives"
+      },
+      "location": {
+        "kind": "global"
+      },
+      "measured": null,
+      "limit": null,
+      "fixes": []
+    }
+  ],
+  "notes": [
+    "fab-note-72dpi",
+    "fab-note-weed-negatives"
+  ]
+}

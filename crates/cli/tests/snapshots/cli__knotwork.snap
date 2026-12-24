@@ -1,0 +1,74 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+The `knotwork` command-line tool: render, convert, generate, analyse and share Celtic knotwork
+
+Usage: knotwork [OPTIONS] <COMMAND>
+
+Commands:
+  render     Render a Document to SVG, PNG or PDF
+  convert    Migrate or rewrite a Document; extract one embedded in an SVG or PNG
+  random     Generate a seeded random Grid Design
+  analyze    Report Strands, Crossings, Regions, Validity and the gcd prediction
+  fit        Fit a Border's Units to a length: repeat counts, cell pitch, stretch or spacer
+  check      Validate a Design for a Purpose, Profile and Material (the Validation report)
+  schema     Print a JSON Schema (document, report, preset)
+  compact    Encode or decode Compact codes and share links
+  presets    List and show bundled and user Presets
+  import     Import a Design from another tool's format
+  batch      Render many sizes, Profiles and formats at once (size runs, ring runs)
+  nest       Lay several Designs (and copies) out on a laser bed or cutter mat: one file per sheet
+  watch      Re-render a Document whenever it is saved
+  worksheet  Print a worksheet (dot grid, Bain's steps, Breaks, answer key) as a true-scale PDF
+  pack       Make, validate, build, inspect, install and remove Pattern packs (Templates, Presets, lessons, exercises, corpus)
+  glyphs     List and show Zoomorph glyphs: the built-in heads, tails and feet and those of --pack folders
+  fill       Fill a closed outline (SVG or JSON points, mm) with a boundary-following Free-graph Design
+  licences   Print the licences of what this binary bundles: the typeface embedded in worksheet PDFs (OFL-1.1)
+  help       Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+  -V, --version
+          Print version
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)
+
+Exit codes:
+  0  success (warnings allowed)
+  1  usage: unknown flag, bad value, unitless --size, binary output to a terminal
+  2  validation: export blocked by the Validation report, non-Grid compact or TikZ export
+  3  I/O or input: file not found, unreadable Document, nothing embedded, bad code or URL
+  4  internal: panic, or a Purpose/format not available in this build
+
+Inputs: a .knot file, an SVG/PNG with an embedded Document, `-` (stdin) or
+`compact:<CODE>`. Outputs: a path or `-` (stdout). Human messages go to stderr;
+with --json, stdout carries exactly one JSON envelope.

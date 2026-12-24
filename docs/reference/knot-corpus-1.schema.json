@@ -1,0 +1,265 @@
+{
+  "$id": "https://knotwork.cc/schema/knot-corpus-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knotwork corpus entry v1",
+  "description": "A historical corpus entry: a reconstruction as a grid file, never a\nphotograph. File `corpus/*.corpus.json`; `design` names the `.knot` file.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Entry id (`vendor.corpus.object-locator-element`).",
+      "type": "string"
+    },
+    "title_id": {
+      "description": "Title message id (one message per language).",
+      "type": "string"
+    },
+    "place": {
+      "description": "Place, as catalogued.",
+      "type": "string"
+    },
+    "region": {
+      "description": "Region.",
+      "$ref": "#/$defs/CorpusRegion"
+    },
+    "date_range": {
+      "description": "Years CE, inclusive, as catalogued (approximate).",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "format": "int32"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "object": {
+      "description": "The object.",
+      "$ref": "#/$defs/ObjectKind"
+    },
+    "citation": {
+      "description": "The primary citation: a published catalogue or facsimile.",
+      "$ref": "#/$defs/Citation"
+    },
+    "see_also": {
+      "description": "Further citations (commentary, the analysis the entry illustrates).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Citation"
+      }
+    },
+    "image_licence_note": {
+      "description": "States that no image is included and where a licensed one may be seen.",
+      "type": "string"
+    },
+    "reconstruction_notes": {
+      "description": "What was simplified, what is uncertain.",
+      "type": "string"
+    },
+    "reconstruction_confidence": {
+      "description": "Exact, Close or Schematic.",
+      "$ref": "#/$defs/Confidence"
+    },
+    "reviewed_by": {
+      "description": "The reviewer who checked an `Exact` entry against the cited image.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "design": {
+      "description": "Path of the `.knot` Design, relative to the pack root.",
+      "type": "string"
+    },
+    "tags": {
+      "description": "Tags.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "title_id",
+    "place",
+    "region",
+    "date_range",
+    "object",
+    "citation",
+    "image_licence_note",
+    "reconstruction_notes",
+    "reconstruction_confidence",
+    "design"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "CorpusRegion": {
+      "description": "The cultural region of a corpus entry.",
+      "oneOf": [
+        {
+          "description": "Irish.",
+          "type": "string",
+          "const": "irish"
+        },
+        {
+          "description": "Northumbrian.",
+          "type": "string",
+          "const": "northumbrian"
+        },
+        {
+          "description": "Welsh.",
+          "type": "string",
+          "const": "welsh"
+        },
+        {
+          "description": "Pictish.",
+          "type": "string",
+          "const": "pictish"
+        },
+        {
+          "description": "Scottish (non-Pictish, e.g. Strathclyde).",
+          "type": "string",
+          "const": "scottish"
+        },
+        {
+          "description": "Anything else.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "ObjectKind": {
+      "description": "What kind of object a corpus entry reconstructs.",
+      "oneOf": [
+        {
+          "description": "A manuscript page.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "manuscript_folio"
+            },
+            "shelfmark": {
+              "description": "Holding library and shelfmark.",
+              "type": "string"
+            },
+            "folio": {
+              "description": "Folio (`26v`).",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "shelfmark",
+            "folio"
+          ]
+        },
+        {
+          "description": "A carved stone.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "stone"
+            },
+            "catalogue_no": {
+              "description": "Catalogue number or the stone's catalogued name.",
+              "type": "string"
+            },
+            "location": {
+              "description": "Where it is now.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "catalogue_no"
+          ]
+        },
+        {
+          "description": "Metalwork.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "metalwork"
+            },
+            "museum_no": {
+              "description": "Museum number.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "museum_no"
+          ]
+        }
+      ]
+    },
+    "Citation": {
+      "description": "A bibliographic citation.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "description": "Author(s) or the holding institution.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Title of the work or catalogue.",
+          "type": "string"
+        },
+        "year": {
+          "description": "Year (or range) of publication, as printed.",
+          "type": "string"
+        },
+        "locator": {
+          "description": "Where in the work: pages, part, folio, catalogue number, page of a site.",
+          "type": "string"
+        },
+        "publisher": {
+          "description": "Publisher and place.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "description": "A stable URL (a digital facsimile or catalogue record).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "author",
+        "title",
+        "year",
+        "locator"
+      ],
+      "additionalProperties": true
+    },
+    "Confidence": {
+      "description": "How closely a corpus Design follows the object.",
+      "oneOf": [
+        {
+          "description": "Strand count and Break set checked against the cited image by a named\nreviewer (`reviewed_by`).",
+          "type": "string",
+          "const": "exact"
+        },
+        {
+          "description": "Close, not reviewed.",
+          "type": "string",
+          "const": "close"
+        },
+        {
+          "description": "Schematic: the kind of knotwork, not the carved or painted one.",
+          "type": "string",
+          "const": "schematic"
+        }
+      ]
+    }
+  }
+}

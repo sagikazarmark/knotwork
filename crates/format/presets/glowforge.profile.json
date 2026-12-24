@@ -1,0 +1,82 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "glowforge",
+  "name": "Glowforge",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["laser"],
+    "format": "svg",
+    "layers": [
+      {
+        "layer": "cut",
+        "label": "cut",
+        "stroke": "#FF0000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "CUT",
+        "aci": 1,
+        "output": true
+      },
+      {
+        "layer": "score",
+        "label": "score",
+        "stroke": "#0000FF",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "SCORE",
+        "aci": 5,
+        "output": true
+      },
+      {
+        "layer": "engrave",
+        "label": "engrave",
+        "fill": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "ENGRAVE",
+        "aci": 7,
+        "output": true
+      }
+    ],
+    "units": {
+      "kind": "svg_mm",
+      "note_72dpi": false
+    },
+    "forbidden": ["clip", "mask", "pattern", "text", "image", "gradient", "transform", "use", "filter"],
+    "budget": {
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "bed": {
+      "id": "glowforge_perf",
+      "label": "Glowforge Performance (11 × 19.5 in)",
+      "width": {
+        "value": 279,
+        "unit": "mm"
+      },
+      "height": {
+        "value": 495,
+        "unit": "mm"
+      },
+      "confidence": "verified"
+    },
+    "kerf": "baked",
+    "cut_order": "inner_first",
+    "registration": "omit",
+    "cutter": {
+      "laser": true
+    },
+    "notes": ["fab-note-glowforge-score"]
+  }
+}

@@ -1,0 +1,154 @@
+@layer knot {
+  /* ── Export preview ──
+     A transparent export is shown over a checkerboard (a conic gradient). */
+  .knot-checker {
+    background-image: conic-gradient(var(--color-base-300) 25%, var(--color-base-100) 0 50%, var(--color-base-300) 0 75%, var(--color-base-100) 0);
+    background-size: 16px 16px;
+  }
+  /* The fabrication preview's locate ring (an SVG child of `.preview`, drawn
+     by ui/fab_export.rs) flashes three times; knot-a11y.css stops it under
+     reduced motion. */
+  .preview .flash { animation: knot-flash 0.45s ease-in-out 3; }
+  @keyframes knot-flash { 0%, 100% { opacity: 1; } 50% { opacity: 0.1; } }
+
+  /* Fit uses the shared modal's fixed header/actions and scrollable body. */
+  .fit-dialog .label { white-space: normal; }
+  .fit-dialog :is(input, select) { max-inline-size: 100%; min-inline-size: 0; }
+  .fit-dialog .modal-body { container-type: inline-size; overflow-wrap: anywhere; }
+  /* The delayed proof must not recenter the dialog under a pointer press. */
+  .fit-dialog:has(#fit-w) { block-size: min(62rem, 92dvh); }
+  .fit-dialog:has(#fit-w) .modal-body { flex: 1; scrollbar-gutter: stable; }
+  .fit-dialog .modal-footer [role=status] { overflow-wrap: anywhere; line-height: 1.25; }
+  .fit-dialog .modal-footer .btn { white-space: normal; height: auto; padding-block: .4rem; }
+  .fit-comparison, .fit-choice {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .25rem .75rem; font-variant-numeric: tabular-nums;
+  }
+  .fit-comparison { padding-block: .75rem; border-block: 1px solid var(--knot-border); margin-block: .5rem; }
+  .fit-comparison figure { display: flex; flex-direction: column; align-items: start; gap: .2rem; }
+  .fit-comparison details { inline-size: 100%; }
+  .fit-measurements strong { font-size: .94rem; }
+  .fit-dialog fieldset label { white-space: normal; }
+  .fit-comparison summary { color: var(--color-primary); padding-block: .4rem; }
+  .fit-comparison img { background: white; inline-size: 100%; block-size: clamp(5rem, 15dvh, 10rem); object-fit: contain; }
+  .fit-dialog [role=radiogroup] .label:has(.fit-choice) {
+    display: flex; inline-size: 100%; padding: .5rem; color: var(--color-base-content);
+    border: 1px solid transparent; border-radius: var(--radius-field);
+  }
+  .fit-dialog .label:has(.fit-choice):has(:checked) { border-color: var(--color-primary); background: var(--knot-accent-bg); }
+  .fit-choice { flex: 1; min-inline-size: 0; }
+  @container (width < 18rem) {
+    .fit-comparison, .fit-choice { grid-template-columns: minmax(0,1fr); }
+  }
+  /* The active output dialog shows its own dismissible message in normal flow. */
+  body:has(.knot-output-footer, .fit-dialog) .studio-toast { display: none; }
+  .studio-toast { position: fixed; inset-inline-end: .75rem; bottom: 4rem; }
+  @media (max-width: 1023px) {
+    .studio-toast { bottom: min(38dvh, 8rem); padding-block: .25rem; }
+  }
+  @supports (bottom: anchor(--studio-status top)) {
+    body:has(.studio-status) .studio-toast {
+      bottom: calc(max(anchor(--studio-status top), anchor(--studio-stage bottom, 0px)) + .5rem);
+      inset-inline-end: calc(anchor(--studio-stage end, 0px) + .75rem);
+    }
+  }
+  .studio-toast .alert, .alert:has(+ .knot-output-footer) { flex-shrink: 0; gap: .5rem; overflow-wrap: anywhere; }
+  .context-menu [role="menuitem"] { white-space: normal; overflow-wrap: anywhere; }
+  .context-menu > li { flex-shrink: 0; }
+
+  .knot-output-scroll { container-type: inline-size; }
+  .knot-output-scroll > * { flex-shrink: 0; }
+  .knot-output-body { display: grid; grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
+  @container (min-width: 40rem) {
+    .knot-output-body { grid-template-columns: minmax(0,1fr) minmax(0,1.15fr); }
+  }
+  .knot-size-proof { margin: .75rem 0; font-size: .94rem; font-variant-numeric: tabular-nums; }
+  .knot-size-proof > div { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; padding: .3rem .5rem; border-block-end: 1px solid var(--knot-border); }
+  .knot-size-proof > [data-selected=true] { border-inline-start: 3px solid var(--color-primary); background: var(--knot-accent-bg); font-weight: 650; }
+  .knot-size-proof dt { display: flex; align-items: center; gap: .4rem; }
+  .knot-size-proof svg { inline-size: 1.4rem; block-size: 1.4rem; flex-shrink: 0; }
+  .knot-size-proof dd { margin-inline-start: auto; }
+  .proof-status { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .75rem; margin-inline-end: auto; font-size: .94rem; font-variant-numeric: tabular-nums; }
+  .proof-status button { text-align: start; }
+  .fab-footprint { font-variant-numeric: tabular-nums; font-size: .94rem; font-weight: 600; text-align: start; }
+  .fab-report { padding-block: var(--knot-s3); border-block: 1px solid var(--knot-border); }
+  .fab-finding { padding-block: var(--knot-s3); }
+  .fab-finding > div { gap: .5rem 1rem; padding-block: .6rem; }
+  .fab-review { padding: var(--knot-s3); background: var(--color-base-200); margin-block: .75rem; }
+  .fab-review p { margin-block: .45rem; }
+  .knot-output-frame .fab-preview-change > .preview { flex: 0 1 12rem; min-block-size: 0; }
+  .knot-output-frame .fab-preview-change .preview svg { width: 100%; max-block-size: 10rem; background: var(--color-base-100); }
+  .fab-preview-change > div + div { flex: 1 1 16rem; }
+  @container (width < 32rem) {
+    .knot-output-frame .fab-preview-change > .preview { margin-inline: auto; }
+    .fab-review .btn { max-inline-size: 100%; white-space: normal; block-size: auto; padding-block: .4rem; }
+  }
+  @container dialog-space (width < 23rem) {
+    /* At enlarged type the review can be taller than the viewport. Keep
+       its comparison next to the explanation of which boundary is fixed. */
+    .knot-output-frame .fab-preview-change > .preview { order: 1; }
+    .knot-output-frame .fab-review { padding: .4rem; }
+  }
+  .fab-proof { align-self: start; }
+  @container (min-width: 40rem) {
+    @media (min-height: 720px) {
+      .fab-proof { position: sticky; inset-block-start: 0; }
+      .knot-output-frame .fab-body .fab-proof .preview svg { max-block-size: min(22rem, 32dvh); }
+    }
+  }
+  .proof-full-choice { display: none; }
+  @container (width < 18rem) {
+    .proof-full-choice { display: block; flex-basis: 100%; font-size: .875rem; color: var(--knot-fg-muted); }
+  }
+  .share-qr svg { inline-size: min(14rem, 60vw); block-size: auto; }
+  .fab-body .preview svg { inline-size: 100%; max-block-size: 26rem; background: var(--color-base-100); box-shadow: 0 1px 4px rgb(0 0 0 / 0.25); }
+
+  .modal:has(> .knot-output-frame) { container: dialog-space / size; }
+}
+
+@layer utilities {
+  /* Let translated output controls wrap, even with compact daisyUI sizes. */
+  .knot-output-frame { overflow-wrap: anywhere; }
+  .knot-output-frame :is(fieldset,legend,div,label,.badge,.select,.input,.btn,.link) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .knot-output-frame :is(.fieldset,.preview) { grid-template-columns: minmax(0,1fr); }
+  .knot-output-frame :is(.label,.badge,.btn:not(.btn-circle),.link,.fieldset-legend) {
+    white-space: normal; block-size: auto; line-height: 1.4;
+  }
+  .knot-output-frame .btn:not(.btn-circle) { min-block-size: 2rem; padding-block: .4rem; }
+  .knot-output-frame .select { text-overflow: ellipsis; }
+  /* base-select can wrap the selected option itself. Keep the native
+     single-line control and a full readout on older webviews. */
+  @supports (appearance: base-select) {
+    .knot-output-frame .select {
+      white-space: normal; overflow-wrap: anywhere;
+      block-size: auto; min-block-size: 2rem;
+      padding-block: .3rem; padding-inline-end: 2.3rem;
+    }
+    .knot-output-frame .proof-full-choice { display: none; }
+  }
+  .knot-output-frame .badge { padding-block: .2rem; }
+  .knot-output-frame :is(.select,.input).flex-1 { flex: 1 1 12rem; }
+  .knot-output-frame .alert { display: block; }
+  .knot-output-frame .proof-status { flex: 1 1 16rem; }
+  .knot-output-frame .proof-status.link { justify-content: start; text-align: start; }
+  .knot-output-frame .knot-output-scroll { padding: .35rem; scroll-padding-block: 1rem; }
+  .knot-output-frame .preview { min-block-size: min(16rem,35dvh); }
+  .knot-output-frame .preview :is(img,svg) { max-block-size: min(26rem,55dvh); }
+
+  /* Content wins over fixed chrome on narrow or short surfaces. Container
+     rem units follow application scale, unlike viewport media queries. */
+  @container dialog-space (width < 23rem) or (height < 34rem) {
+    .knot-output-frame {
+      display: block; overflow-y: auto; padding: .65rem; overscroll-behavior: contain;
+    }
+    .knot-output-frame .knot-output-scroll {
+      overflow: visible; margin-block: .75rem; flex: none;
+    }
+    .knot-output-frame .knot-output-header { margin-block-end: .5rem; }
+    .knot-output-frame .knot-output-footer { justify-content: start; }
+    .knot-output-frame .knot-output-footer > .ms-auto { display: none; }
+  }
+}

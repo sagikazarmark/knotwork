@@ -1,0 +1,94 @@
+{
+  "$id": "https://knotwork.cc/schema/knot-glyph-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knotwork Zoomorph glyph v1",
+  "description": "A glyph file (`heads/*.json`).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "Always `\"knot-glyph\"`.",
+      "type": "string",
+      "const": "knot-glyph"
+    },
+    "format_version": {
+      "description": "`1.x.y`.",
+      "type": "string"
+    },
+    "id": {
+      "description": "`vendor.collection.name`.",
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+(\\.[a-z0-9_-]+)+$"
+    },
+    "kind": {
+      "description": "`\"head\"`, `\"tail\"` or `\"foot\"`.",
+      "type": "string"
+    },
+    "title": {
+      "description": "Display name.",
+      "type": "string",
+      "default": ""
+    },
+    "licence": {
+      "description": "Licence (SPDX id or free text).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "neck": {
+      "description": "Neck port.",
+      "$ref": "#/$defs/NeckPort"
+    },
+    "paths": {
+      "description": "Closed contours as SVG path data.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "format_version",
+    "id",
+    "kind",
+    "neck",
+    "paths"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "NeckPort": {
+      "description": "The neck port of a glyph file.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "Centre of the neck opening.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "direction": {
+          "description": "Direction out of the Strand into the glyph.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "width": {
+          "description": "Width of the opening (> 0).",
+          "type": "number"
+        }
+      },
+      "required": [
+        "at",
+        "direction",
+        "width"
+      ]
+    }
+  }
+}

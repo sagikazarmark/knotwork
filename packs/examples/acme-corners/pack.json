@@ -1,0 +1,33 @@
+{
+  "format": "knot-pack",
+  "format_version": "1.0.0",
+  "id": "acme.corners",
+  "name": "Acme corners",
+  "version": "1.0.0",
+  "author": "The Knotwork contributors (example)",
+  "licence": "CC0-1.0",
+  "description": "An example community pack: two rectangular frames whose Corner units are Capsules (a knotted corner and a plaited one), and a leather-tooling Style.",
+  "homepage": "https://example.org/acme-corners",
+  "min_app_version": "0.0.0",
+  "templates": [
+    {
+      "file": "templates/knotted-corner-frame.knot",
+      "title": "Knotted-corner frame",
+      "category": "border",
+      "tags": ["corner", "frame"],
+      "notes": "32 × 22 cells; Unit Allen No. 6 strip (3 × 2), Corner Capsule acme.corners.knotted; one Strand."
+    },
+    {
+      "file": "templates/plaited-corner-frame.knot",
+      "title": "Plaited-corner frame",
+      "category": "border",
+      "tags": ["corner", "frame"],
+      "notes": "20 × 14 cells; Corner Capsule acme.corners.plaited (an unbroken 2 × 2 plait); four Strands."
+    }
+  ],
+  "presets": [
+    {
+      "file": "presets/leather.style.json"
+    }
+  ]
+}

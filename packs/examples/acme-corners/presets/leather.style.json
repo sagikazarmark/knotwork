@@ -1,0 +1,59 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "style",
+  "id": "acme.corners.leather",
+  "name": "Leather tooling",
+  "version": "1.0.0",
+  "description": "Wide ribbons, round cusps and a dark single colour on tan, for transfer to leather.",
+  "licence": "CC0-1.0",
+  "values": {
+    "cell_size": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "width": {
+      "value": 0.42,
+      "unit": "cell"
+    },
+    "gap": {
+      "value": 0.5,
+      "unit": "width"
+    },
+    "cusp": {
+      "kind": "round",
+      "r": {
+        "value": 0.34,
+        "unit": "cell"
+      }
+    },
+    "crossing_angle_deg": 45,
+    "crossing_slide": 0.5,
+    "sharpen_corners": false,
+    "stroke": {
+      "kind": "ribbon",
+      "outline": {
+        "width": {
+          "value": 0.2,
+          "unit": "width"
+        },
+        "colour": "#2b1709"
+      }
+    },
+    "colouring": {
+      "kind": "single",
+      "colour": "#4a2c17"
+    },
+    "palette": {
+      "ref": "knot.okabe_ito"
+    },
+    "background": "#e8cfa9",
+    "construction": {
+      "grey_k": 15,
+      "dots": true,
+      "breaks": true,
+      "bands": true,
+      "cell_lines": false
+    }
+  }
+}

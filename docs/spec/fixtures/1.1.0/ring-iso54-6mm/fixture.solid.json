@@ -1,0 +1,18 @@
+{
+  "ring": "ISO:54",
+  "inner_dia_mm": 17.189,
+  "inner_dia_tol_mm": 0.02,
+  "centroid_radius_mm": 9.594,
+  "circumference_mm": 60.283,
+  "cols": 20,
+  "rows": 2,
+  "cell_mm": 3.014,
+  "band_mm": 6.028,
+  "width_mm": 1,
+  "gap_mm": 0.5,
+  "strands": 4,
+  "manifold": true,
+  "shells": 1,
+  "volume_mm3": 285.9,
+  "weight_g_silver_925": 2.973
+}

@@ -1,0 +1,10 @@
+# Build context of apps/server/Containerfile (the repository root).
+# BuildKit reads `<Containerfile>.dockerignore` next to the Containerfile.
+.git
+**/target
+.devenv*
+.direnv
+.mypy_cache
+**/node_modules
+docs
+.env

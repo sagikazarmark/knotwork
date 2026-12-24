@@ -1,0 +1,120 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Print a worksheet (dot grid, Bain's steps, Breaks, answer key) as a true-scale PDF
+
+Usage: knotwork worksheet [OPTIONS] <IN|--grid <CxR>>
+
+Arguments:
+  [IN]
+          Grid Design whose Breaks level 3 marks: .knot, SVG/PNG with an embedded Document, `-` or `compact:<CODE>`
+
+Options:
+      --grid <CxR>
+          A plait of CxR cells instead of a Design (e.g. 5x7)
+
+      --level <LEVEL>
+          Level
+
+          Possible values:
+          - 1: Dots only: join the dots, draw the plait, count the strands
+          - 2: Dots and diagonals: finish the arches, weave, write gcd(p, q)
+          - 3: The plait's construction and half the Breaks: add the rest
+          
+          [default: 1]
+
+      --steps <N>
+          Bain steps pre-drawn (1 dots, 2 diagonals, 3 extended, 4 arches), clamped to the level [default: 1, 2, 4]
+
+      --pitch <MM>
+          Dot pitch (cell size) in mm, 5..=25
+          
+          [default: 10]
+
+      --paper <PAPER>
+          Paper
+
+          Possible values:
+          - a4:     ISO A4, 210 × 297 mm
+          - letter: US Letter, 8.5 × 11 in
+          
+          [default: a4]
+
+      --landscape
+          Turn the page (landscape)
+
+      --answer-key
+          Add an answer-key page (the finished knot, its counts and the answer)
+
+      --set
+          All three levels in one PDF
+
+      --lang <LANG[,LANG]>
+          Header languages, primary first (one or two): en, cy, de, es, fr, hu, it, or e.g. cy,en
+
+          Possible values:
+          - en: English
+          - cy: Welsh (Cymraeg; draft)
+          - de: German (Deutsch; draft)
+          - es: Spanish (español; draft)
+          - fr: French (français; draft)
+          - hu: Hungarian (magyar; draft)
+          - it: Italian (italiano; draft)
+          
+          [default: en]
+
+      --dyslexia
+          Dyslexia preset: distinct b/d/p/q, wider spacing, cream paper, 1.5 line spacing
+
+      --title <TEXT>
+          Title instead of the default
+
+      --no-fields
+          Leave out the Name, Class and Date lines
+
+  -o, --output <OUT>
+          Output path, or `-` for stdout [default: stdout]
+
+      --force-tty
+          Allow binary output to a terminal
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)
+
+Levels: 1 = dots; 2 = dots and diagonals (--steps up to 3 adds the extended
+diagonals); 3 = Bain's steps 1-4 for the plait plus half of the Design's Breaks. The grid is
+printed at true pitch and never scaled: a grid that does not fit is refused (exit 2) with the
+largest cols × rows at that pitch. Every page has a 10 mm check bar.
+
+--set prints levels 1-3 (pupil pages first, then their answer keys with --answer-key).
+--lang cy,en prints Welsh headers with English underneath (also hu, de, fr, it, es; every
+language but English is a machine-assisted draft awaiting native review).

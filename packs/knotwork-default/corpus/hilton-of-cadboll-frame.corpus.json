@@ -1,0 +1,33 @@
+{
+  "id": "knot.corpus.hilton-of-cadboll-frame",
+  "title_id": "corpus-hilton-of-cadboll-frame-title",
+  "place": "Hilton of Cadboll, Easter Ross",
+  "region": "pictish",
+  "date_range": [750, 850],
+  "object": {
+    "kind": "stone",
+    "catalogue_no": "National Museums Scotland X.IB 189",
+    "location": "National Museum of Scotland, Edinburgh"
+  },
+  "citation": {
+    "author": "J. Romilly Allen and Joseph Anderson",
+    "title": "The Early Christian Monuments of Scotland",
+    "year": "1903",
+    "locator": "Part III, Hilton of Cadboll (Ross-shire)",
+    "publisher": "Edinburgh: Society of Antiquaries of Scotland"
+  },
+  "see_also": [
+    {
+      "author": "George Bain",
+      "title": "Celtic Art: The Methods of Construction",
+      "year": "1951",
+      "locator": "the Pictish cross-slabs",
+      "publisher": "Glasgow: William MacLellan; reprinted New York: Dover, 1973"
+    }
+  ],
+  "image_licence_note": "No image of the object is included in this pack, and none ever will be. The slab is in the National Museum of Scotland (X.IB 189); its online collection record carries the museum's photographs under the museum's terms. The Design is our own schematic work, released under CC0-1.0; it conveys no rights in the object or in any photograph of it.",
+  "reconstruction_notes": "Schematic: an 8 × 6 frame two cells wide (the inner 4 × 2 masked) standing for the slab's broad border. The carved border is mostly vine-scroll and its knotwork panels were not traced; this Design shows the frame layout only (Fisher & Mellor's frame: 2·gcd(|8 − 6|, 2) = 4 Strands). Date range approximate.",
+  "reconstruction_confidence": "schematic",
+  "design": "corpus/hilton-of-cadboll-frame.knot",
+  "tags": ["stone", "pictish", "frame"]
+}

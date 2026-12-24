@@ -1,0 +1,210 @@
+@font-face {
+  font-family: Atkinson;
+  src: url("AtkinsonHyperlegibleNext%5Bwght%5D.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #142e49;
+  --blue: #0b5cad;
+  --rule: #c6d3de;
+  --muted: #465e73;
+  --wash: #edf4fa;
+  color: var(--ink);
+  background: white;
+  font: 1.125rem/1.5 Atkinson, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  scrollbar-color: var(--muted) var(--wash);
+}
+* { box-sizing: border-box }
+body, figure, h1, h2, h3, p { margin: 0 }
+body { overflow-wrap: anywhere }
+.wrap { width: min(90%, 65rem); margin-inline: auto }
+a { color: var(--blue); text-underline-offset: .2em; font-weight: 600 }
+a:hover { color: var(--ink); text-decoration-thickness: .14em }
+:focus-visible, label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 4px }
+label:has(:focus-visible) { position: relative; z-index: 1 }
+::selection { color: var(--ink); background: #c3e1ff }
+header, nav, .brand, .actions, .button, figcaption {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem;
+}
+header { justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid var(--rule) }
+.brand { gap: .5rem; font-size: 1.6rem; font-weight: 780; letter-spacing: -.03em }
+header a { color: var(--ink); text-decoration: none }
+header a:hover { color: var(--blue); text-decoration: underline }
+nav a, .actions a, .lesson a, .offline { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; justify-content: center }
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 50fr);
+  gap: 0 7%;
+  align-content: center;
+  padding-block: clamp(2rem, 5vw, 4.5rem);
+}
+.pitch { align-self: end }
+.launch { align-self: start }
+.proof { grid-column: 2; grid-row: 1/3; align-self: center }
+h1, h2, h3 { line-height: 1.04; text-wrap: balance; letter-spacing: -.03em }
+h1 { font-size: clamp(3rem, 5.85vw, 4.75rem); font-weight: 770 }
+h2 { font-size: clamp(2rem, 4vw, 3rem) }
+h3 { font-size: 1.4rem; letter-spacing: -.015em }
+p { color: var(--muted); max-width: 57ch; margin-block: .8rem 1.25rem; text-wrap: pretty }
+.pitch p { display: grid; font-size: 1.22rem; line-height: 1.42; margin-block: 1.35rem 1.7rem }
+.pitch p > span { grid-area: 1/1 }
+.button { display: inline-flex; gap: .65rem; padding: .8rem 1.15rem; background: var(--blue); color: white; text-decoration: none; border-radius: .3rem }
+.button:hover { background: var(--ink); color: white }
+.note { font-size: .9rem; margin-bottom: 0 }
+.caption, article .size { font-size: .94rem; margin-top: .25rem; text-wrap: balance }
+.caption { display: flex; flex-wrap: wrap; justify-content: center; column-gap: .6rem }
+.boundary { display: inline-block }
+.boundary::first-letter { text-transform: uppercase }
+.plate:not([hidden]) { display: grid; place-items: center }
+.plate img { grid-area: 1/1; width: min(100%, 28rem); height: auto; aspect-ratio: 1 }
+/* Darken fine construction strokes while keeping the generated white paper white. */
+.plate .centrelines { filter: brightness(.75) contrast(2) }
+.centrelines, .intro:has(#lines:checked) .finished { visibility: hidden }
+.intro:has(#lines:checked) .centrelines { visibility: visible }
+.preview-error { color: var(--muted) }
+.preview-error button { min-height: 44px; padding-inline: .75rem; color: var(--blue); background: white; font: inherit; border: 1px solid; border-radius: .3rem; cursor: pointer }
+.preview-error button:hover { background: var(--wash) }
+@media (prefers-reduced-motion: no-preference) {
+  .plate img { animation: reveal .42s ease-out }
+  .proof:has(#lines:checked) .centrelines { animation: reveal-lines .42s ease-out }
+  @keyframes reveal { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0) } }
+  @keyframes reveal-lines { from { clip-path: inset(0 0 0 100%) } to { clip-path: inset(0) } }
+}
+figcaption { justify-content: center; text-align: center }
+.proof figcaption { flex-direction: column; margin-top: 1.25rem }
+.proof:has(.preview-error:not([hidden])) { --retry-space: 3rem }
+fieldset { display: flex; flex-wrap: wrap; justify-content: center; min-width: 0; margin: 0; border: 1px solid var(--muted); border-radius: .3rem; padding: 2px }
+legend, input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%) }
+label { padding: .5rem .85rem; min-height: 44px; cursor: pointer; border-radius: .3rem; font-weight: 600 }
+label:hover { background: var(--wash) }
+label:has(:disabled) { color: var(--muted); background: white; text-decoration: line-through; cursor: not-allowed }
+label:has(:checked) { color: white; background: var(--ink) }
+@media (forced-colors: active) {
+  input { position: static; width: 1em; height: 1em; clip-path: none; vertical-align: middle; margin: 0 .4em 0 0 }
+  .button { border: 2px solid LinkText }
+  :focus-visible, label:has(:focus-visible) { outline-color: Highlight }
+}
+.gallery, .resources, .lesson { padding-block: clamp(2.5rem, 6vw, 5.5rem) }
+.gallery, .resources { background: var(--wash) }
+.samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4rem 1.6rem; margin-top: 2rem }
+article:not(.band) { display: flex; flex-direction: column }
+article img { display: block; width: 100%; aspect-ratio: 1; height: auto; padding: 11%; object-fit: contain; background: white; margin-bottom: 1.2rem }
+article p { margin-block: .5rem .15rem }
+article .actions { margin-top: auto; gap: 0 1rem }
+.band { grid-column: 1/-1; display: grid; grid-template-columns: 2fr 1fr; gap: 1.8rem; align-items: center }
+.band img { aspect-ratio: 4; padding: 2% 5%; margin: 0 }
+ol { margin: 0; padding: 0; counter-reset: step }
+li {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 7%;
+  align-items: center;
+  border-top: 1px solid var(--rule);
+  padding-block: 2rem;
+}
+li:last-child { padding-bottom: 0 }
+li h3::before { content: counter(step) ". "; color: var(--blue) }
+li p { margin-block: .75rem 0 }
+li a, details { margin-top: .75rem }
+summary { color: var(--blue); font-weight: 600; cursor: pointer; min-height: 44px; padding-block: .5rem }
+summary:hover { color: var(--ink) }
+details p { margin-top: 0 }
+.retry { grid-column: 1/-1; max-width: 72ch; margin: 0 }
+.lesson svg { display: block; width: 100%; margin-inline: auto }
+.grid-view { max-width: 14rem }
+.print-view { width: 100%; max-width: 25rem; justify-self: center }
+.print-view svg:first-child { max-width: 22rem }
+.print-view svg + svg { margin-top: .75rem }
+.print-view svg:last-of-type { width: 70%; min-width: min(100%, 18rem) }
+.lesson figcaption a { margin-top: .25rem; font-size: .94rem }
+.comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; text-align: center }
+.comparison svg { margin-block: .5rem; max-width: 12rem }
+.proof-sizes { margin: .75rem 0 0; max-width: 22rem }
+.proof-sizes div { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: .75rem; padding-block: .25rem }
+.proof-sizes div + div { border-top: 1px solid var(--rule); font-weight: 700 }
+.proof-sizes dd { margin: 0 0 0 auto }
+.guides { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-block: 2rem }
+.guides nav { flex-direction: column; align-items: flex-start; gap: 0 }
+.guides h3 { margin-bottom: .5rem }
+.resources p:last-of-type { margin-bottom: 0 }
+footer { color: var(--muted); padding-block: 1.5rem; font-size: .88rem }
+@media (max-width: 65rem) {
+  .samples { gap: 2rem 1rem }
+  article .actions { flex-direction: column; align-items: start }
+  .intro { column-gap: 4% }
+  .pitch p { font-size: 1.1rem; margin-block: 1rem }
+  .launch .button { padding-inline: .75rem }
+}
+@media (max-width: 50rem) {
+  header nav { gap: .75rem }
+  .band { grid-template-columns: 1fr; gap: 1rem }
+  .band .actions { flex-direction: row }
+  li { column-gap: 4% }
+  h1 { font-size: 2.65rem }
+  .print-view .proof-rows { display: none }
+}
+@media (width > 43rem) and (max-height: 49rem) {
+  .intro { padding-block: 1.5rem }
+  /* Leave room for the header, view switch, focus ring and measurement. */
+  .plate img { max-width: max(10rem, 100svh - 14rem - var(--retry-space, 0px)) }
+}
+@media (34rem < width <= 43rem) {
+  .samples { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .samples article:nth-child(3) { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem }
+  .samples article:nth-child(3) img { grid-row: 1/5; margin: 0 }
+  .samples article:nth-child(3) h3 { align-self: end }
+}
+@media (max-width: 43rem) {
+  .intro { grid-template-columns: minmax(0, 1fr); max-width: 30rem; padding-block: 1.25rem 2rem }
+  .proof { grid-area: auto; margin-bottom: 1rem }
+  .proof figcaption { margin-top: .75rem; gap: .25rem }
+  .plate img { max-width: min(20rem, 35svh - var(--retry-space, 0px)) }
+  .pitch p { font-size: 1rem; margin-block: .75rem 1rem }
+  .launch .actions { gap: .25rem 1rem }
+  .launch .button { padding-block: .65rem }
+  li, .guides { grid-template-columns: minmax(0, 1fr) }
+  .comparison { max-width: 25rem; margin: auto }
+  .resources nav { gap: .25rem }
+}
+@media (max-width: 34rem) {
+  header { gap: 0; padding-block: .25rem }
+  header nav { width: 100%; justify-content: space-between; gap: .125rem; font-size: .9rem }
+  h1 { font-size: clamp(2rem, 11vw, 2.65rem) }
+  .intro { padding-top: 1rem }
+  .launch .actions { font-size: .94rem; justify-content: center }
+  .launch svg { display: none }
+  .note { text-align: center }
+  .samples { grid-template-columns: minmax(0, 1fr) }
+  article .actions { flex-direction: row }
+  label { padding-inline: .5rem }
+}
+@media (max-width: 43rem) and (max-height: 46rem) {
+  .intro { padding-top: .5rem }
+  .pitch p { margin-block: .5rem }
+  .plate img { max-width: max(5rem, 28svh - var(--retry-space, 0px)) }
+  .proof { margin-bottom: .5rem }
+  .proof figcaption { margin-top: .5rem; gap: .25rem }
+  .caption { margin: 0; column-gap: .35rem }
+  .boundary > span { display: none }
+  .preview-error { font-size: .94rem }
+  .preview-error button { padding-inline: .5rem }
+}
+@media (min-width: 34rem) and (max-height: 30rem) {
+  header { padding-block: .25rem }
+  .intro { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block: .5rem }
+  h1 { font-size: clamp(2rem, 5vw, 2.65rem) }
+  .pitch p { margin-block: .5rem; font-size: 1rem }
+  .proof { grid-area: 1 / 2 / 3; align-self: start; margin: 0 }
+  .plate img { max-width: max(4rem, min(49svh, 100svh - 10.5rem) - var(--retry-space, 0px)) }
+  .proof figcaption { margin-top: .5rem; gap: .25rem }
+  .launch .actions { gap: .25rem .75rem }
+  .launch .button { padding: .5rem .75rem }
+  .launch svg { display: none }
+}
+@media (max-width: 22rem) {
+  .proof-sizes div { flex-direction: column }
+  .proof-sizes dd { margin: 0 }
+}

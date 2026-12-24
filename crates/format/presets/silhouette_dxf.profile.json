@@ -1,0 +1,89 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "silhouette_dxf",
+  "name": "Silhouette Studio (Basic Edition DXF R13)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["cut_stencil", "plotter"],
+    "format": "dxf",
+    "layers": [
+      {
+        "layer": "cut",
+        "label": "cut",
+        "stroke": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "0",
+        "aci": 7,
+        "output": true
+      },
+      {
+        "layer": "score",
+        "label": "sketch",
+        "stroke": "#0000FF",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "0",
+        "aci": 7,
+        "output": true
+      },
+      {
+        "layer": "registration",
+        "label": "registration",
+        "stroke": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "0",
+        "aci": 7,
+        "output": true
+      }
+    ],
+    "units": {
+      "kind": "dxf_mm"
+    },
+    "forbidden": ["stroke_as_geometry"],
+    "budget": {
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "bed": {
+      "id": "cameo_12x12",
+      "label": "Silhouette Cameo 12 × 12 in mat",
+      "width": {
+        "value": 304.8,
+        "unit": "mm"
+      },
+      "height": {
+        "value": 304.8,
+        "unit": "mm"
+      },
+      "confidence": "unverified"
+    },
+    "kerf": "none",
+    "cut_order": "inner_first",
+    "registration": "cut",
+    "dxf": "r13_flat",
+    "cutter": {
+      "clearance": {
+        "value": 3,
+        "unit": "mm"
+      },
+      "blade_exposure": {
+        "value": 1,
+        "unit": "mm"
+      }
+    },
+    "notes": ["fab-note-dxf-size"]
+  }
+}

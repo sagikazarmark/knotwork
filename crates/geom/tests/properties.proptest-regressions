@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 388a6cb7c9da2b8c951e7696f3ad19168d500556a6feaefd905d32438b6ab437 # shrinks to cols = 6, rows = 5, picks = [(59, 1)], family = 0, cusp = 3
+cc 07b55e8c8072668d4ae3918d612350a1d0fd8b73e1aa70042179b4b2a88f3f19 # shrinks to cols = 4, rows = 2, open = 0, picks = [(24, 2), (135, 1), (50, 2), (111, 1), (198, 2), (63, 2)], family = 0, cusp = 2, width = 0.32138592276563993, angle = 30.0, true_mode = true
+cc 26e9fef547e8a21d2b698b0f100adb32239a89d81bd6173a894e3c94f6506bd2 # shrinks to cols = 2, rows = 7, open = 0, picks = [(120, 1), (121, 2), (11, 1), (118, 1), (176, 1), (103, 1)], family = 1, cusp = 0, width = 0.34729527564479895, angle = 30.0, true_mode = true

@@ -1,0 +1,64 @@
+{
+  "format": "knot",
+  "format_version": "1.0.0",
+  "meta": {
+    "title": "Lindisfarne Gospels, f. 26v: a plait panel (schematic)",
+    "licence": "CC0-1.0",
+    "notes": "Schematic: an unbroken 8 × 3 plait (gcd(8, 3) = 1, one Strand) standing for the fine plaitwork panels of the cross-carpet page. It was not traced from the page or a photograph: panel size, proportions and strand count are not the painted ones. Dates as catalogued by the British Library (c. 715–720).",
+    "tags": ["manuscript", "plait", "lesson"]
+  },
+  "design": {
+    "source": {
+      "kind": "grid",
+      "cols": 8,
+      "rows": 3,
+      "border": "closed",
+      "breaks": []
+    },
+    "global_flip": false,
+    "weave_mode": "plain"
+  },
+  "style": {
+    "cell_size": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "width": {
+      "value": 0.3,
+      "unit": "cell"
+    },
+    "gap": {
+      "value": 0.5,
+      "unit": "width"
+    },
+    "cusp": "pointed",
+    "crossing_angle_deg": 45,
+    "crossing_slide": 0.5,
+    "sharpen_corners": false,
+    "stroke": {
+      "kind": "ribbon",
+      "outline": {
+        "width": {
+          "value": 0.15,
+          "unit": "width"
+        },
+        "colour": "#000000"
+      }
+    },
+    "colouring": {
+      "kind": "per_strand",
+      "overrides": {}
+    },
+    "palette": {
+      "ref": "knot.okabe_ito"
+    },
+    "background": "#ffffff",
+    "construction": {
+      "grey_k": 15,
+      "dots": true,
+      "breaks": true,
+      "bands": true,
+      "cell_lines": false
+    }
+  }
+}

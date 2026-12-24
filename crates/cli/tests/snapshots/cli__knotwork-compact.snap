@@ -1,0 +1,44 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Encode or decode Compact codes and share links
+
+Usage: knotwork compact [OPTIONS] <COMMAND>
+
+Commands:
+  encode  Print the Compact code (or share link) of a Grid Design
+  decode  Rebuild a Grid Design from a Compact code or share link
+  help    Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)

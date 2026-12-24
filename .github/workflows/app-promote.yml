@@ -1,0 +1,56 @@
+name: Promote tested app web archive
+# Produces a downloadable release candidate, without deployment credentials,
+# a new build, or publishing a GitHub release. The supplied run must be a
+# successful main-branch CI run of this repository at precisely this SHA.
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full 40-character main-branch commit SHA
+        type: string
+        required: true
+      run_id:
+        description: Successful CI workflow run ID for this exact SHA
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify CI provenance before downloading
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ inputs.sha }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "$SHA" =~ ^[0-9a-f]{40}$ && "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" > run.json
+          jq -e --arg sha "$SHA" --arg repo "$GITHUB_REPOSITORY" '.head_sha == $sha and .head_branch == "main" and .event == "push" and .conclusion == "success" and .path == ".github/workflows/ci.yaml" and .head_repository.full_name == $repo' run.json
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name "knotwork-studio-web-$SHA" --dir candidate
+      - name: Verify archive checksums and embedded source identity
+        working-directory: candidate
+        env:
+          SHA: ${{ inputs.sha }}
+        run: |
+          sha256sum -c SHA256SUMS
+          jq -e --arg sha "$SHA" '.sha == $sha and .dirty == false and .application == "knotwork-studio"
+            and .files["sw.js"] and .files["index.html"] and .site_files["index.html"]
+            and .site_files["first-knot.pdf"]' release.json
+          tar -xOf knotwork-studio-*-web.tar.gz release.json | cmp - release.json
+          mkdir unpacked
+          tar -xzf knotwork-studio-*-web.tar.gz -C unpacked
+          jq -r '(.files | to_entries[] | "\(.value)  web/\(.key)"),
+                 (.site_files | to_entries[] | "\(.value)  site/\(.key)")' release.json |
+            (cd unpacked && sha256sum --check --strict -)
+          rm -r unpacked
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: knotwork-studio-web-promoted-${{ inputs.sha }}
+          path: candidate/
+          if-no-files-found: error
+          retention-days: 90

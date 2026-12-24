@@ -1,0 +1,86 @@
+{
+  "format": "knot",
+  "format_version": "1.1.0",
+  "meta": {
+    "title": "Ring ISO 54, 6 mm band"
+  },
+  "design": {
+    "source": {
+      "kind": "lattice",
+      "lattice": {
+        "kind": "wrapped",
+        "base": {
+          "kind": "square"
+        },
+        "wrap": {
+          "kind": "cylinder",
+          "axis": "y"
+        }
+      },
+      "extent": {
+        "kind": "rect",
+        "cols": 20,
+        "rows": 2
+      },
+      "breaks": []
+    },
+    "global_flip": false,
+    "weave_mode": "plain"
+  },
+  "style": {
+    "cell_size": {
+      "value": 3.014159,
+      "unit": "mm"
+    },
+    "width": {
+      "value": 1,
+      "unit": "mm"
+    },
+    "gap": {
+      "value": 0.5,
+      "unit": "mm"
+    },
+    "cusp": "pointed",
+    "crossing_angle_deg": 45,
+    "crossing_slide": 0.5,
+    "sharpen_corners": false,
+    "stroke": {
+      "kind": "ribbon",
+      "outline": {
+        "width": {
+          "value": 0.15,
+          "unit": "width"
+        },
+        "colour": "#000000"
+      }
+    },
+    "colouring": {
+      "kind": "per_strand",
+      "overrides": {}
+    },
+    "palette": {
+      "ref": "knot.okabe_ito"
+    },
+    "background": "#ffffff",
+    "construction": {
+      "grey_k": 15,
+      "dots": true,
+      "breaks": true,
+      "bands": true,
+      "cell_lines": false
+    }
+  },
+  "fabrication": {
+    "purpose": "solid",
+    "profile": "mesh_3mf",
+    "material": "silver_925",
+    "specs": {
+      "solid": {
+        "surface": "cylinder",
+        "ring": "ISO:54",
+        "cross_section": "round",
+        "keep": "gap"
+      }
+    }
+  }
+}

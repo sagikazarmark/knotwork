@@ -1,0 +1,50 @@
+[package]
+name = "knotwork-server"
+description = "Knotwork's optional server add-on: a render API over the Knotwork crates, private Document storage and single-document share links (no gallery)"
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+keywords = ["celtic", "knotwork", "interlace", "server", "svg"]
+categories = ["graphics", "web-programming::http-server"]
+# Build the optional server from this repository or its Containerfile.
+publish = false
+
+[lib]
+name = "knotwork_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "knotwork-server"
+path = "src/main.rs"
+
+[dependencies]
+knotwork-core = { workspace = true, features = ["std"] }
+knotwork-geom = { workspace = true, features = ["std"] }
+knotwork-render = { workspace = true, features = ["std", "raster"] }
+knotwork-fab = { workspace = true, features = ["std", "pdf", "dxf", "png", "raster", "mesh", "serde"] }
+knotwork-format = { workspace = true, features = ["std", "embed", "import"] }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "matched-path", "query", "tokio"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time"] }
+tower-http = { version = "0.7", default-features = false, features = ["cors"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+serde_urlencoded = "0.7"
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "env"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "ansi", "env-filter"] }
+sha2 = "0.11"
+base64 = "0.23"
+getrandom = "0.4"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }
+http-body-util = "0.1"
+tempfile = "3"
+
+[lints]
+workspace = true

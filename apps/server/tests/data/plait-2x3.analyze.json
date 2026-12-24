@@ -1,0 +1,117 @@
+{
+  "input": "-",
+  "design": {
+    "kind": "grid",
+    "cols": 2,
+    "rows": 3,
+    "breaks": 0,
+    "masks": 0,
+    "border": "closed"
+  },
+  "knot": {
+    "strands": 1,
+    "open_strands": 0,
+    "crossings": 7,
+    "regions": 9,
+    "shadow_components": 1,
+    "validity": "alternating",
+    "gcd": {
+      "cols": 2,
+      "rows": 3,
+      "gcd": 1,
+      "predicted_strands": 1,
+      "matches": true
+    },
+    "parity_ok": true,
+    "euler_ok": true,
+    "strand_list": [
+      {
+        "id": 0,
+        "crossings": 7,
+        "passes": 14,
+        "closed": true,
+        "route_steps": 14,
+        "length_cells": 9.899,
+        "length_mm": 145.434,
+        "fingerprint": "14:aae2a67c1604f428"
+      }
+    ]
+  },
+  "symmetry": {
+    "break_set": "mirror_hv",
+    "ops": [
+      {
+        "op": "rot180",
+        "weave": "exact"
+      },
+      {
+        "op": "mirror_h",
+        "weave": "turned_over"
+      },
+      {
+        "op": "mirror_v",
+        "weave": "turned_over"
+      }
+    ],
+    "frieze": null
+  },
+  "pd_code": {
+    "dialect": "snappy",
+    "text": "[[8,1,9,2],[14,9,1,10],[2,7,3,8],[6,13,7,14],[10,5,11,6],[12,3,13,4],[4,11,5,12]]\n",
+    "crossings": [
+      [
+        8,
+        1,
+        9,
+        2
+      ],
+      [
+        14,
+        9,
+        1,
+        10
+      ],
+      [
+        2,
+        7,
+        3,
+        8
+      ],
+      [
+        6,
+        13,
+        7,
+        14
+      ],
+      [
+        10,
+        5,
+        11,
+        6
+      ],
+      [
+        12,
+        3,
+        13,
+        4
+      ],
+      [
+        4,
+        11,
+        5,
+        12
+      ]
+    ],
+    "components": [
+      {
+        "strand": 0,
+        "first": 1,
+        "arcs": 14
+      }
+    ],
+    "omitted_strands": [],
+    "writhe": -7,
+    "linking": [],
+    "validity": "alternating"
+  }
+}

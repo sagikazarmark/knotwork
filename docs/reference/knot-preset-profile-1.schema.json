@@ -1,0 +1,751 @@
+{
+  "$id": "https://knotwork.cc/schema/knot-preset-profile-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knotwork Profile preset v1",
+  "description": "The file shape of a preset (generic over the `values` DTO).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "Always `\"knot-preset\"`.",
+      "type": "string",
+      "const": "knot-preset"
+    },
+    "format_version": {
+      "description": "Format version (`1.x.y`).",
+      "type": "string"
+    },
+    "kind": {
+      "description": "`style`, `material` or `profile`.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Bare id (`pet_190`) for bundled presets, `vendor.name` for user ones; lowercase `[a-z0-9_-]` segments.",
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+(\\.[a-z0-9_-]+)*$"
+    },
+    "name": {
+      "description": "Display name.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The preset's own semver.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "author": {
+      "description": "Author.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "licence": {
+      "description": "Licence.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tested_by": {
+      "description": "Calibration records `{ who, date, method, notes }`.",
+      "type": "array",
+      "items": true
+    },
+    "values": {
+      "description": "Kind-specific values.",
+      "$ref": "#/$defs/Profile"
+    }
+  },
+  "required": [
+    "format",
+    "format_version",
+    "kind",
+    "id",
+    "name",
+    "version",
+    "values"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "Profile": {
+      "description": "The `values` of a Profile preset (`id`\nand `label` are the preset file's `id` and `name`).",
+      "type": "object",
+      "properties": {
+        "purposes": {
+          "description": "Purposes served; the first is the one the Profile implies.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Purpose"
+          }
+        },
+        "format": {
+          "description": "Primary file type.",
+          "$ref": "#/$defs/FileFormat"
+        },
+        "alt_formats": {
+          "description": "Other accepted file types.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileFormat"
+          }
+        },
+        "layers": {
+          "description": "Operation layers.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProfileLayer"
+          }
+        },
+        "units": {
+          "description": "Unit declaration.",
+          "$ref": "#/$defs/UnitDecl"
+        },
+        "forbidden": {
+          "description": "Rejected constructs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Construct"
+          }
+        },
+        "budget": {
+          "description": "Path/node budget.",
+          "$ref": "#/$defs/Budget"
+        },
+        "bed": {
+          "description": "Mat or bed.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bed"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kerf": {
+          "description": "Default kerf handling.",
+          "$ref": "#/$defs/KerfMode"
+        },
+        "cut_order": {
+          "description": "Default cut order.",
+          "$ref": "#/$defs/CutOrder"
+        },
+        "registration": {
+          "description": "Where registration marks go.",
+          "$ref": "#/$defs/RegistrationOutput"
+        },
+        "dxf": {
+          "description": "DXF dialect.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DxfFlavour"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cutter": {
+          "description": "Cutter gates.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Cutter"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "description": "Fluent ids of export notes.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "purposes",
+        "format",
+        "units",
+        "budget",
+        "kerf",
+        "cut_order",
+        "registration"
+      ],
+      "additionalProperties": true
+    },
+    "Purpose": {
+      "description": "A Purpose id (`fabrication.purpose` spelling).",
+      "oneOf": [
+        {
+          "description": "Screen.",
+          "type": "string",
+          "const": "screen"
+        },
+        {
+          "description": "Print.",
+          "type": "string",
+          "const": "print"
+        },
+        {
+          "description": "Transfer sheet.",
+          "type": "string",
+          "const": "transfer_sheet"
+        },
+        {
+          "description": "Cut stencil.",
+          "type": "string",
+          "const": "cut_stencil"
+        },
+        {
+          "description": "Laser.",
+          "type": "string",
+          "const": "laser"
+        },
+        {
+          "description": "Plotter.",
+          "type": "string",
+          "const": "plotter"
+        },
+        {
+          "description": "CNC.",
+          "type": "string",
+          "const": "cnc"
+        },
+        {
+          "description": "Solid.",
+          "type": "string",
+          "const": "solid"
+        },
+        {
+          "description": "Chart.",
+          "type": "string",
+          "const": "chart"
+        }
+      ]
+    },
+    "FileFormat": {
+      "description": "A file type.",
+      "oneOf": [
+        {
+          "description": "SVG.",
+          "type": "string",
+          "const": "svg"
+        },
+        {
+          "description": "PNG.",
+          "type": "string",
+          "const": "png"
+        },
+        {
+          "description": "PDF.",
+          "type": "string",
+          "const": "pdf"
+        },
+        {
+          "description": "DXF.",
+          "type": "string",
+          "const": "dxf"
+        },
+        {
+          "description": "3MF.",
+          "type": "string",
+          "const": "3mf"
+        },
+        {
+          "description": "STL.",
+          "type": "string",
+          "const": "stl"
+        },
+        {
+          "description": "OBJ.",
+          "type": "string",
+          "const": "obj"
+        },
+        {
+          "description": "JSON.",
+          "type": "string",
+          "const": "json"
+        }
+      ]
+    },
+    "ProfileLayer": {
+      "description": "How one operation layer is written.",
+      "type": "object",
+      "properties": {
+        "layer": {
+          "description": "The operation.",
+          "$ref": "#/$defs/Operation"
+        },
+        "label": {
+          "description": "SVG label.",
+          "type": "string"
+        },
+        "stroke": {
+          "description": "Stroke `#RRGGBB`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "fill": {
+          "description": "Fill `#RRGGBB`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "stroke_width": {
+          "description": "Stroke width (hairline 0.1 mm).",
+          "$ref": "#/$defs/Length"
+        },
+        "dxf_name": {
+          "description": "DXF layer name.",
+          "type": "string"
+        },
+        "aci": {
+          "description": "DXF colour index (ACI).",
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        },
+        "output": {
+          "description": "False for tool layers that never output.",
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "required": [
+        "layer",
+        "label",
+        "stroke_width",
+        "dxf_name",
+        "aci"
+      ],
+      "additionalProperties": true
+    },
+    "Operation": {
+      "description": "An operation layer.",
+      "oneOf": [
+        {
+          "description": "Cut.",
+          "type": "string",
+          "const": "cut"
+        },
+        {
+          "description": "Score.",
+          "type": "string",
+          "const": "score"
+        },
+        {
+          "description": "Engrave.",
+          "type": "string",
+          "const": "engrave"
+        },
+        {
+          "description": "Registration.",
+          "type": "string",
+          "const": "registration"
+        }
+      ]
+    },
+    "Length": {
+      "description": "A length `{ \"value\", \"unit\" }`.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The number.",
+          "type": "number"
+        },
+        "unit": {
+          "description": "Its unit.",
+          "$ref": "#/$defs/LengthUnit"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": true
+    },
+    "LengthUnit": {
+      "description": "Unit of a length.",
+      "oneOf": [
+        {
+          "description": "Millimetres.",
+          "type": "string",
+          "const": "mm"
+        },
+        {
+          "description": "Inches.",
+          "type": "string",
+          "const": "in"
+        }
+      ]
+    },
+    "UnitDecl": {
+      "description": "Unit declaration.",
+      "oneOf": [
+        {
+          "description": "SVG in mm with a viewBox.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "svg_mm"
+            },
+            "note_72dpi": {
+              "description": "Add the Silhouette 72-DPI note.",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "DXF `$INSUNITS = 4`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "dxf_mm"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "PDF points.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "pdf_pt"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Mesh in mm.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "mesh_mm"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "Construct": {
+      "description": "A construct an importer rejects.",
+      "oneOf": [
+        {
+          "description": "`<clipPath>`.",
+          "type": "string",
+          "const": "clip"
+        },
+        {
+          "description": "`<mask>`.",
+          "type": "string",
+          "const": "mask"
+        },
+        {
+          "description": "`<pattern>`.",
+          "type": "string",
+          "const": "pattern"
+        },
+        {
+          "description": "`<text>`.",
+          "type": "string",
+          "const": "text"
+        },
+        {
+          "description": "`<image>`.",
+          "type": "string",
+          "const": "image"
+        },
+        {
+          "description": "Gradients.",
+          "type": "string",
+          "const": "gradient"
+        },
+        {
+          "description": "`transform`.",
+          "type": "string",
+          "const": "transform"
+        },
+        {
+          "description": "`<use>`.",
+          "type": "string",
+          "const": "use"
+        },
+        {
+          "description": "`<filter>`.",
+          "type": "string",
+          "const": "filter"
+        },
+        {
+          "description": "Stroked lines standing in for outlines.",
+          "type": "string",
+          "const": "stroke_as_geometry"
+        },
+        {
+          "description": "`<metadata>` and comments.",
+          "type": "string",
+          "const": "metadata"
+        }
+      ]
+    },
+    "Budget": {
+      "description": "Path/node limits.",
+      "type": "object",
+      "properties": {
+        "max_paths": {
+          "description": "Most top-level paths.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "max_nodes": {
+          "description": "Most nodes.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "simplify_start": {
+          "description": "Flattening tolerance / first simplify step.",
+          "$ref": "#/$defs/Length"
+        }
+      },
+      "required": [
+        "simplify_start"
+      ],
+      "additionalProperties": true
+    },
+    "Bed": {
+      "description": "A mat or bed.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Bed id.",
+          "type": "string"
+        },
+        "label": {
+          "description": "Display name.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Usable width.",
+          "$ref": "#/$defs/Length"
+        },
+        "height": {
+          "description": "Usable height.",
+          "$ref": "#/$defs/Length"
+        },
+        "confidence": {
+          "description": "Grade of the size.",
+          "$ref": "#/$defs/Confidence",
+          "default": "unverified"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "width",
+        "height"
+      ],
+      "additionalProperties": true
+    },
+    "Confidence": {
+      "description": "How far a value can be trusted.",
+      "oneOf": [
+        {
+          "description": "V: a primary source agrees.",
+          "type": "string",
+          "const": "verified"
+        },
+        {
+          "description": "S: a credible vendor source agrees, or a calibration was recorded.",
+          "type": "string",
+          "const": "supported"
+        },
+        {
+          "description": "C: convention.",
+          "type": "string",
+          "const": "convention"
+        },
+        {
+          "description": "U: unverified (the default for a value typed without a grade).",
+          "type": "string",
+          "const": "unverified"
+        }
+      ]
+    },
+    "KerfMode": {
+      "description": "Kerf handling.",
+      "oneOf": [
+        {
+          "description": "Knotwork offsets cut contours.",
+          "type": "string",
+          "const": "baked"
+        },
+        {
+          "description": "The CAM program does.",
+          "type": "string",
+          "const": "cam"
+        },
+        {
+          "description": "No kerf.",
+          "type": "string",
+          "const": "none"
+        }
+      ]
+    },
+    "CutOrder": {
+      "description": "Cut order.",
+      "oneOf": [
+        {
+          "description": "Inner first.",
+          "type": "string",
+          "const": "inner_first"
+        },
+        {
+          "description": "Small first.",
+          "type": "string",
+          "const": "small_first"
+        },
+        {
+          "description": "Scene order.",
+          "type": "string",
+          "const": "as_is"
+        }
+      ]
+    },
+    "RegistrationOutput": {
+      "description": "Where registration marks go.",
+      "oneOf": [
+        {
+          "description": "Cut.",
+          "type": "string",
+          "const": "cut"
+        },
+        {
+          "description": "Tool layer.",
+          "type": "string",
+          "const": "tool_layer"
+        },
+        {
+          "description": "Omitted.",
+          "type": "string",
+          "const": "omit"
+        }
+      ]
+    },
+    "DxfFlavour": {
+      "description": "DXF dialect.",
+      "oneOf": [
+        {
+          "description": "R13, flat.",
+          "type": "string",
+          "const": "r13_flat"
+        },
+        {
+          "description": "2000, layered.",
+          "type": "string",
+          "const": "r2000_layered"
+        }
+      ]
+    },
+    "Cutter": {
+      "description": "Cutter hard limits.",
+      "type": "object",
+      "properties": {
+        "max_thickness": {
+          "description": "Thickest stock.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_width": {
+          "description": "Widest stock.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min_piece": {
+          "description": "Smallest waste piece.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "clearance": {
+          "description": "Roller clearance.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "blade_exposure": {
+          "description": "Blade exposure.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "laser": {
+          "description": "Drives a laser.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

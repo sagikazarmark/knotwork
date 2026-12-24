@@ -1,0 +1,83 @@
+/* Root, canvas and drawing overlays. Imported in the knot layer. */
+/* ── Root: typography and spacing ──
+   daisyUI's base layer paints `:root` with `--root-bg` / `--color-base-content`;
+   Knotwork Studio points `--root-bg` at base-200 (the legacy page background; panels,
+   bars and cards are base-100 on top of it) and sets the type and the
+   spacing scale. The root font-size is the UI scale (UiPrefs::document_js
+   overrides it inline); every unit is rem. */
+:root {
+  --root-bg: var(--color-base-200);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+  --knot-s1: 0.25rem;
+  --knot-s2: 0.5rem;
+  --knot-s3: 0.75rem;
+  --knot-s4: 1rem;
+}
+/* The app fills the viewport and never scrolls as a page: the shell is
+   100 vh and the pages (`h-dvh overflow-auto`) scroll inside. */
+html, body, #main { block-size: 100%; overflow: hidden; }
+
+/* ── Canvas area and rulers ── */
+.canvas-area {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  grid-template-rows: 24px minmax(0, 1fr);
+  min-block-size: 0; min-inline-size: 0;
+  background: var(--knot-canvas-bg);
+}
+.canvas-area.no-rulers { grid-template-columns: 0 minmax(0, 1fr); grid-template-rows: 0 minmax(0, 1fr); }
+.ruler-corner { display: grid; place-items: center; font-size: min(.8125rem, 12px); background: var(--knot-ruler); border-inline-end: 1px solid var(--knot-border); border-block-end: 1px solid var(--knot-border); }
+.no-rulers .ruler-corner { visibility: hidden; }
+.ruler {
+  background: var(--knot-ruler); display: block; overflow: hidden; inline-size: 100%; block-size: 100%;
+  cursor: copy; touch-action: none; user-select: none;
+}
+.ruler.top { border-block-end: 1px solid var(--knot-border); }
+.ruler.left { border-inline-end: 1px solid var(--knot-border); }
+.ruler text { font-size: .643rem; fill: var(--knot-fg-muted); }
+.ruler line { stroke: var(--knot-ruler-tick); }
+.ruler .marker { stroke: var(--knot-focus); }
+
+/* ── The canvas and its tool cursors ── */
+.canvas-wrap {
+  position: relative; overflow: hidden; min-block-size: 0; min-inline-size: 0;
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.canvas-wrap svg.canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; display: block; }
+.canvas-wrap.tool-pan svg, .canvas-wrap.panning svg { cursor: grab; }
+.canvas-wrap.tool-select svg { cursor: crosshair; }
+.canvas-wrap.tool-add-vertex svg, .canvas-wrap.tool-edge-chain svg { cursor: crosshair; }
+.canvas-wrap.tool-edge-state svg, .canvas-wrap.tool-pin svg,
+.canvas-wrap.tool-flip svg, .canvas-wrap.tool-cut svg { cursor: pointer; }
+.canvas-wrap.tool-move svg { cursor: move; }
+.canvas-wrap.tool-measure { cursor: crosshair; }
+.canvas-wrap.updating svg .strands { opacity: 0.6; }
+/* The derive-error banner over the canvas (ui/canvas.rs, `role=alert`). */
+.banner {
+  position: absolute; inset-inline: var(--knot-s3); inset-block-start: var(--knot-s3);
+  background: color-mix(in oklab, var(--color-warning) 12%, var(--color-base-100));
+  border: 1px solid var(--color-warning); border-radius: var(--radius-box); padding: var(--knot-s2);
+}
+/* Guides, dimensions, measure. */
+.canvas .guide-hit { cursor: move; }
+.canvas .guides text { font-family: system-ui, sans-serif; }
+
+/* ── SVG children of panels and dialogs ── */
+.unit-editor svg { max-inline-size: 100%; block-size: auto; margin-block: var(--knot-s1); }
+.unit-editor .unit-pivot { cursor: pointer; }
+.unit-grid.masking rect { cursor: pointer; }
+/* The Unit editor is an interface diagram, not a Scene preview. Theme only
+   its cells and Break controls; Document backgrounds and ribbons keep their
+   explicit colours, including white and transparent backgrounds. */
+.unit-grid > rect { fill: var(--knot-editor-surface); stroke: var(--knot-editor-muted); }
+.unit-grid > rect[fill="#c9c9cf"] { fill: var(--knot-border); }
+.unit-grid > g > line { stroke: var(--knot-editor-ink); }
+.unit-grid > g > circle[pointer-events="none"] { fill: var(--knot-editor-selection); }
+.reveal-overlay .strand-number text { font-family: system-ui, sans-serif; }
+/* The strand-count reveal fades in; knot-a11y.css stops it under
+   reduced motion, this query only adds it when motion is wanted. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-reduce) .reveal-overlay { animation: reveal-in 400ms ease-out; }
+}
+@keyframes reveal-in { from { opacity: 0; } to { opacity: 1; } }

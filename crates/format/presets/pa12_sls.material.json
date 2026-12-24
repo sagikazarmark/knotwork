@@ -1,0 +1,37 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "pa12_sls",
+  "name": "Nylon PA12 (SLS)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "polymer",
+    "laser": "allowed",
+    "printability": {
+      "min_wall": {
+        "value": 0.7,
+        "unit": "mm"
+      },
+      "min_wire": {
+        "value": 0.8,
+        "unit": "mm"
+      },
+      "detail": {
+        "value": 0.2,
+        "unit": "mm"
+      },
+      "clearance": {
+        "value": 0.5,
+        "unit": "mm"
+      },
+      "confidence": "verified"
+    },
+    "density": {
+      "value": 1.01,
+      "unit": "g/cm3",
+      "confidence": "convention"
+    }
+  }
+}

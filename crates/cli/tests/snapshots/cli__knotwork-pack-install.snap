@@ -1,0 +1,49 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Install a .knotpack (or a pack folder) into the user packs folder, reporting what it shadows
+
+Usage: knotwork pack install [OPTIONS] <PACK>
+
+Arguments:
+  <PACK>
+          A .knotpack file or a pack folder
+
+Options:
+      --packs-dir <DIR>
+          Installed-packs folder [default: <presets-dir>/packs, where render --style/--material/--profile look]
+
+      --force
+          Install even when the files do not match the pack's content_sha256 (edited after it was built)
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)

@@ -1,0 +1,164 @@
+name: Deploy Studio and site
+
+on:
+  push:
+    branches: [main]
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+  # GitHub suppresses push events for the Release workflow's commit and tag.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: devenv shell -- bash -e {0}
+
+env:
+  CARGO_BUILD_JOBS: 1
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_INCREMENTAL: 0
+
+jobs:
+  deploy:
+    name: ${{ github.ref_type == 'tag' && 'Production' || 'Staging' }}
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref_type == 'tag'
+
+    environment:
+      name: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      url: ${{ steps.site.outputs.url }}
+
+    env:
+      WORKER_MODE: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+
+    concurrency:
+      group: deploy-${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      cancel-in-progress: false
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - &setup-devenv
+        name: Set up devenv
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
+
+      - name: Verify the production tag matches the app version
+        if: github.ref_type == 'tag'
+        run: python3 apps/studio/scripts/release.py versions "$GITHUB_REF_NAME"
+
+      - &rust-cache
+        name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
+
+      - &build
+        name: Build Studio for Cloudflare
+        env:
+          CLOUDFLARE_PREVIEW_BUILD: ${{ github.event_name == 'pull_request' }}
+        run: just studio build
+
+      - name: Build landing page for Cloudflare
+        run: just build-site
+
+      - &auth-cf
+        name: Authenticate to Cloudflare
+        uses: cf-contrib/cloudflare-sts@cc2136fe4db4051f40b44e25571e799fdcf5a056 # v0.23.2
+        with:
+          url: https://cloudflare-sts-api.mark-sagikazar.workers.dev
+          scopes: ${{ github.repository }}:ci.deploy
+
+      - name: Deploy Studio
+        uses: ./.github/actions/cf-deploy
+        with:
+          working-directory: apps/studio
+          shell: devenv shell -- bash -e {0}
+          prebuilt: true
+          message: ${{ github.sha }}
+
+      - name: Deploy landing page
+        id: site
+        uses: ./.github/actions/cf-deploy
+        with:
+          working-directory: deploy/site
+          shell: devenv shell -- bash -e {0}
+          prebuilt: true
+          message: ${{ github.sha }}
+
+  preview:
+    name: Preview
+    runs-on: ubuntu-latest
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.type != 'Bot'
+
+    environment:
+      name: preview
+      url: ${{ steps.site.outputs.url }}
+
+    concurrency:
+      group: deploy-preview-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - *build
+      - *auth-cf
+
+      - name: Deploy Studio preview
+        id: studio
+        uses: ./.github/actions/cf-preview
+        with:
+          working-directory: apps/studio
+          shell: devenv shell -- bash -e {0}
+          prebuilt: true
+
+      - name: Build landing page linked to the Studio preview
+        env:
+          CLOUDFLARE_PREVIEW_BUILD: "true"
+          STUDIO_PREVIEW_URL: ${{ steps.studio.outputs.deployment-url || steps.studio.outputs.url }}
+        run: just build-site
+
+      - name: Deploy landing page preview
+        id: site
+        uses: ./.github/actions/cf-preview
+        with:
+          working-directory: deploy/site
+          shell: devenv shell -- bash -e {0}
+          prebuilt: true
+          preview-name: site-pr-${{ github.event.pull_request.number }}
+
+      - name: Update preview comment
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PREVIEW_ID: ${{ steps.studio.outputs.preview-id }}
+          SUMMARY: |
+            ### Cloudflare previews
+
+            | Project | Preview | This commit |
+            | --- | --- | --- |
+            | Landing page | ${{ steps.site.outputs.url }} | ${{ steps.site.outputs.deployment-url }} |
+            | Studio | ${{ steps.studio.outputs.url }} | ${{ steps.studio.outputs.deployment-url }} |
+        run: bash .github/actions/cf-preview/comment.sh

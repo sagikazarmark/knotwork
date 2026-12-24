@@ -1,0 +1,35 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "petg_laser",
+  "name": "PETG sheet (laser bureau)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "sheet",
+    "min_bridge": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "verified"
+    },
+    "min_feature": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "verified"
+    },
+    "min_piece": {
+      "value": 6,
+      "unit": "mm",
+      "confidence": "verified"
+    },
+    "kerf": {
+      "value": 0.2,
+      "unit": "mm",
+      "confidence": "verified"
+    },
+    "laser": "only",
+    "cutters": ["lightburn", "glowforge", "xtool", "generic_laser", "ponoko"],
+    "notes": ["fab-material-note-petg-laser"]
+  }
+}

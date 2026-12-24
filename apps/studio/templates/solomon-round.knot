@@ -1,0 +1,75 @@
+{
+  "format": "knot",
+  "format_version": "1.5.0",
+  "meta": {
+    "title": "Solomon's knot, rounded",
+    "licence": "CC0-1.0",
+    "notes": "The 2 × 2 Plait drawn in arcs with Round turns and a deep turn offset: the round-lobed Solomon's knot of Roman mosaics.",
+    "tags": ["solomon"],
+    "template": true
+  },
+  "design": {
+    "source": {
+      "kind": "grid",
+      "cols": 2,
+      "rows": 2,
+      "border": "closed",
+      "breaks": []
+    },
+    "global_flip": false,
+    "weave_mode": "plain"
+  },
+  "style": {
+    "cell_size": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "curve_family": {
+      "kind": "biarc",
+      "meta_offset": 0.15
+    },
+    "width": {
+      "value": 0.25,
+      "unit": "cell"
+    },
+    "gap": {
+      "value": 0.5,
+      "unit": "width"
+    },
+    "cusp": {
+      "kind": "round",
+      "r": {
+        "value": 0.34,
+        "unit": "cell"
+      }
+    },
+    "crossing_angle_deg": 45,
+    "crossing_slide": 0.5,
+    "sharpen_corners": false,
+    "stroke": {
+      "kind": "ribbon",
+      "outline": {
+        "width": {
+          "value": 0.15,
+          "unit": "width"
+        },
+        "colour": "#000000"
+      }
+    },
+    "colouring": {
+      "kind": "per_strand",
+      "overrides": {}
+    },
+    "palette": {
+      "ref": "knot.okabe_ito"
+    },
+    "background": "#ffffff",
+    "construction": {
+      "grey_k": 15,
+      "dots": true,
+      "breaks": true,
+      "bands": true,
+      "cell_lines": false
+    }
+  }
+}

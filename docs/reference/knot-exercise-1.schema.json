@@ -1,0 +1,181 @@
+{
+  "$id": "https://knotwork.cc/schema/knot-exercise-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knotwork exercise v1",
+  "description": "The `exercises/*.exercise.json` file shape.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Exercise id.",
+      "type": "string"
+    },
+    "title_id": {
+      "description": "Title message id.",
+      "type": "string"
+    },
+    "prompt_id": {
+      "description": "Prompt message id.",
+      "type": "string"
+    },
+    "design": {
+      "description": "The starting Document, embedded (the `knot-1` Document shape)."
+    },
+    "answer": {
+      "description": "The hidden answer.",
+      "$ref": "#/$defs/HiddenAnswer"
+    },
+    "hint_ids": {
+      "description": "Hint message ids.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "source": {
+      "description": "Courtesy citation of the inspiration.",
+      "$ref": "#/$defs/Citation"
+    },
+    "licence_note": {
+      "description": "Licence and attribution note.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title_id",
+    "prompt_id",
+    "design",
+    "answer",
+    "source",
+    "licence_note"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "HiddenAnswer": {
+      "description": "The file shape of a [`HiddenAnswer`].",
+      "oneOf": [
+        {
+          "description": "A Strand count.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "strand_count"
+            },
+            "value": {
+              "description": "The count.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "A Crossing count.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "crossing_count"
+            },
+            "value": {
+              "description": "The count.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "description": "A Design, as an embedded Document.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "design"
+            },
+            "document": {
+              "description": "The Document."
+            }
+          },
+          "required": [
+            "kind",
+            "document"
+          ]
+        },
+        {
+          "description": "Strand fingerprints `\"<passes>:<16 hex>\"`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "fingerprints"
+            },
+            "set": {
+              "description": "The set, sorted.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "set"
+          ]
+        }
+      ]
+    },
+    "Citation": {
+      "description": "A bibliographic citation.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "description": "Author(s) or the holding institution.",
+          "type": "string"
+        },
+        "title": {
+          "description": "Title of the work or catalogue.",
+          "type": "string"
+        },
+        "year": {
+          "description": "Year (or range) of publication, as printed.",
+          "type": "string"
+        },
+        "locator": {
+          "description": "Where in the work: pages, part, folio, catalogue number, page of a site.",
+          "type": "string"
+        },
+        "publisher": {
+          "description": "Publisher and place.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url": {
+          "description": "A stable URL (a digital facsimile or catalogue record).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "author",
+        "title",
+        "year",
+        "locator"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

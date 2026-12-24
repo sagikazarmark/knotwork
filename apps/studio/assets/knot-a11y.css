@@ -1,0 +1,206 @@
+/* Accessibility rules that must beat the framework — `@layer knot-a11y`,
+   imported by ../tailwind.css. The topmost layer: above daisyUI
+   components and Tailwind utilities, so the focus ring, the high-contrast and
+   dyslexia presets, reduced motion and the 44 px coarse targets win over
+   daisyUI's own focus and control styles.
+
+   Themes are daisyUI themes selected by `data-theme` on <html> (`knot-light`, `knot-dark`,
+   `knot-hc`); `dyslexia`, `motion-reduce` / `motion-full` and `.shell.coarse`
+   are orthogonal classes. Studio derives `.coarse` from the Session. */
+
+/* ── Focus ──
+   One visible focus ring everywhere. The colour is the theme's `--knot-focus`
+   (knot-light: magenta, knot-hc: blue). */
+:focus-visible {
+  outline: 3px solid var(--knot-focus, #b4006e);
+  outline-offset: 2px;
+}
+/* The canvas clips its content: the ring sits inside the edge. */
+.canvas-wrap:focus-visible { outline-offset: -3px; }
+/* The full-bleed SVG paints over its parent's inset outline. */
+.canvas-wrap:focus-visible::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  pointer-events: none; border: 3px solid var(--knot-focus, #b4006e);
+}
+.canvas-wrap:not(:focus-visible) :is(#pivot-cursor-ring, #pivot-cursor-ring + circle) { visibility: hidden; }
+/* A thinner ring on the small pivot targets of the Unit editor. */
+:where(.unit-editor) .unit-pivot:focus-visible { outline-width: 2px; }
+
+/* ── Contrast adapter (text ≥ 4.5:1, control borders and state
+   indicators ≥ 3:1 in every theme) ──
+   Knotwork Studio's themes set daisyUI's `--depth` to 0, and daisyUI derives several
+   colours from the surface or from a translucent mix of base-content that
+   does not reach the ratio. Each rule below sets the daisyUI component
+   variable on the element itself: this layer is above daisyUI, so the
+   custom-property declaration wins and daisyUI's own `border-color:
+   var(--btn-border)` / `border: … var(--input-color)` paints Knotwork Studio's token.
+   `--knot-control-border` is #7c7c86 (4.0:1 on white) in knot-light and
+   #000 in knot-hc. Coloured, outline, ghost and link variants keep daisyUI's
+   border (already ≥ 3:1, or intentionally none); disabled controls keep
+   daisyUI's muted look (WCAG exempts disabled controls). */
+
+/* A plain `btn`: daisyUI's `--btn-border` is `color-mix(--btn-bg, #000 depth*5%)`,
+   i.e. the button's own base-200 fill at depth 0 — invisible on a base-200
+   page and on knot-hc's all-white surfaces. 1.0:1 → 4.0:1 (hc 21:1). */
+.btn:not(.btn-ghost, .btn-link, .btn-outline, .btn-dash, .btn-soft,
+  .btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-info, .btn-success, .btn-warning, .btn-error,
+  :disabled, [disabled], .btn-disabled, [aria-disabled="true"]) {
+  --btn-border: var(--knot-control-border);
+}
+
+/* `input`, `select`, `textarea` at rest: daisyUI's `--input-color` is 20 % of
+   base-content (≈ 1.4:1). Focus keeps daisyUI's own `--input-color:
+   base-content`; the ring itself is Knotwork Studio's `:focus-visible` rule above. */
+.input:not(:focus, :focus-within, .input-ghost, .input-neutral, .input-primary, .input-secondary, .input-accent,
+  .input-info, .input-success, .input-warning, .input-error),
+.select:not(:focus, :focus-within, :open, .select-ghost, .select-neutral, .select-primary, .select-secondary,
+  .select-accent, .select-info, .select-success, .select-warning, .select-error),
+.textarea:not(:focus, :focus-within, .textarea-ghost, .textarea-neutral, .textarea-primary, .textarea-secondary,
+  .textarea-accent, .textarea-info, .textarea-success, .textarea-warning, .textarea-error) {
+  --input-color: var(--knot-control-border);
+}
+
+/* `checkbox` and `radio` unchecked: the box's border is the same 20 % mix
+   (1.4:1). Checked, daisyUI paints the fill with `--input-color`, so the
+   token is not set there: the checked box keeps its base-content tick on a
+   transparent fill and gets the border directly; the radio's dot stays
+   base-content. */
+.checkbox:not(:checked, [aria-checked="true"], :indeterminate, [aria-checked="mixed"], .checkbox-neutral, .checkbox-primary,
+  .checkbox-secondary, .checkbox-accent, .checkbox-info, .checkbox-success, .checkbox-warning, .checkbox-error),
+.radio:not(:checked, [aria-checked="true"], .radio-neutral, .radio-primary, .radio-secondary, .radio-accent, .radio-info,
+  .radio-success, .radio-warning, .radio-error) {
+  --input-color: var(--knot-control-border);
+}
+.checkbox:is(:checked, [aria-checked="true"]) { border-color: var(--knot-control-border); }
+
+/* `toggle` off: its track border and knob are `--input-color` = 50 % of
+   base-content (3.4:1 light; a grey, not black, in knot-hc). On, daisyUI
+   uses base-content and the coloured variants their own colour. */
+input.toggle:not(:checked, [aria-checked="true"]) { --input-color: var(--knot-control-border); }
+
+/* `label` text: daisyUI's is 60 % of currentColor (≈ 3.4:1 light), below
+   4.5:1 for the small text labels are; a `menu-title` (the File menu's
+   "Open Recent") is 40 % (≈ 2.9:1). (`fieldset-legend` is already
+   base-content.) */
+.label { color: var(--color-base-content); }
+.menu-title { color: var(--knot-fg-muted); }
+
+/* An inactive `tab`: daisyUI's is 50 % of base-content (≈ 3.4:1). Knotwork Studio's
+   muted text token is 7.2:1 light and black in knot-hc; the active tab
+   keeps base-content plus its underline. */
+.tabs > .tab:not(.tab-active, [aria-selected="true"], [aria-current="true"], [aria-current="page"], :hover) {
+  color: var(--knot-fg-muted);
+}
+
+/* ── High contrast: black, white, yellow and blue ──
+   The colours are the `knot-hc` theme's tokens (../tailwind.css); these are
+   the rules daisyUI's tokens cannot express. The pressed state is yellow
+   with black text: toolbar toggles (`aria-pressed`), `btn-active`, the
+   active tab and the active menu item (the history's current step). */
+[data-theme="knot-hc"] button[aria-pressed="true"], [data-theme="knot-hc"] .btn-active {
+  background: #ffff00; color: #000000; border: 2px solid #000000;
+}
+/* No border on these: a tab or menu item gaining 2 px would shift its row. */
+[data-theme="knot-hc"] .tab-active, [data-theme="knot-hc"] .menu-active { background: #ffff00; color: #000000; }
+/* daisyUI's menu hover/focus is a 10 % mix of black on white (1.2:1). */
+[data-theme="knot-hc"] .menu li > :not(ul, menu, details, .menu-title, .menu-active):is(:hover, :focus-visible, .menu-focus) {
+  background: #ffff00; color: #000000;
+}
+[data-theme="knot-hc"] :focus-visible { outline: 4px solid var(--knot-focus); outline-offset: 2px; box-shadow: 0 0 0 6px #ffff00; }
+[data-theme="knot-hc"] .fieldset { border-width: 2px; }
+[data-theme="knot-hc"] a { text-decoration: underline; }
+
+/* ── Dyslexia preset ──
+   Locally installed fonts only (nothing is downloaded), wider letter, word
+   and line spacing, an off-white background, left-aligned text, no italics,
+   short lines. Applies to every panel and dialog. The surfaces are retinted
+   through the theme variables; the high-contrast surfaces win. */
+html.dyslexia:not([data-theme="knot-hc"]) { --color-base-100: #faf8f1; --color-base-200: #faf8f1; }
+html.dyslexia[data-theme="knot-dark"] { --color-base-100: #292720; --color-base-200: #24221c; }
+html.dyslexia { font-family: "OpenDyslexic", "Atkinson Hyperlegible", Verdana, system-ui, sans-serif; }
+html.dyslexia body, html.dyslexia button, html.dyslexia input, html.dyslexia select, html.dyslexia textarea {
+  letter-spacing: 0.05em; word-spacing: 0.12em; line-height: 1.5;
+}
+html.dyslexia * { font-style: normal !important; text-align: start !important; }
+html.dyslexia p, html.dyslexia li { max-inline-size: 70ch; }
+
+/* ── Reduced motion ──
+   The system query unless Settings forces it on (`motion-reduce`) or off
+   (`motion-full`). */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-full) *, html:not(.motion-full) *::before, html:not(.motion-full) *::after {
+    transition: none !important; animation: none !important; scroll-behavior: auto !important;
+  }
+}
+html.motion-reduce *, html.motion-reduce *::before, html.motion-reduce *::after {
+  transition: none !important; animation: none !important; scroll-behavior: auto !important;
+}
+
+/* Studio retains mounted categories. Framework display utilities must never
+   expose hidden controls (including when the complete inspector is closed). */
+.shell.studio [hidden] { display: none !important; }
+
+.knot-output-frame [role=alertdialog]:focus { outline: 3px solid var(--knot-focus); outline-offset: 2px; }
+/* Colour inputs are the production swatches: use the same visible keyboard
+   ring as every other control, even when the colour itself matches the ring. */
+.shell.studio input[type="color"]:focus-visible {
+  outline: 3px solid var(--knot-focus);
+  outline-offset: 3px;
+}
+[data-theme="knot-hc"] .shell.studio input[type="color"]:focus-visible { outline-width: 4px; }
+
+@media (forced-colors: active) {
+  .shell.studio :is(.studio-tool, .studio-inspector-nav .btn)[aria-pressed="true"] {
+    border: 2px solid Highlight;
+    color: HighlightText;
+    background: Highlight;
+  }
+}
+
+/* ── 44 px targets ──
+   Once a finger or pen is used (`.shell.coarse`), and on coarse pointers.
+   daisyUI's class names for the controls, element selectors for the plain
+   `button`s inside menus; `min-*` clamps daisyUI's fixed control heights. */
+/* The Layers table has no adjacent label text to enlarge its checkbox targets.
+   A wrapping label makes the full cell control clickable, including on hybrid
+   devices before the first touch. Keep the existing accessible input names. */
+.layer-checkbox-target {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  cursor: pointer;
+}
+.shell.coarse input[type="checkbox"]:not(.toggle), .shell.coarse input[type="radio"], .shell.coarse .checkbox {
+  inline-size: 1.5rem; block-size: 1.5rem;
+}
+.shell.coarse .toggle { --size: 1.5rem; }
+
+/* Route dialogs are outside .shell. The global touch/pen class covers them;
+   the media query covers hybrid devices before the first touch. Keep both
+   local: html:has(.shell.coarse) invalidates the entire SVG on every edit. */
+:is(html.knot-coarse, .shell.coarse) {
+  :is(button, summary, select, .input, .btn, input[type="color"], input[type="range"],
+      input[type="number"], input[type="text"], [role="menu"] a, .shell.studio a, .knot-output-frame .link),
+  label:has(input:is([type="checkbox"], [type="radio"])), input.toggle + label[for] {
+    min-block-size: 44px; min-inline-size: 44px;
+  }
+  label:has(input:is([type="checkbox"], [type="radio"])), input.toggle + label[for] {
+    display: inline-flex; align-items: center;
+  }
+  /* Enlarge the Settings switch's clickable label, not its glyph. */
+  input.toggle + label[for] { white-space: normal; padding: .5rem; }
+}
+@media (any-pointer: coarse) {
+  :is(button, summary, select, .input, .btn, input[type="color"], input[type="range"],
+      input[type="number"], input[type="text"], [role="menu"] a, .shell.studio a, .knot-output-frame .link),
+  label:has(input:is([type="checkbox"], [type="radio"])), input.toggle + label[for] {
+    min-block-size: 44px; min-inline-size: 44px;
+  }
+  label:has(input:is([type="checkbox"], [type="radio"])), input.toggle + label[for] {
+    display: inline-flex; align-items: center;
+  }
+  input.toggle + label[for] { white-space: normal; padding: .5rem; }
+}
+.shell.coarse label:has(> input:is([type="checkbox"], [type="radio"])) { gap: var(--knot-s1); }

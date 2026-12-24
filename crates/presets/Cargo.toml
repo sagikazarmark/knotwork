@@ -1,0 +1,19 @@
+[package]
+name = "knotwork-presets"
+publish = false
+description = "Validated Knotwork preset conversions shared by app and CLI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[dependencies]
+knotwork-fab = { workspace = true, features = ["std", "serde"] }
+knotwork-format = { workspace = true, features = ["std"] }
+knotwork-geom = { workspace = true, features = ["std"] }
+serde_json = "1"
+
+[lints]
+workspace = true

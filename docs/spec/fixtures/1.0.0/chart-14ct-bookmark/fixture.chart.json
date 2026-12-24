@@ -1,0 +1,12 @@
+{
+  "cols_st": 18,
+  "rows_st": 72,
+  "count_per_in": 14,
+  "finished_mm": [32.657, 130.629],
+  "finished_cm": "3.3 × 13.1",
+  "fabric_cut_mm": [185.057, 283.029],
+  "centre_arrows": [9, 36],
+  "bold_every": 10,
+  "legend_rows": 3,
+  "pages": 1
+}

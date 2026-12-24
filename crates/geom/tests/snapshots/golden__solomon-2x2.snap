@@ -1,0 +1,402 @@
+---
+source: crates/geom/tests/golden.rs
+expression: combos(& design)
+---
+{
+  "summary": {
+    "source": "2×2 grid",
+    "validity": "alternating",
+    "strands": 2,
+    "crossings": 4,
+    "regions": 6
+  },
+  "crossing_0": {
+    "at": [
+      10.0,
+      5.0
+    ],
+    "over": 0,
+    "under": 1,
+    "angle_deg": 90.0
+  },
+  "combos": [
+    {
+      "family": "tangent-bezier",
+      "mode": "Painted",
+      "cusp": "pointed",
+      "fingerprint": "69ec8c1c8f868741",
+      "bounds": [
+        0.55,
+        0.55,
+        19.45,
+        19.45
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "OverSegment": 4,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        47.097,
+        47.097
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 C 16.37 11.37 17.5 13.063 17.5 15 L 17.5 17.5 L 15 17.5 C 13.063 17.5 11.37 16.37 10 15 L 5 10 C 3.63 8.63 2.5 6.937 2.5 5 L 2.5 2.5 L 5 2.5 C 6.937 2.5 8.63 3.63 10 5 Z",
+        "M 6.801 2.825 C 7.999 3.256 9.073 4.073 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 6.801 2.825 C 7.999 3.256 9.073 4.073 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "tangent-bezier",
+      "mode": "Painted",
+      "cusp": "round",
+      "fingerprint": "e7d6ad8276f0ea47",
+      "bounds": [
+        0.55,
+        0.55,
+        19.45,
+        19.45
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "OverSegment": 4,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        44.952,
+        44.952
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 C 16.37 11.37 17.5 13.063 17.5 15 C 17.5 16.381 16.381 17.5 15 17.5 C 13.063 17.5 11.37 16.37 10 15 L 5 10 C 3.63 8.63 2.5 6.937 2.5 5 C 2.5 3.619 3.619 2.5 5 2.5 C 6.937 2.5 8.63 3.63 10 5 Z",
+        "M 6.801 2.825 C 7.999 3.256 9.073 4.073 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 6.801 2.825 C 7.999 3.256 9.073 4.073 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "tangent-bezier",
+      "mode": "True",
+      "cusp": "pointed",
+      "fingerprint": "7dbbc94da91c7a3d",
+      "bounds": [
+        0.55,
+        0.55,
+        19.45,
+        19.45
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "GapCut": 8,
+        "OverSegment": 4,
+        "RibbonBody": 12,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderHiddenBody": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        47.097,
+        47.097
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 C 16.37 11.37 17.5 13.063 17.5 15 L 17.5 17.5 L 15 17.5 C 13.063 17.5 11.37 16.37 10 15 L 5 10 C 3.63 8.63 2.5 6.937 2.5 5 L 2.5 2.5 L 5 2.5 C 6.937 2.5 8.63 3.63 10 5 Z",
+        "M 6.801 2.825 C 7.999 3.256 9.073 4.073 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 6.801 2.825 C 7.999 3.256 9.073 4.073 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "tangent-bezier",
+      "mode": "True",
+      "cusp": "round",
+      "fingerprint": "6196da6995ecd9ad",
+      "bounds": [
+        0.55,
+        0.55,
+        19.45,
+        19.45
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "GapCut": 8,
+        "OverSegment": 4,
+        "RibbonBody": 12,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderHiddenBody": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        44.952,
+        44.952
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 C 16.37 11.37 17.5 13.063 17.5 15 C 17.5 16.381 16.381 17.5 15 17.5 C 13.063 17.5 11.37 16.37 10 15 L 5 10 C 3.63 8.63 2.5 6.937 2.5 5 C 2.5 3.619 3.619 2.5 5 2.5 C 6.937 2.5 8.63 3.63 10 5 Z",
+        "M 6.801 2.825 C 7.999 3.256 9.073 4.073 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 6.801 2.825 C 7.999 3.256 9.073 4.073 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "arc-line",
+      "mode": "Painted",
+      "cusp": "pointed",
+      "fingerprint": "6f8c193ae6a525eb",
+      "bounds": [
+        0.121,
+        0.121,
+        19.879,
+        19.879
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "OverSegment": 4,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        49.85,
+        49.85
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 L 16.464 11.464 C 17.402 12.402 17.929 13.674 17.929 15 L 17.929 17.929 L 15 17.929 C 13.674 17.929 12.402 17.402 11.464 16.464 L 10 15 L 5 10 L 3.536 8.536 C 2.598 7.598 2.071 6.326 2.071 5 L 2.071 2.071 L 5 2.071 C 6.326 2.071 7.598 2.598 8.536 3.536 L 10 5 Z",
+        "M 7.037 2.505 C 7.59 2.752 8.099 3.099 8.536 3.536 L 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 7.037 2.505 C 7.59 2.752 8.099 3.099 8.536 3.536 L 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "arc-line",
+      "mode": "Painted",
+      "cusp": "round",
+      "fingerprint": "2ce3fff11ae7dc8b",
+      "bounds": [
+        0.121,
+        0.121,
+        19.879,
+        19.879
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "OverSegment": 4,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        47.337,
+        47.337
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 L 16.464 11.464 C 17.402 12.402 17.929 13.674 17.929 15 C 17.929 16.618 16.618 17.929 15 17.929 C 13.674 17.929 12.402 17.402 11.464 16.464 L 10 15 L 5 10 L 3.536 8.536 C 2.598 7.598 2.071 6.326 2.071 5 C 2.071 3.382 3.382 2.071 5 2.071 C 6.326 2.071 7.598 2.598 8.536 3.536 L 10 5 Z",
+        "M 7.037 2.505 C 7.59 2.752 8.099 3.099 8.536 3.536 L 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 7.037 2.505 C 7.59 2.752 8.099 3.099 8.536 3.536 L 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "arc-line",
+      "mode": "True",
+      "cusp": "pointed",
+      "fingerprint": "1f356cbd7aa43621",
+      "bounds": [
+        0.121,
+        0.121,
+        19.879,
+        19.879
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "GapCut": 8,
+        "OverSegment": 4,
+        "RibbonBody": 12,
+        "RibbonEdge": 24,
+        "UnderHidden": 4,
+        "UnderHiddenBody": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        49.85,
+        49.85
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 L 16.464 11.464 C 17.402 12.402 17.929 13.674 17.929 15 L 17.929 17.929 L 15 17.929 C 13.674 17.929 12.402 17.402 11.464 16.464 L 10 15 L 5 10 L 3.536 8.536 C 2.598 7.598 2.071 6.326 2.071 5 L 2.071 2.071 L 5 2.071 C 6.326 2.071 7.598 2.598 8.536 3.536 L 10 5 Z",
+        "M 7.037 2.505 C 7.59 2.752 8.099 3.099 8.536 3.536 L 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 7.037 2.505 C 7.59 2.752 8.099 3.099 8.536 3.536 L 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "arc-line",
+      "mode": "True",
+      "cusp": "round",
+      "fingerprint": "2dd35fb42e314f87",
+      "bounds": [
+        0.121,
+        0.121,
+        19.879,
+        19.879
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "GapCut": 8,
+        "OverSegment": 4,
+        "RibbonBody": 12,
+        "RibbonEdge": 24,
+        "UnderHidden": 4,
+        "UnderHiddenBody": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        47.337,
+        47.337
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 L 16.464 11.464 C 17.402 12.402 17.929 13.674 17.929 15 C 17.929 16.618 16.618 17.929 15 17.929 C 13.674 17.929 12.402 17.402 11.464 16.464 L 10 15 L 5 10 L 3.536 8.536 C 2.598 7.598 2.071 6.326 2.071 5 C 2.071 3.382 3.382 2.071 5 2.071 C 6.326 2.071 7.598 2.598 8.536 3.536 L 10 5 Z",
+        "M 7.037 2.505 C 7.59 2.752 8.099 3.099 8.536 3.536 L 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 7.037 2.505 C 7.59 2.752 8.099 3.099 8.536 3.536 L 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "biarc",
+      "mode": "Painted",
+      "cusp": "pointed",
+      "fingerprint": "896066464ae55e37",
+      "bounds": [
+        0.979,
+        0.979,
+        19.021,
+        19.021
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "OverSegment": 4,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        43.761,
+        43.761
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 C 16.326 11.326 17.071 13.125 17.071 15 C 17.071 15.618 16.99 16.233 16.83 16.83 C 16.233 16.99 15.618 17.071 15 17.071 C 13.125 17.071 11.326 16.326 10 15 L 5 10 C 3.674 8.674 2.929 6.875 2.929 5 C 2.929 4.382 3.01 3.767 3.17 3.17 C 3.767 3.01 4.382 2.929 5 2.929 C 6.875 2.929 8.674 3.674 10 5 Z",
+        "M 6.639 3.121 C 7.901 3.422 9.067 4.067 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 6.639 3.121 C 7.901 3.422 9.067 4.067 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "biarc",
+      "mode": "Painted",
+      "cusp": "round",
+      "fingerprint": "cf30d49d6e0d1195",
+      "bounds": [
+        0.979,
+        0.979,
+        19.021,
+        19.021
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "OverSegment": 4,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        42.863,
+        42.863
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 C 16.326 11.326 17.071 13.125 17.071 15 C 17.071 15.549 16.853 16.076 16.464 16.464 C 16.076 16.853 15.549 17.071 15 17.071 C 13.125 17.071 11.326 16.326 10 15 L 5 10 C 3.674 8.674 2.929 6.875 2.929 5 C 2.929 4.451 3.147 3.924 3.536 3.536 C 3.924 3.147 4.451 2.929 5 2.929 C 6.875 2.929 8.674 3.674 10 5 Z",
+        "M 6.639 3.121 C 7.901 3.422 9.067 4.067 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 6.639 3.121 C 7.901 3.422 9.067 4.067 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "biarc",
+      "mode": "True",
+      "cusp": "pointed",
+      "fingerprint": "e9e0d4e17afcc87b",
+      "bounds": [
+        0.979,
+        0.979,
+        19.021,
+        19.021
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "GapCut": 8,
+        "OverSegment": 4,
+        "RibbonBody": 12,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderHiddenBody": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        43.761,
+        43.761
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 C 16.326 11.326 17.071 13.125 17.071 15 C 17.071 15.618 16.99 16.233 16.83 16.83 C 16.233 16.99 15.618 17.071 15 17.071 C 13.125 17.071 11.326 16.326 10 15 L 5 10 C 3.674 8.674 2.929 6.875 2.929 5 C 2.929 4.382 3.01 3.767 3.17 3.17 C 3.767 3.01 4.382 2.929 5 2.929 C 6.875 2.929 8.674 3.674 10 5 Z",
+        "M 6.639 3.121 C 7.901 3.422 9.067 4.067 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 6.639 3.121 C 7.901 3.422 9.067 4.067 10 5 L 12.5 7.5",
+      "warnings": 1
+    },
+    {
+      "family": "biarc",
+      "mode": "True",
+      "cusp": "round",
+      "fingerprint": "c51240f54aa8ba2d",
+      "bounds": [
+        0.979,
+        0.979,
+        19.021,
+        19.021
+      ],
+      "roles": {
+        "Centreline": 2,
+        "Cusp": 4,
+        "GapCut": 8,
+        "OverSegment": 4,
+        "RibbonBody": 12,
+        "RibbonEdge": 16,
+        "UnderHidden": 4,
+        "UnderHiddenBody": 4,
+        "UnderPiece": 12
+      },
+      "lengths_mm": [
+        42.863,
+        42.863
+      ],
+      "first_items": [
+        "M 10 5 L 15 10 C 16.326 11.326 17.071 13.125 17.071 15 C 17.071 15.549 16.853 16.076 16.464 16.464 C 16.076 16.853 15.549 17.071 15 17.071 C 13.125 17.071 11.326 16.326 10 15 L 5 10 C 3.674 8.674 2.929 6.875 2.929 5 C 2.929 4.451 3.147 3.924 3.536 3.536 C 3.924 3.147 4.451 2.929 5 2.929 C 6.875 2.929 8.674 3.674 10 5 Z",
+        "M 6.639 3.121 C 7.901 3.422 9.067 4.067 10 5 L 12.5 7.5"
+      ],
+      "first_over_segment": "M 6.639 3.121 C 7.901 3.422 9.067 4.067 10 5 L 12.5 7.5",
+      "warnings": 1
+    }
+  ]
+}

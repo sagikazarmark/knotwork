@@ -1,0 +1,160 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Lay several Designs (and copies) out on a laser bed or cutter mat: one file per sheet
+
+Usage: knotwork nest [OPTIONS] <IN>...
+
+Arguments:
+  <IN>...
+          Inputs: .knot files or SVG/PNG with an embedded Document (also `compact:<CODE>`)
+
+Options:
+  -o, --output <OUT>
+          Output path; several sheets are written as OUT_s01, OUT_s02, … [default: stdout, one sheet only]
+
+      --format <FORMAT>
+          Output format [default: from the output extension, else svg]
+
+          Possible values:
+          - svg: Fabrication SVG in mm, the page = the sheet (default)
+          - dxf: DXF per the Profile (R13 flat or 2000 layered)
+          - png: PNG preview of the sheet at --dpi
+
+      --bed <ID|WxH>
+          Sheet: a bed id (glowforge_perf, generic_12x20, cricut_12x12, …) or WxH (600x400mm, 24x12in) [default: the Profile's bed]
+
+      --copies <N>
+          Copies of every input
+          
+          [default: 1]
+
+      --spacing <MM>
+          Clear distance between parts in mm [default: 2, at least twice the kerf]
+
+      --margin <MM>
+          Clear distance from the sheet edges in mm
+          
+          [default: 5]
+
+      --strategy <STRATEGY>
+          Packing strategy
+
+          Possible values:
+          - bottom-left: Skyline bottom-left: largest first, each where its top edge is lowest (denser)
+          - shelf:       First-fit decreasing-height shelves (rows)
+          
+          [default: bottom-left]
+
+      --no-rotate
+          Keep every part upright (no 90° turns)
+
+      --profile <ID|FILE>
+          Profile: a bundled id (lightburn, glowforge, cricut_12x12, …) or a *.profile.json file [default: generic_laser]
+
+      --material <ID|FILE>
+          Material: a bundled id (ply_3, pet_190, …) or a *.material.json file
+
+      --size <L[unit]|WxH[unit]>
+          Physical size of every Design's longest side, or WxH to fit inside [default: each Document's size]
+
+      --keep <WHAT>
+          With --size, the Style length kept in mm (gap, width, cells, none) [default: none]
+
+          Possible values:
+          - gap:   The Gap stays in mm; the cell and the ribbon Width scale
+          - width: The Width stays in mm; the cell and the Gap scale
+          - cells: Cell counts and ratios stay; Width and Gap scale with the cell
+          - none:  No rewrite: the Document's Style units as stored
+
+      --kerf <MM>
+          Laser kerf in mm [default: the Material's]
+
+      --engrave <ENGRAVE>
+          Laser: what the engrave layer fills
+
+          Possible values:
+          - regions:   Every enclosed Region (the background between Ribbons)
+          - regions-a: Regions of chequerboard parity A only
+          - regions-b: Regions of chequerboard parity B only
+          - ribbons:   The ribbon bodies
+          - none:      Nothing
+          
+          [default: regions]
+
+      --score <SCORE>
+          Laser: what the score layer carries
+
+          Possible values:
+          - centrelines: Centrelines (broken at under-crossings unless --under-gap none)
+          - edges:       Ribbon edges (a swivel-knife or V-tool guide)
+          - none:        Nothing
+          
+          [default: centrelines]
+
+      --shading <SHADING>
+          Laser: engrave the --engrave polygons with hatch or cross-hatch lines (Line mode) instead of fills [default: none]
+
+          Possible values:
+          - none:       Filled polygons (the default)
+          - hatch:      Parallel lines at --hatch-angle
+          - crosshatch: Two families of lines, at --hatch-angle and 90° to it
+
+      --hatch-spacing <MM>
+          Laser: hatch line spacing in mm [default: 0.5]
+
+      --hatch-angle <DEG>
+          Laser: hatch angle in degrees from +x, clockwise on screen [default: 45]
+
+      --hatch-inset <MM>
+          Laser: keep hatch lines this far inside the outlines, in mm [default: 0]
+
+      --dpi <N>
+          Raster resolution of png output
+          
+          [default: 150]
+
+      --force
+          Write the sheets despite Validation errors and parts that do not fit
+
+      --force-tty
+          Allow binary output (png, dxf) to a terminal
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)
+
+Every input is rendered for the Purpose its Profile implies (laser, or plotter for cutting-plotter
+Profiles; default generic_laser), validated, and placed by its bounding box — turned 90° when that
+packs better (--no-rotate keeps parts upright) — on as many sheets as it takes. One file per sheet:
+OUT, or OUT_s01, OUT_s02, … when there are several. Parts keep --spacing between them (at least
+twice the kerf) and --margin from the sheet edges. Exit 2 when a part fits no sheet or fails
+validation (without --force).

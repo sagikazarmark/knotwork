@@ -1,0 +1,21 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "tool",
+  "id": "beveller_3",
+  "name": "Leather beveller, 3 mm face",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "kind": "beveller",
+    "width": {
+      "value": 3,
+      "unit": "mm"
+    },
+    "min_gap": {
+      "value": 3,
+      "unit": "mm",
+      "confidence": "convention"
+    }
+  }
+}

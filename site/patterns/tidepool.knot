@@ -1,0 +1,71 @@
+{
+  "format": "knot",
+  "format_version": "1.1.0",
+  "meta": {
+    "title": "Tidepool",
+    "licence": "CC0-1.0"
+  },
+  "design": {
+    "source": {
+      "kind": "polar",
+      "sectors": 12,
+      "rings": 3,
+      "shape": {
+        "kind": "rosette",
+        "k": 6
+      },
+      "breaks": []
+    },
+    "global_flip": false,
+    "weave_mode": "plain"
+  },
+  "style": {
+    "cell_size": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "width": {
+      "value": 0.32,
+      "unit": "cell"
+    },
+    "gap": {
+      "value": 0.33,
+      "unit": "width"
+    },
+    "cusp": {
+      "kind": "round",
+      "r": {
+        "value": 0.34,
+        "unit": "cell"
+      }
+    },
+    "crossing_angle_deg": 45,
+    "crossing_slide": 0.5,
+    "sharpen_corners": false,
+    "stroke": {
+      "kind": "ribbon",
+      "outline": {
+        "width": {
+          "value": 0.068,
+          "unit": "width"
+        },
+        "colour": "#142f4b"
+      }
+    },
+    "colouring": {
+      "kind": "per_strand",
+      "overrides": {}
+    },
+    "palette": {
+      "colours": ["#155695", "#09877c", "#e89d2c", "#19365d", "#317bba", "#0b776e"]
+    },
+    "background": "#ffffff",
+    "construction": {
+      "grey_k": 15,
+      "dots": true,
+      "breaks": true,
+      "bands": true,
+      "cell_lines": false
+    }
+  }
+}

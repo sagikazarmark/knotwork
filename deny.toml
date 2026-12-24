@@ -1,0 +1,64 @@
+[graph]
+all-features = true
+
+[licenses]
+# Dependency licences verified against crates.io on 2026-10-24.
+allow = [
+  "Apache-2.0",
+  "MIT",
+
+  # Permissive variants pulled in by the planned stack
+  "BSD-2-Clause",       # transitive (e.g. arrayref, cloudabi-era deps)
+  "BSD-3-Clause",       # tiny-skia (raster via resvg), encoding_rs
+  "0BSD",               # threemf (3MF export)
+  "Zlib",               # slotmap (generational keys), bytemuck, miniz_oxide
+  "ISC",                # ring, rustls-era deps
+  "Unicode-3.0",        # unicode-ident
+  "Unicode-DFS-2016",   # older unicode-ident releases still in some trees
+  "CDLA-Permissive-2.0",# webpki-roots
+  "CC0-1.0",            # bundled design assets and a few crates
+  "OFL-1.1",            # knotwork-fonts: Atkinson Hyperlegible Next, the typeface PDFs embed; no Reserved Font Name
+  "MPL-2.0",            # file-level copyleft only; kept allowed in case a raster or
+                        # font dependency (e.g. older resvg trees) reappears — resvg/usvg
+                        # 0.51 themselves are MIT OR Apache-2.0
+  # Permissive licences pulled in by the app/platform tree (knotwork-studio, knotwork-platform;
+  # verified 2026-10-25 with `cargo deny check`). None reaches the library crates.
+  "BSL-1.0",            # Boost: clipboard-win, error-code (arboard clipboard on Windows)
+  "Apache-2.0 WITH LLVM-exception", # target-lexicon (cfg-expr, desktop build scripts)
+  "NCSA",               # libfuzzer-sys via rav1e (image's AVIF encoder)
+]
+
+# Our own crates are MIT OR Apache-2.0.
+
+[advisories]
+# Unmaintained (not vulnerable) transitive dependencies of the app tree; none is a
+# direct dependency of a Knotwork crate and none reaches the library crates. Revisit
+# when dioxus / rav1e move off them.
+ignore = [
+  { id = "RUSTSEC-2024-0370", reason = "proc-macro-error: build-time only, via gtk3-macros/glib-macros (dioxus-desktop on Linux)" },
+  { id = "RUSTSEC-2024-0436", reason = "paste: build-time only, via rav1e (image AVIF encoder)" },
+  { id = "RUSTSEC-2025-0057", reason = "fxhash: via selectors (dioxus-desktop HTML parsing)" },
+]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "warn"
+# Nothing in crates/ may depend on dioxus; enforced here
+# for the library crates' dependency trees once the workspace exists.
+deny = [
+  { crate = "dioxus", wrappers = ["knotwork-studio", "dioxus-icons", "dioxus-primitives", "dioxus-sdk-time"] },
+  { crate = "dioxus-icons", wrappers = ["knotwork-studio"] },
+  { crate = "dioxus-primitives", wrappers = ["knotwork-studio"] },
+  { crate = "dioxus-sdk-time", wrappers = ["dioxus-primitives"] },
+  # dioxus-core is reached only through the dioxus-* crates of knotwork-studio's tree.
+  { crate = "dioxus-core", wrappers = [
+    "dioxus", "dioxus-desktop", "dioxus-devtools", "dioxus-devtools-types", "dioxus-document",
+    "dioxus-history", "dioxus-hooks", "dioxus-html", "dioxus-interpreter-js", "dioxus-router",
+    "dioxus-signals", "dioxus-ssr", "dioxus-stores", "dioxus-web",
+  ] },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-git = ["https://github.com/DioxusLabs/components"]

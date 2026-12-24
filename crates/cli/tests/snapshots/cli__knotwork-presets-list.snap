@@ -1,0 +1,50 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+List Presets with their source
+
+Usage: knotwork presets list [OPTIONS]
+
+Options:
+      --kind <KIND>
+          Only this kind [default: all]
+
+          Possible values:
+          - style:    Style presets (bundled and user)
+          - paper:    Paper sizes (bundled)
+          - purpose:  Purposes and whether this build supports them
+          - material: Material presets (bundled and user), with grades and "tested by"
+          - profile:  Profile presets (bundled and user)
+          - tool:     Tool presets (bundled and user): carving tools, swivel knife, pyrography pen
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)

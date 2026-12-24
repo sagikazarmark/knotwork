@@ -1,0 +1,32 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "tool",
+  "id": "swivel_knife",
+  "name": "Swivel knife with 2 mm beveller (veg-tan leather)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "kind": "swivel_knife",
+    "width": {
+      "value": 6.35,
+      "unit": "mm"
+    },
+    "min_width": {
+      "value": 6,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "min_gap": {
+      "value": 2,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "min_radius": {
+      "value": 3,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "notes": ["fab-note-tool-case-leather"]
+  }
+}

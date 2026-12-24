@@ -1,0 +1,277 @@
+{
+  "$id": "https://knotwork.cc/schema/knot-pack-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knotwork Pattern-pack manifest v1",
+  "description": "The `pack.json` file shape.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "Always `\"knot-pack\"`.",
+      "type": "string",
+      "const": "knot-pack"
+    },
+    "format_version": {
+      "description": "Pack format version (`1.x.y`).",
+      "type": "string"
+    },
+    "id": {
+      "description": "`vendor.name` or `vendor.collection.name`, lowercase `[a-z0-9_-]` segments.",
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+(\\.[a-z0-9_-]+)+$"
+    },
+    "name": {
+      "description": "Display name.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The pack's own semver.",
+      "type": "string"
+    },
+    "author": {
+      "description": "Author.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "licence": {
+      "description": "Licence as an SPDX expression (`CC0-1.0`, `CC-BY-4.0`); needed to share\nthe pack. `license` is read as a synonym.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "description": {
+      "description": "Description.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "homepage": {
+      "description": "The author's page for the pack (informational; Knotwork never fetches it).",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "min_app_version": {
+      "description": "The oldest Knotwork version the pack is meant for (semver); older builds\nstill read it and warn.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "content_sha256": {
+      "description": "SHA-256 of the canonical file list (64 lowercase hex digits), written\nby `knotwork pack build` (`pack::content_hash`).",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "languages": {
+      "description": "Languages every message id must resolve in; empty = `[\"en\"]`.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "templates": {
+      "description": "Template Documents; absent = scan `templates/*.knot`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/PackTemplateEntry"
+      }
+    },
+    "presets": {
+      "description": "Preset files; absent = scan `presets/*.json`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/PackFileEntry"
+      }
+    },
+    "lessons": {
+      "description": "Lesson flows; absent = scan `lessons/*.lesson.json`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/PackFileEntry"
+      }
+    },
+    "exercises": {
+      "description": "Exercises; absent = scan `exercises/*.exercise.json`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/PackFileEntry"
+      }
+    },
+    "corpus": {
+      "description": "Corpus entries; absent = scan `corpus/*.corpus.json`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/PackFileEntry"
+      }
+    },
+    "heads": {
+      "description": "Zoomorph glyph files; absent = scan `heads/*.json`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/PackFileEntry"
+      }
+    },
+    "i18n": {
+      "description": "Fluent message files; absent = scan `i18n/<lang>/*.ftl`.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/PackI18nEntry"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "format_version",
+    "id",
+    "name",
+    "version"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "PackTemplateEntry": {
+      "description": "One `templates` entry.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Path of the `.knot` file, relative to the pack root.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Template id; absent = `<pack id>.<file stem>`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "Display title (plain text).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title_id": {
+          "description": "Display title as a Fluent message id (wins over `title` when the UI has it).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description_id": {
+          "description": "Description as a Fluent message id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "category": {
+          "description": "Templates-page filter (`plait`, `border`, `corner`, …).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Tags.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "thumbnail": {
+          "description": "Thumbnail path (regenerated by `knotwork pack thumbs`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repeat": {
+          "description": "Repeat length in cells, for strips that can serve as a Border Unit.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "unverified": {
+          "description": "True when the recipe is unverified against its source (shown on the card).",
+          "type": "boolean"
+        },
+        "notes": {
+          "description": "Free notes (recipe, provenance).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "additionalProperties": true
+    },
+    "PackFileEntry": {
+      "description": "A `presets`, `lessons`, `exercises` or `corpus` entry.",
+      "type": "object",
+      "properties": {
+        "file": {
+          "description": "Path relative to the pack root.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "additionalProperties": true
+    },
+    "PackI18nEntry": {
+      "description": "An `i18n` entry: one Fluent resource of one language.",
+      "type": "object",
+      "properties": {
+        "lang": {
+          "description": "BCP 47 language tag (`en`, `hu`, `cy`).",
+          "type": "string"
+        },
+        "file": {
+          "description": "Path of the `.ftl` file relative to the pack root.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "lang",
+        "file"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

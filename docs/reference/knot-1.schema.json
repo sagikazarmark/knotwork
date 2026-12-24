@@ -1,0 +1,3072 @@
+{
+  "$id": "https://knotwork.cc/schema/knot-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knotwork Document v1",
+  "description": "The whole `.knot` file, in canonical key order.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "Always `\"knot\"`; first key, for sniffing.",
+      "type": "string",
+      "const": "knot"
+    },
+    "format_version": {
+      "description": "Semver of the format the file follows (`1.x.y` for this schema).",
+      "type": "string",
+      "pattern": "^1\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)"
+    },
+    "app_version": {
+      "description": "Informational; never used for logic.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created": {
+      "description": "RFC 3339 UTC; only when the user enabled dates.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "modified": {
+      "description": "RFC 3339 UTC; only when the user enabled dates.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "meta": {
+      "description": "Title, author, licence, notes, tags…",
+      "$ref": "#/$defs/Meta"
+    },
+    "design": {
+      "description": "The Design.",
+      "$ref": "#/$defs/Design"
+    },
+    "style": {
+      "description": "The Style.",
+      "$ref": "#/$defs/Style"
+    },
+    "view": {
+      "description": "View state.",
+      "$ref": "#/$defs/View"
+    },
+    "editor": {
+      "description": "Editor-only state.",
+      "$ref": "#/$defs/Editor"
+    },
+    "fabrication": {
+      "description": "Fabrication settings (data only).",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Fabrication"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "presets_inline": {
+      "description": "Snapshots of every referenced preset.",
+      "$ref": "#/$defs/PresetsInline"
+    },
+    "_migration_notes": {
+      "description": "Data a migration could not map; never removed.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/MigrationNote"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "format_version",
+    "design",
+    "style"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "Meta": {
+      "description": "`meta`: all fields optional.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "description": "Title.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "author": {
+          "description": "Author (only if the user typed one).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "licence": {
+          "description": "SPDX id or free text.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "description": "Free notes (importers record their source here).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tags": {
+          "description": "Tags.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "citation": {
+          "description": "Source note for historical reconstructions.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "template": {
+          "description": "True when the file is offered as a Template.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "Design": {
+      "description": "The `design` object.",
+      "type": "object",
+      "properties": {
+        "source": {
+          "description": "The Source, tagged by `kind`.",
+          "$ref": "#/$defs/Source"
+        },
+        "overrides": {
+          "description": "Per-element overrides.",
+          "$ref": "#/$defs/Overrides"
+        },
+        "global_flip": {
+          "description": "Inverts every Crossing.",
+          "type": "boolean",
+          "default": false
+        },
+        "weave_mode": {
+          "description": "The weave rule.",
+          "$ref": "#/$defs/WeaveMode",
+          "default": "plain"
+        },
+        "terminations": {
+          "description": "Terminations, sorted by id.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TerminationEntry"
+          }
+        },
+        "capsules": {
+          "description": "Capsule placements (`PlacementDto` objects, sorted by id; format 1.2). Kept\nverbatim, with the Design unbuildable, when one does not parse or names a\nCapsule missing from `capsule_library`.",
+          "type": "array",
+          "items": true
+        },
+        "capsule_library": {
+          "description": "Capsules defined inline, sorted by id (format 1.2).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Capsule"
+          }
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "additionalProperties": true
+    },
+    "Source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "known kinds: grid, free, polar, lattice, border",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "grid"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/GridSource"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "free"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/FreeSource"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "polar"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/PolarSource"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "lattice"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/LatticeSource"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "border"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/BorderSource"
+          }
+        }
+      ]
+    },
+    "GridSource": {
+      "description": "A Grid Source.",
+      "type": "object",
+      "properties": {
+        "cols": {
+          "description": "Columns, 1..=1024.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "rows": {
+          "description": "Rows in half steps, 0.5..=1024.",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1024,
+          "multipleOf": 0.5
+        },
+        "border": {
+          "description": "`\"closed\"` or `{ \"open\": [sides] }`.",
+          "$ref": "#/$defs/Border",
+          "default": "closed"
+        },
+        "breaks": {
+          "description": "`[x, y, \"h\"|\"v\"]` in doubled coordinates, sorted by `(y, x)`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Break"
+          },
+          "default": []
+        },
+        "masks": {
+          "description": "Masked rectangles `[col, row, w, h]`, sorted by `(row, col)`.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        },
+        "stitch": {
+          "description": "Chart-mode stitch parameters.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Stitch"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "cols",
+        "rows"
+      ],
+      "additionalProperties": true
+    },
+    "Border": {
+      "anyOf": [
+        {
+          "const": "closed"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "open": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "n",
+                  "e",
+                  "s",
+                  "w"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "open"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Break": {
+      "description": "A Break triple `[x, y, \"h\"|\"v\"]`.",
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "format": "int32"
+        },
+        {
+          "type": "integer",
+          "format": "int32"
+        },
+        {
+          "$ref": "#/$defs/BreakDir"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "BreakDir": {
+      "description": "The orientation letter of a Break.",
+      "oneOf": [
+        {
+          "description": "`\"h\"`: Horizontal.",
+          "type": "string",
+          "const": "h"
+        },
+        {
+          "description": "`\"v\"`: Vertical.",
+          "type": "string",
+          "const": "v"
+        }
+      ]
+    },
+    "Stitch": {
+      "description": "Chart-mode stitch parameters.",
+      "type": "object",
+      "properties": {
+        "cell": {
+          "description": "Stitches per cell.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "width": {
+          "description": "Ribbon width in stitches.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "gap": {
+          "description": "Gap in stitches.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "cell",
+        "width",
+        "gap"
+      ],
+      "additionalProperties": true
+    },
+    "FreeSource": {
+      "description": "A Free graph Source.",
+      "type": "object",
+      "properties": {
+        "units": {
+          "description": "Coordinate unit; `\"mm\"` in this version.",
+          "type": "string",
+          "default": "mm",
+          "const": "mm"
+        },
+        "vertices": {
+          "description": "Vertices `{ id: \"v<n>\", at: [x, y], pinned? }`, sorted by id.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FreeVertex"
+          },
+          "default": []
+        },
+        "edges": {
+          "description": "Edges `{ id: \"e<n>\", from, to, state, bend? }`, sorted by id.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FreeEdge"
+          },
+          "default": []
+        }
+      },
+      "additionalProperties": true
+    },
+    "FreeVertex": {
+      "description": "A Free-graph vertex.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "`v<n>`.",
+          "type": "string",
+          "pattern": "^v(0|[1-9][0-9]*)$"
+        },
+        "at": {
+          "description": "Position, +y down.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "pinned": {
+          "description": "Pinned against relaxation (omitted when false).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "at"
+      ],
+      "additionalProperties": true
+    },
+    "FreeEdge": {
+      "description": "A Free-graph edge.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "`e<n>`.",
+          "type": "string",
+          "pattern": "^e(0|[1-9][0-9]*)$"
+        },
+        "from": {
+          "description": "Vertex id of one end.",
+          "type": "string"
+        },
+        "to": {
+          "description": "Vertex id of the other end.",
+          "type": "string"
+        },
+        "state": {
+          "description": "Edge state.",
+          "$ref": "#/$defs/EdgeState"
+        },
+        "bend": {
+          "description": "−1, 0 or +1 (omitted when 0).",
+          "type": "integer",
+          "format": "int8",
+          "minimum": -1,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "state"
+      ],
+      "additionalProperties": true
+    },
+    "EdgeState": {
+      "description": "An Edge state.",
+      "oneOf": [
+        {
+          "description": "Normal crossing.",
+          "type": "string",
+          "const": "cross"
+        },
+        {
+          "description": "Crossing with over/under inverted.",
+          "type": "string",
+          "const": "flip"
+        },
+        {
+          "description": "Strands run along the edge.",
+          "type": "string",
+          "const": "wall_along"
+        },
+        {
+          "description": "Strands turn back across the edge.",
+          "type": "string",
+          "const": "wall_across"
+        }
+      ]
+    },
+    "PolarSource": {
+      "description": "A Polar Source: `{ \"kind\": \"polar\", \"sectors\", \"rings\", \"shape\", \"breaks\", \"masks\"? }`.",
+      "type": "object",
+      "properties": {
+        "sectors": {
+          "description": "Sectors, 3..=1024.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 3,
+          "maximum": 1024
+        },
+        "rings": {
+          "description": "Rings in half steps, 0.5..=1024 (whole for a disc or rosette).",
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1024,
+          "multipleOf": 0.5
+        },
+        "shape": {
+          "description": "`{ \"kind\": \"annulus\" }`, `{ \"kind\": \"disc\" }` or `{ \"kind\": \"rosette\", \"k\" }`.",
+          "$ref": "#/$defs/PolarShape",
+          "default": {
+            "kind": "annulus"
+          }
+        },
+        "breaks": {
+          "description": "`[sector2, ring2, \"t\"|\"r\"]` in doubled polar coordinates, sorted by `(ring2, sector2)`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PolarBreak"
+          },
+          "default": []
+        },
+        "masks": {
+          "description": "Masked rectangles `[sector, ring, w, h]`, sorted by `(ring, sector)`.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      },
+      "required": [
+        "sectors",
+        "rings"
+      ],
+      "additionalProperties": true
+    },
+    "PolarShape": {
+      "description": "`polar.shape`: how the innermost ring is built.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "`\"annulus\"`, `\"disc\"` or `\"rosette\"`.",
+          "type": "string",
+          "enum": [
+            "annulus",
+            "disc",
+            "rosette"
+          ]
+        },
+        "k": {
+          "description": "Rosette: corners of the central polygon (≥ 3, dividing the sectors).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "PolarBreak": {
+      "description": "A Polar Break `[sector2, ring2, \"t\"|\"r\"]`.",
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "format": "int32"
+        },
+        {
+          "type": "integer",
+          "format": "int32"
+        },
+        {
+          "$ref": "#/$defs/PolarBreakDir"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "PolarBreakDir": {
+      "description": "The orientation letter of a Polar Break.",
+      "oneOf": [
+        {
+          "description": "`\"t\"`: tangential (along the ring).",
+          "type": "string",
+          "const": "t"
+        },
+        {
+          "description": "`\"r\"`: radial.",
+          "type": "string",
+          "const": "r"
+        }
+      ]
+    },
+    "LatticeSource": {
+      "description": "A lattice Source: `{ \"kind\": \"lattice\", \"lattice\", \"extent\", \"breaks\", \"masks\"? }`.",
+      "type": "object",
+      "properties": {
+        "lattice": {
+          "description": "`{ \"kind\": \"tri\" | \"hex\" | \"tilted\" | \"square\" }` or\n`{ \"kind\": \"wrapped\", \"base\": { \"kind\": \"square\" }, \"wrap\": … }`.",
+          "$ref": "#/$defs/LatticeKind"
+        },
+        "extent": {
+          "description": "`{ \"kind\": \"rect\", \"cols\", \"rows\" }`, `{ \"kind\": \"triangle\", \"side\" }`,\n`{ \"kind\": \"parallelogram\", \"a\", \"b\" }` or `{ \"kind\": \"hexagon\", \"radius\" }`.",
+          "$ref": "#/$defs/LatticeExtent"
+        },
+        "breaks": {
+          "description": "`[x, y, \"h\"|\"v\"]` (square, tilted, wrapped) or `[x, y, \"a\"|\"x\"]` (tri, hex:\nalong / across the edge), sorted by `(y, x)`.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LatticeBreak"
+          },
+          "default": []
+        },
+        "masks": {
+          "description": "Masked rectangles `[col, row, w, h]` of cells (tri: lattice points; hex:\nhexagons), sorted by `(row, col)`.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "minItems": 4,
+            "maxItems": 4
+          }
+        }
+      },
+      "required": [
+        "lattice",
+        "extent"
+      ],
+      "additionalProperties": true
+    },
+    "LatticeKind": {
+      "description": "`lattice.lattice`.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "`\"square\"`, `\"tri\"`, `\"hex\"`, `\"tilted\"` or `\"wrapped\"`.",
+          "type": "string",
+          "enum": [
+            "square",
+            "tri",
+            "hex",
+            "tilted",
+            "wrapped"
+          ]
+        },
+        "base": {
+          "description": "Wrapped: the lattice that is wrapped (`{ \"kind\": \"square\" }`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LatticeKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wrap": {
+          "description": "Wrapped: `{ \"kind\": \"cylinder\", \"axis\": \"x\"|\"y\" }` or `{ \"kind\": \"torus\" }`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Wrap"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "Wrap": {
+      "description": "`lattice.lattice.wrap`. A cylinder's `axis` stays open: `\"y\"` glues left and\nright (a horizontal band), `\"x\"` top and bottom.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "`\"cylinder\"` or `\"torus\"`.",
+          "type": "string",
+          "enum": [
+            "cylinder",
+            "torus"
+          ]
+        },
+        "axis": {
+          "description": "Cylinder: `\"x\"` or `\"y\"`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "x",
+            "y"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "LatticeExtent": {
+      "description": "`lattice.extent`.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "`\"rect\"`, `\"triangle\"`, `\"parallelogram\"` or `\"hexagon\"`.",
+          "type": "string",
+          "enum": [
+            "rect",
+            "triangle",
+            "parallelogram",
+            "hexagon"
+          ]
+        },
+        "cols": {
+          "description": "Rect: columns.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "rows": {
+          "description": "Rect: rows.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "side": {
+          "description": "Triangle: lattice points per side.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "a": {
+          "description": "Parallelogram: points along `(1, 0)`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "b": {
+          "description": "Parallelogram: points along `(0, 1)`.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "radius": {
+          "description": "Hexagon: radius.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "LatticeBreak": {
+      "description": "A lattice Break `[x, y, letter]`.",
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "format": "int32"
+        },
+        {
+          "type": "integer",
+          "format": "int32"
+        },
+        {
+          "$ref": "#/$defs/LatticeBreakDir"
+        }
+      ],
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "LatticeBreakDir": {
+      "description": "The letter of a lattice Break.",
+      "oneOf": [
+        {
+          "description": "`\"h\"`: Horizontal (square, tilted, wrapped).",
+          "type": "string",
+          "const": "h"
+        },
+        {
+          "description": "`\"v\"`: Vertical (square, tilted, wrapped).",
+          "type": "string",
+          "const": "v"
+        },
+        {
+          "description": "`\"a\"`: along the edge, Wall-along (tri, hex).",
+          "type": "string",
+          "const": "a"
+        },
+        {
+          "description": "`\"x\"`: across the edge, Wall-across (tri, hex).",
+          "type": "string",
+          "const": "x"
+        }
+      ]
+    },
+    "BorderSource": {
+      "description": "A Border Source (format 1.2): `{ \"kind\": \"border\", \"path\", \"unit\", \"corner\",\n\"fit\", \"repeats\"?, \"terminations\" }`. The repeat count is derived\nfrom the fit unless `repeats` fixes it.",
+      "type": "object",
+      "properties": {
+        "path": {
+          "description": "The centre line, in cells.",
+          "$ref": "#/$defs/BorderPath"
+        },
+        "unit": {
+          "description": "The repeating Unit: `{ \"inline\": <grid source> }` (`rows` = Border width)\nor `{ \"ref\": \"<capsule id>\" }`.",
+          "$ref": "#/$defs/UnitRef"
+        },
+        "corner": {
+          "description": "`\"plait\"` (default), `\"mitre\"`, `\"bend\"`, or a Corner unit\n`{ \"inline\": <grid source> }` / `{ \"ref\": \"<capsule id>\" }`.",
+          "$ref": "#/$defs/BorderCorner",
+          "default": "plait"
+        },
+        "fit": {
+          "description": "`{ \"kind\": \"stretch\", \"tolerance\": 0.05 }` (default), `{ \"kind\": \"spacer\" }`\nor `{ \"kind\": \"exact\" }`.",
+          "$ref": "#/$defs/FitPolicy",
+          "default": {
+            "kind": "stretch",
+            "tolerance": 0.05
+          }
+        },
+        "repeats": {
+          "description": "An explicit repeat count (omitted: the best fit candidate).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 1
+        },
+        "terminations": {
+          "description": "`[start, end]`: `null` turns the strands back; `\"point\"`, `\"loop\"` or\n`{ \"kind\": \"zoomorph\", \"glyph\" }` lets them run off into Terminations\n(open paths only).",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/BorderEnd"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 2,
+          "default": [
+            null,
+            null
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "unit"
+      ],
+      "additionalProperties": true
+    },
+    "BorderPath": {
+      "description": "`border.path`: `{ \"kind\": \"straight\", \"length\" }`, `{ \"kind\": \"rectangle\", \"w\", \"h\" }`,\n`{ \"kind\": \"polyline\", \"points\" }` or `{ \"kind\": \"closed\", \"points\" }` (cells, +y down).",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "`\"straight\"`, `\"rectangle\"`, `\"polyline\"` or `\"closed\"`.",
+          "type": "string",
+          "enum": [
+            "straight",
+            "rectangle",
+            "polyline",
+            "closed"
+          ]
+        },
+        "length": {
+          "description": "Straight: length in cells.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "w": {
+          "description": "Rectangle: width of the centre line in cells.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "h": {
+          "description": "Rectangle: height of the centre line in cells.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "points": {
+          "description": "Polyline / closed: the vertices `[x, y]` in cells.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "UnitRef": {
+      "description": "A Unit or Corner unit: `{ \"inline\": <grid source> }` or `{ \"ref\": \"<capsule id>\" }`.",
+      "type": "object",
+      "properties": {
+        "inline": {
+          "description": "An inline Grid source (`{ \"kind\": \"grid\", … }`; its `border` is ignored).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Source"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ref": {
+          "description": "A Capsule id of `design.capsule_library`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "BorderCorner": {
+      "description": "`border.corner`: a built-in strategy name or a Corner unit.",
+      "anyOf": [
+        {
+          "description": "`\"plait\"`, `\"mitre\"` or `\"bend\"`.",
+          "type": "string",
+          "enum": [
+            "plait",
+            "mitre",
+            "bend"
+          ]
+        },
+        {
+          "description": "A dedicated Corner unit.",
+          "$ref": "#/$defs/UnitRef"
+        }
+      ]
+    },
+    "FitPolicy": {
+      "description": "`border.fit`.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "`\"stretch\"`, `\"spacer\"` or `\"exact\"`.",
+          "type": "string",
+          "enum": [
+            "stretch",
+            "spacer",
+            "exact"
+          ]
+        },
+        "tolerance": {
+          "description": "Stretch: the largest accepted |stretch| as a ratio (0.05 = ±5 %).",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "BorderEnd": {
+      "description": "One end of an open Border path: `\"point\"`, `\"loop\"` or `{ \"kind\": \"zoomorph\", \"glyph\" }`.",
+      "anyOf": [
+        {
+          "description": "`\"point\"` or `\"loop\"`.",
+          "type": "string",
+          "enum": [
+            "point",
+            "loop"
+          ]
+        },
+        {
+          "description": "`{ \"kind\": \"zoomorph\", \"glyph\": \"<id>\" }`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "`\"zoomorph\"`.",
+              "type": "string"
+            },
+            "glyph": {
+              "description": "Glyph id.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "glyph"
+          ]
+        }
+      ]
+    },
+    "Overrides": {
+      "description": "`design.overrides`.",
+      "type": "object",
+      "properties": {
+        "edges": {
+          "description": "Per-crossing state overrides, sorted by address.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EdgeOverride"
+          }
+        },
+        "vertices": {
+          "description": "Per-vertex Cusp overrides (kept verbatim in this version).",
+          "type": "array",
+          "items": true
+        },
+        "strands": {
+          "description": "Per-strand overrides, sorted by fingerprint.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/StrandOverride"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "EdgeOverride": {
+      "description": "One crossing override.",
+      "type": "object",
+      "properties": {
+        "at": {
+          "description": "The crossing's edge.",
+          "$ref": "#/$defs/EdgeAddr"
+        },
+        "state": {
+          "description": "`\"flip\"` (or `\"cross\"`, a no-op).",
+          "$ref": "#/$defs/EdgeState"
+        }
+      },
+      "required": [
+        "at",
+        "state"
+      ],
+      "additionalProperties": true
+    },
+    "EdgeAddr": {
+      "anyOf": [
+        {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "type": "string",
+          "pattern": "^e(0|[1-9][0-9]*)$"
+        }
+      ]
+    },
+    "StrandOverride": {
+      "description": "One per-strand override.",
+      "type": "object",
+      "properties": {
+        "fingerprint": {
+          "description": "`<crossing-count>:<16 hex>`.",
+          "type": "string",
+          "pattern": "^[0-9]+:[0-9a-f]{16}$"
+        },
+        "colour": {
+          "description": "`#rrggbb` or `#rrggbbaa`.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+        }
+      },
+      "required": [
+        "fingerprint"
+      ],
+      "additionalProperties": true
+    },
+    "WeaveMode": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "twill"
+            },
+            "over": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 255
+            },
+            "under": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 255
+            }
+          },
+          "required": [
+            "kind",
+            "over",
+            "under"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "not": {
+                "const": "twill"
+              }
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "TerminationEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind"
+      ],
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "point",
+              "loop",
+              "merge",
+              "zoomorph"
+            ]
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/Termination"
+      }
+    },
+    "Termination": {
+      "description": "A Termination: `{ \"id\", \"at\": { \"edge\", \"end\", \"hand\" }, \"kind\", \"with\"?, \"glyph\"? }`.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Document-local id (`t<n>` when written by this crate).",
+          "type": "string"
+        },
+        "at": {
+          "description": "The strand piece that is cut.",
+          "$ref": "#/$defs/DartRef"
+        },
+        "kind": {
+          "description": "The kind of end.",
+          "$ref": "#/$defs/TerminationKind"
+        },
+        "with": {
+          "description": "For `merge`: the other end.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DartRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "glyph": {
+          "description": "For `zoomorph`: the glyph id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "at",
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "DartRef": {
+      "description": "A stable corner address: `{ \"edge\": [x, y] | \"e<n>\", \"end\": \"a\"|\"b\", \"hand\": \"left\"|\"right\" }`.",
+      "type": "object",
+      "properties": {
+        "edge": {
+          "description": "The edge.",
+          "$ref": "#/$defs/EdgeAddr"
+        },
+        "end": {
+          "description": "Which end the dart leaves from.",
+          "$ref": "#/$defs/EdgeEnd"
+        },
+        "hand": {
+          "description": "Which side of the dart.",
+          "$ref": "#/$defs/Hand"
+        }
+      },
+      "required": [
+        "edge",
+        "end",
+        "hand"
+      ],
+      "additionalProperties": true
+    },
+    "EdgeEnd": {
+      "description": "`\"a\"` or `\"b\"`.",
+      "oneOf": [
+        {
+          "description": "West/north cell (Grid) or `from` (Free).",
+          "type": "string",
+          "const": "a"
+        },
+        {
+          "description": "The other end.",
+          "type": "string",
+          "const": "b"
+        }
+      ]
+    },
+    "Hand": {
+      "description": "`\"left\"` or `\"right\"`.",
+      "oneOf": [
+        {
+          "description": "Counter-clockwise side.",
+          "type": "string",
+          "const": "left"
+        },
+        {
+          "description": "Clockwise side.",
+          "type": "string",
+          "const": "right"
+        }
+      ]
+    },
+    "TerminationKind": {
+      "description": "Known Termination kinds.",
+      "oneOf": [
+        {
+          "description": "A clean pointed end.",
+          "type": "string",
+          "const": "point"
+        },
+        {
+          "description": "A small closed loop.",
+          "type": "string",
+          "const": "loop"
+        },
+        {
+          "description": "Flows into another end (`with`).",
+          "type": "string",
+          "const": "merge"
+        },
+        {
+          "description": "A Zoomorph (`glyph`).",
+          "type": "string",
+          "const": "zoomorph"
+        }
+      ]
+    },
+    "Capsule": {
+      "description": "One entry of `design.capsule_library`: a Capsule defined inline (format 1.2).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Id, unique in the library (placements and Border Units refer to it).",
+          "type": "string"
+        },
+        "design": {
+          "description": "The Capsule's Design (a `design` object; a Grid in this version).",
+          "$ref": "#/$defs/Design"
+        },
+        "ports": {
+          "description": "Its ports, sorted by name.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Port"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "design"
+      ],
+      "additionalProperties": true
+    },
+    "Port": {
+      "description": "A Capsule port: `{ \"name\", \"at\": DartRef }` (`at` names the stub edge).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Port name.",
+          "type": "string"
+        },
+        "at": {
+          "description": "The port's stub (Capsule coordinates).",
+          "$ref": "#/$defs/DartRef"
+        }
+      },
+      "required": [
+        "name",
+        "at"
+      ],
+      "additionalProperties": true
+    },
+    "Style": {
+      "description": "The `style` object (`Style`, field for field).",
+      "type": "object",
+      "properties": {
+        "preset": {
+          "description": "Id of the Style preset the values were taken from.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cell_size": {
+          "description": "Cell pitch.",
+          "$ref": "#/$defs/Quantity",
+          "default": {
+            "value": 10.0,
+            "unit": "mm"
+          }
+        },
+        "curve_family": {
+          "description": "Curve family; absent = the Purpose's default.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CurveFamily"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "description": "Ribbon Width.",
+          "$ref": "#/$defs/Quantity",
+          "default": {
+            "value": 0.3,
+            "unit": "cell"
+          }
+        },
+        "gap": {
+          "description": "Gap per side at under-crossings.",
+          "$ref": "#/$defs/Quantity",
+          "default": {
+            "value": 0.5,
+            "unit": "width"
+          }
+        },
+        "cusp": {
+          "description": "Turn-back shape.",
+          "$ref": "#/$defs/Cusp",
+          "default": "pointed"
+        },
+        "crossing_angle_deg": {
+          "description": "Port angle to the edge in degrees (30..=60).",
+          "type": "number",
+          "default": 45.0
+        },
+        "crossing_slide": {
+          "description": "Where a crossing sits along its edge (0..1): on a Free graph from the\nedge's first vertex; on a Grid (format 1.5) along the cell edge from\nits even-parity corner Dot, clamped to 0.2..0.8 (½ is the Pivot).",
+          "type": "number",
+          "default": 0.5
+        },
+        "sharpen_corners": {
+          "description": "K&C corner sharpening near Walls.",
+          "type": "boolean",
+          "default": false
+        },
+        "stroke": {
+          "description": "Stroke style.",
+          "$ref": "#/$defs/Stroke",
+          "default": {
+            "kind": "ribbon",
+            "outline": {
+              "width": {
+                "value": 0.15,
+                "unit": "width"
+              },
+              "colour": "#000000"
+            }
+          }
+        },
+        "colouring": {
+          "description": "Strand colouring.",
+          "$ref": "#/$defs/Colouring",
+          "default": {
+            "kind": "per_strand",
+            "overrides": {}
+          }
+        },
+        "palette": {
+          "description": "Palette.",
+          "$ref": "#/$defs/Palette",
+          "default": {
+            "ref": "knot.okabe_ito"
+          }
+        },
+        "background": {
+          "description": "Background colour, `null` = transparent (absent = white).",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": "#ffffff"
+        },
+        "construction": {
+          "description": "Construction sheet appearance.",
+          "$ref": "#/$defs/Construction",
+          "default": {
+            "grey_k": 15,
+            "dots": true,
+            "breaks": true,
+            "bands": true,
+            "cell_lines": false
+          }
+        },
+        "variable_width": {
+          "description": "Variable width (format 1.3); absent = constant.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VariableWidth"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "deformation": {
+          "description": "Deformation (format 1.3); absent = none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Deformation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effects": {
+          "description": "Surface effects (format 1.4); absent = none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Effects"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ornament": {
+          "description": "An ornament around the drawing (format 1.6); absent = none.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Ornament"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "Quantity": {
+      "description": "A physical quantity `{ \"value\", \"unit\", \"dpi\"? }`.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The number.",
+          "type": "number"
+        },
+        "unit": {
+          "description": "Its unit.",
+          "$ref": "#/$defs/Unit"
+        },
+        "dpi": {
+          "description": "Dots per inch; required with `\"px\"`, absent otherwise.",
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": true
+    },
+    "Unit": {
+      "description": "A unit name.",
+      "oneOf": [
+        {
+          "description": "Millimetres.",
+          "type": "string",
+          "const": "mm"
+        },
+        {
+          "description": "Inches.",
+          "type": "string",
+          "const": "in"
+        },
+        {
+          "description": "Points.",
+          "type": "string",
+          "const": "pt"
+        },
+        {
+          "description": "Pixels (needs a sibling `dpi`).",
+          "type": "string",
+          "const": "px"
+        },
+        {
+          "description": "Ratio of the cell pitch.",
+          "type": "string",
+          "const": "cell"
+        },
+        {
+          "description": "Ratio of the ribbon Width.",
+          "type": "string",
+          "const": "width"
+        },
+        {
+          "description": "Stitches.",
+          "type": "string",
+          "const": "stitch"
+        }
+      ]
+    },
+    "CurveFamily": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "known kinds: tangent_bezier, arc_line, biarc",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "tangent_bezier"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/TangentBezier"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "arc_line"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/ArcLine"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "biarc"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Biarc"
+          }
+        }
+      ]
+    },
+    "TangentBezier": {
+      "description": "Tangent Bézier parameters.",
+      "type": "object",
+      "properties": {
+        "user_scale": {
+          "description": "K&C UserScale (5..=15).",
+          "type": "number"
+        },
+        "blend": {
+          "description": "Blend directions toward the chord.",
+          "type": "boolean"
+        },
+        "blend_weight": {
+          "description": "Blend weight.",
+          "type": "number"
+        },
+        "meta_offset": {
+          "description": "`\"auto\"` or a length.",
+          "$ref": "#/$defs/MetaOffset"
+        }
+      },
+      "required": [
+        "user_scale",
+        "blend",
+        "blend_weight",
+        "meta_offset"
+      ],
+      "additionalProperties": true
+    },
+    "MetaOffset": {
+      "description": "`\"auto\"`, a Quantity in mm/in/pt, or (format 1.5) a bare number: the\nfraction of the edge length.",
+      "anyOf": [
+        {
+          "description": "`\"auto\"`: the family's own offset.",
+          "$ref": "#/$defs/AutoTag"
+        },
+        {
+          "description": "A fixed length.",
+          "$ref": "#/$defs/Quantity"
+        },
+        {
+          "description": "A fraction of the edge length (`0..=0.45`).",
+          "type": "number"
+        }
+      ]
+    },
+    "AutoTag": {
+      "description": "The literal `\"auto\"`.",
+      "oneOf": [
+        {
+          "description": "`\"auto\"`.",
+          "type": "string",
+          "const": "auto"
+        }
+      ]
+    },
+    "ArcLine": {
+      "description": "Arc-line parameters.",
+      "type": "object",
+      "properties": {
+        "turn_radius": {
+          "description": "Turn-back radius.",
+          "$ref": "#/$defs/Quantity"
+        },
+        "pointed_corners": {
+          "description": "Pointed Cusps where a Strand turns at a Grid corner.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "turn_radius",
+        "pointed_corners"
+      ],
+      "additionalProperties": true
+    },
+    "Biarc": {
+      "description": "Biarc parameters.",
+      "type": "object",
+      "properties": {
+        "meta_offset": {
+          "description": "`\"auto\"` or a length.",
+          "$ref": "#/$defs/MetaOffset"
+        }
+      },
+      "required": [
+        "meta_offset"
+      ],
+      "additionalProperties": true
+    },
+    "Cusp": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "description": "known kinds: pointed, ogee, round, polygonal",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "round"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "$ref": "#/$defs/RoundCusp"
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "kind": {
+                    "const": "polygonal"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              "then": {
+                "$ref": "#/$defs/PolygonalCusp"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "RoundCusp": {
+      "description": "Round cusp parameters.",
+      "type": "object",
+      "properties": {
+        "r": {
+          "description": "Fillet radius (default 0.34 cell).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "PolygonalCusp": {
+      "description": "Polygonal cusp parameters.",
+      "type": "object",
+      "properties": {
+        "n": {
+          "description": "Segment count (default 4).",
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 1,
+          "maximum": 255,
+          "default": 4
+        }
+      },
+      "additionalProperties": true
+    },
+    "Stroke": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "known kinds: ribbon, double_line, stacked, centreline",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ribbon"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/RibbonStroke"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "double_line"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/DoubleLineStroke"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "stacked"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/StackedStroke"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "centreline"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/CentrelineStroke"
+          }
+        }
+      ]
+    },
+    "RibbonStroke": {
+      "description": "`{ \"kind\": \"ribbon\", \"outline\"? }`.",
+      "type": "object",
+      "properties": {
+        "outline": {
+          "description": "The outline (absent = none).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Kerb"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "Kerb": {
+      "description": "One outline band `{ \"width\", \"colour\" }`; colour is `#hex`, `\"background\"` or `\"strand\"`.",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "Band width per side.",
+          "$ref": "#/$defs/Quantity"
+        },
+        "colour": {
+          "description": "Paint.",
+          "type": "string",
+          "pattern": "^(#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})|background|strand)$"
+        }
+      },
+      "required": [
+        "width",
+        "colour"
+      ],
+      "additionalProperties": true
+    },
+    "DoubleLineStroke": {
+      "description": "`{ \"kind\": \"double_line\", \"kerb\", \"separator\"? }`.",
+      "type": "object",
+      "properties": {
+        "kerb": {
+          "description": "The edge band.",
+          "$ref": "#/$defs/Kerb"
+        },
+        "separator": {
+          "description": "The separator line.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Kerb"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "kerb"
+      ],
+      "additionalProperties": true
+    },
+    "StackedStroke": {
+      "description": "`{ \"kind\": \"stacked\", \"outlines\": [...] }`.",
+      "type": "object",
+      "properties": {
+        "outlines": {
+          "description": "Innermost first, at most four.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Kerb"
+          },
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "outlines"
+      ],
+      "additionalProperties": true
+    },
+    "CentrelineStroke": {
+      "description": "`{ \"kind\": \"centreline\", \"width\" }` (width in mm, in or pt).",
+      "type": "object",
+      "properties": {
+        "width": {
+          "description": "Line width.",
+          "$ref": "#/$defs/Quantity"
+        }
+      },
+      "required": [
+        "width"
+      ],
+      "additionalProperties": true
+    },
+    "Colouring": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "known kinds: single, per_strand, per_braid, region, custom",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "single"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/SingleColouring"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "per_strand"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/PerStrandColouring"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "per_braid"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/PerBraidColouring"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "region"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/RegionColouring"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "custom"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/CustomColouring"
+          }
+        }
+      ]
+    },
+    "SingleColouring": {
+      "description": "`{ \"kind\": \"single\", \"colour\" }`.",
+      "type": "object",
+      "properties": {
+        "colour": {
+          "description": "`#hex`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "colour"
+      ],
+      "additionalProperties": true
+    },
+    "PerStrandColouring": {
+      "description": "`{ \"kind\": \"per_strand\", \"overrides\": { fingerprint: \"#hex\" } }`.",
+      "type": "object",
+      "properties": {
+        "overrides": {
+          "description": "Colours by fingerprint, sorted.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        }
+      },
+      "additionalProperties": true
+    },
+    "PerBraidColouring": {
+      "description": "`{ \"kind\": \"per_braid\" }`.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "RegionColouring": {
+      "description": "`{ \"kind\": \"region\", \"a\", \"b\", \"strands\" }`.",
+      "type": "object",
+      "properties": {
+        "a": {
+          "description": "One Region class.",
+          "type": "string"
+        },
+        "b": {
+          "description": "The other class.",
+          "type": "string"
+        },
+        "strands": {
+          "description": "Strand colour.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "a",
+        "b",
+        "strands"
+      ],
+      "additionalProperties": true
+    },
+    "CustomColouring": {
+      "description": "`{ \"kind\": \"custom\", \"map\", \"fallback\" }`.",
+      "type": "object",
+      "properties": {
+        "map": {
+          "description": "Colours by fingerprint, sorted.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {}
+        },
+        "fallback": {
+          "description": "Unmatched strands.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fallback"
+      ],
+      "additionalProperties": true
+    },
+    "Palette": {
+      "description": "`style.palette`: `{ \"ref\": \"knot.okabe_ito\" }` or `{ \"colours\": [\"#rrggbb\", …] }`.",
+      "type": "object",
+      "properties": {
+        "ref": {
+          "description": "A named palette: `knot.okabe_ito`, `knot.tol_bright`, `knot.high_contrast`, `knot.greys`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "colours": {
+          "description": "A custom list.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Construction": {
+      "description": "`style.construction`.",
+      "type": "object",
+      "properties": {
+        "grey_k": {
+          "description": "Grey level of the bands in %K.",
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 15
+        },
+        "dots": {
+          "description": "Draw dots.",
+          "type": "boolean",
+          "default": true
+        },
+        "breaks": {
+          "description": "Draw Break marks.",
+          "type": "boolean",
+          "default": true
+        },
+        "bands": {
+          "description": "Draw faint bands.",
+          "type": "boolean",
+          "default": true
+        },
+        "cell_lines": {
+          "description": "Draw cell lines.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "VariableWidth": {
+      "description": "`style.variable_width` (format 1.3): a global taper and swell and\nper-Strand width profiles keyed by fingerprint. Absent = constant Width.",
+      "type": "object",
+      "properties": {
+        "taper": {
+          "description": "Narrowing towards open ends.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Taper"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "swell": {
+          "description": "Swell (or pinch, negative) at Crossings.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Swell"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "strands": {
+          "description": "Width profiles by Strand fingerprint (`\"{crossings}:{hash}\"`).",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/WidthProfile"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "Taper": {
+      "description": "`style.variable_width.taper`.",
+      "type": "object",
+      "properties": {
+        "length": {
+          "description": "Distance from the end over which the Width narrows.",
+          "$ref": "#/$defs/Quantity"
+        },
+        "tip": {
+          "description": "Width factor at the end (0.05..=1).",
+          "type": "number"
+        },
+        "ease": {
+          "description": "Ease of the narrowing.",
+          "$ref": "#/$defs/Ease",
+          "default": "smooth"
+        },
+        "run_offs": {
+          "description": "Also taper open-border run-offs.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "length",
+        "tip"
+      ],
+      "additionalProperties": true
+    },
+    "Ease": {
+      "description": "`\"linear\"` or `\"smooth\"` (smoothstep).",
+      "oneOf": [
+        {
+          "description": "Straight interpolation.",
+          "type": "string",
+          "const": "linear"
+        },
+        {
+          "description": "Smoothstep.",
+          "type": "string",
+          "const": "smooth"
+        }
+      ]
+    },
+    "Swell": {
+      "description": "`style.variable_width.swell`.",
+      "type": "object",
+      "properties": {
+        "amount": {
+          "description": "Relative change of the Width at Crossings (−0.6..=0.6).",
+          "type": "number"
+        }
+      },
+      "required": [
+        "amount"
+      ],
+      "additionalProperties": true
+    },
+    "WidthProfile": {
+      "description": "A per-Strand width profile.",
+      "type": "object",
+      "properties": {
+        "stops": {
+          "description": "`[t, factor]` pairs: normalised arc length (0..=1, increasing) and\nWidth factor (0.05..=3).",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "ease": {
+          "description": "Ease between stops.",
+          "$ref": "#/$defs/Ease",
+          "default": "smooth"
+        }
+      },
+      "required": [
+        "stops"
+      ],
+      "additionalProperties": true
+    },
+    "Deformation": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "known kinds: envelope, arc, flow",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "envelope"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Envelope"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "arc"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/ArcWarp"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "flow"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/FlowField"
+          }
+        }
+      ]
+    },
+    "Envelope": {
+      "description": "An envelope in normalised frame coordinates (`[u, v]`, 0..1).",
+      "type": "object",
+      "properties": {
+        "corners": {
+          "description": "Top-left, top-right, bottom-right, bottom-left.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "top": {
+          "description": "Inner control points of the top edge, left to right.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "right": {
+          "description": "Inner control points of the right edge, top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "bottom": {
+          "description": "Inner control points of the bottom edge, left to right.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "left": {
+          "description": "Inner control points of the left edge, top to bottom.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      },
+      "required": [
+        "corners",
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
+      "additionalProperties": true
+    },
+    "ArcWarp": {
+      "description": "The arc warp.",
+      "type": "object",
+      "properties": {
+        "bend_deg": {
+          "description": "Turn of the centre line in degrees (−300..=300; positive arches up).",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bend_deg"
+      ],
+      "additionalProperties": true
+    },
+    "FlowField": {
+      "description": "A displacement field: `cols × rows` nodes over the frame, row-major, in mm.",
+      "type": "object",
+      "properties": {
+        "cols": {
+          "description": "Nodes across (2..=64).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "rows": {
+          "description": "Nodes down (2..=64).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "displacement": {
+          "description": "`[dx, dy]` per node in mm.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "required": [
+        "cols",
+        "rows",
+        "displacement"
+      ],
+      "additionalProperties": true
+    },
+    "Effects": {
+      "description": "`style.effects` (format 1.4): pattern fills, bevel and the 3D\nlook of the Finished drawing. Absent = none.",
+      "type": "object",
+      "properties": {
+        "ribbon_pattern": {
+          "description": "Pattern over every Ribbon.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FillPattern"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "region_pattern": {
+          "description": "Pattern over every Region.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FillPattern"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bevel": {
+          "description": "Bevel shading across the Ribbon.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Bevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "depth": {
+          "description": "The 3D look.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Depth"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "FillPattern": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "known kinds: hatch, cross_hatch, dots, checker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "hatch"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Pattern"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "cross_hatch"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Pattern"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "dots"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Pattern"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "checker"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Pattern"
+          }
+        }
+      ]
+    },
+    "Pattern": {
+      "description": "The parameters every pattern kind shares.",
+      "type": "object",
+      "properties": {
+        "angle_deg": {
+          "description": "Line direction in degrees (0, 45, 90 or 135).",
+          "type": "number"
+        },
+        "spacing": {
+          "description": "Repeat distance.",
+          "$ref": "#/$defs/Quantity"
+        },
+        "weight": {
+          "description": "Line width or dot radius.",
+          "$ref": "#/$defs/Quantity"
+        },
+        "ink": {
+          "description": "Ink colour, `#rrggbb` or `#rrggbbaa`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "angle_deg",
+        "spacing",
+        "weight",
+        "ink"
+      ],
+      "additionalProperties": true
+    },
+    "Bevel": {
+      "description": "`style.effects.bevel`.",
+      "type": "object",
+      "properties": {
+        "depth": {
+          "description": "Strength (0..=1).",
+          "type": "number"
+        },
+        "steps": {
+          "description": "Concentric bands (1..=8).",
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        }
+      },
+      "required": [
+        "depth",
+        "steps"
+      ],
+      "additionalProperties": true
+    },
+    "Depth": {
+      "description": "`style.effects.depth` (the 3D look).",
+      "type": "object",
+      "properties": {
+        "shadow": {
+          "description": "Darkening at the lowest point (0..=1).",
+          "type": "number"
+        },
+        "highlight": {
+          "description": "Lightening at the highest point (0..=1).",
+          "type": "number"
+        },
+        "levels": {
+          "description": "Tone steps per side (1..=8).",
+          "type": "integer",
+          "format": "uint8",
+          "minimum": 0,
+          "maximum": 255
+        }
+      },
+      "required": [
+        "shadow",
+        "highlight",
+        "levels"
+      ],
+      "additionalProperties": true
+    },
+    "Ornament": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "known kinds: ring",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "ring"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/Ring"
+          }
+        }
+      ]
+    },
+    "Ring": {
+      "description": "`style.ornament` of kind `ring`: a plain circular band around the drawing,\ncentred on its bounds.",
+      "type": "object",
+      "properties": {
+        "radius": {
+          "description": "Radius of the band's inner edge; absent = fitted to the drawing (its\ncircumradius plus half the band's width). Never less than the\ncircumradius.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "width": {
+          "description": "The band's width; absent = 1 Width.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Quantity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "colour": {
+          "description": "Fill colour `#rrggbb[aa]`; absent = the outermost kerb's colour, else black.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "View": {
+      "description": "`view`.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "The View.",
+          "$ref": "#/$defs/ViewKind",
+          "default": "finished"
+        },
+        "camera": {
+          "description": "Camera.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Camera"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "show": {
+          "description": "Overlay toggles, sorted by name.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "ViewKind": {
+      "description": "finished | skeleton | construction | xray | stencil_preview (open set)",
+      "type": "string"
+    },
+    "Camera": {
+      "description": "`view.camera`.",
+      "type": "object",
+      "properties": {
+        "centre": {
+          "description": "Centre in mm.",
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "zoom": {
+          "description": "Zoom factor.",
+          "type": "number"
+        }
+      },
+      "required": [
+        "centre",
+        "zoom"
+      ],
+      "additionalProperties": true
+    },
+    "Editor": {
+      "description": "`editor`: editor-only state that never affects the Knot.",
+      "type": "object",
+      "properties": {
+        "symmetry": {
+          "description": "Symmetry lock, e.g. `\"mirror_4\"`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "Fabrication": {
+      "description": "`fabrication`: the envelope of fabrication settings, as data (ids, Quantities, string\nenums). Conversion to `knotwork-fab` types lives in the CLI/app.",
+      "type": "object",
+      "properties": {
+        "purpose": {
+          "description": "Purpose id (`screen`, `print`, `cut_stencil`, …).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profile": {
+          "description": "Profile id (bundled ids are bare, e.g. `cricut_12x12`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "material": {
+          "description": "Material id.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "paper": {
+          "description": "Paper settings (kept as data)."
+        },
+        "specs": {
+          "description": "Per-Purpose settings keyed by Purpose id, sorted.",
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "PresetsInline": {
+      "description": "`presets_inline`: snapshots of every referenced preset, by id.",
+      "type": "object",
+      "properties": {
+        "styles": {
+          "description": "Style presets.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/InlinePreset"
+          }
+        },
+        "materials": {
+          "description": "Material presets.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/InlinePreset"
+          }
+        },
+        "profiles": {
+          "description": "Profile presets.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/InlinePreset"
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "InlinePreset": {
+      "description": "One inline preset snapshot `{ \"version\", \"values\" }`.",
+      "type": "object",
+      "properties": {
+        "version": {
+          "description": "The preset's own version.",
+          "type": "string"
+        },
+        "values": {
+          "description": "The preset values (Style: the `style` shape; Material/Profile: defined by `knotwork-fab`)."
+        }
+      },
+      "required": [
+        "version",
+        "values"
+      ],
+      "additionalProperties": true
+    },
+    "MigrationNote": {
+      "description": "One `_migration_notes` entry: data a migration step could not map.",
+      "type": "object",
+      "properties": {
+        "from": {
+          "description": "Version the step migrated from.",
+          "type": "string"
+        },
+        "to": {
+          "description": "Version the step migrated to.",
+          "type": "string"
+        },
+        "path": {
+          "description": "JSON Pointer of the unmapped value in the *old* Document.",
+          "type": "string"
+        },
+        "value": {
+          "description": "The value, verbatim."
+        },
+        "note": {
+          "description": "Why it could not be mapped.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "path",
+        "value",
+        "note"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

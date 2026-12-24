@@ -1,0 +1,120 @@
+{
+  "format": "knot",
+  "format_version": "1.5.0",
+  "meta": {
+    "title": "Shield knot",
+    "licence": "CC0-1.0",
+    "notes": "A Free graph star — a centre and four leaves on the diagonals: one Strand through four Crossings, straight bars in a tic-tac-toe and a round lobe at each corner (the Bowen knot, St John's Arms). The same Knot is a 3 × 3 Grid with its four corner cells masked.",
+    "tags": ["emblem"],
+    "template": true
+  },
+  "design": {
+    "source": {
+      "kind": "free",
+      "units": "mm",
+      "vertices": [
+        {
+          "id": "v0",
+          "at": [0, 0]
+        },
+        {
+          "id": "v1",
+          "at": [21.213, -21.213]
+        },
+        {
+          "id": "v2",
+          "at": [21.213, 21.213]
+        },
+        {
+          "id": "v3",
+          "at": [-21.213, 21.213]
+        },
+        {
+          "id": "v4",
+          "at": [-21.213, -21.213]
+        }
+      ],
+      "edges": [
+        {
+          "id": "e0",
+          "from": "v0",
+          "to": "v1",
+          "state": "cross"
+        },
+        {
+          "id": "e1",
+          "from": "v0",
+          "to": "v2",
+          "state": "cross"
+        },
+        {
+          "id": "e2",
+          "from": "v0",
+          "to": "v3",
+          "state": "cross"
+        },
+        {
+          "id": "e3",
+          "from": "v0",
+          "to": "v4",
+          "state": "cross"
+        }
+      ]
+    },
+    "global_flip": false,
+    "weave_mode": "plain"
+  },
+  "style": {
+    "cell_size": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "curve_family": {
+      "kind": "biarc",
+      "meta_offset": 0.15
+    },
+    "width": {
+      "value": 0.4,
+      "unit": "cell"
+    },
+    "gap": {
+      "value": 0.5,
+      "unit": "width"
+    },
+    "cusp": {
+      "kind": "round",
+      "r": {
+        "value": 0.34,
+        "unit": "cell"
+      }
+    },
+    "crossing_angle_deg": 45,
+    "crossing_slide": 0.5,
+    "sharpen_corners": false,
+    "stroke": {
+      "kind": "ribbon",
+      "outline": {
+        "width": {
+          "value": 0.15,
+          "unit": "width"
+        },
+        "colour": "#000000"
+      }
+    },
+    "colouring": {
+      "kind": "per_strand",
+      "overrides": {}
+    },
+    "palette": {
+      "ref": "knot.okabe_ito"
+    },
+    "background": "#ffffff",
+    "construction": {
+      "grey_k": 15,
+      "dots": true,
+      "breaks": true,
+      "bands": true,
+      "cell_lines": false
+    }
+  }
+}

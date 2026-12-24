@@ -1,0 +1,34 @@
+{
+  "id": "knot.corpus.lindisfarne-f26v-panel-1",
+  "title_id": "corpus-lindisfarne-f26v-panel-1-title",
+  "place": "Lindisfarne, Northumbria",
+  "region": "northumbrian",
+  "date_range": [715, 720],
+  "object": {
+    "kind": "manuscript_folio",
+    "shelfmark": "London, British Library, Cotton MS Nero D IV",
+    "folio": "26v"
+  },
+  "citation": {
+    "author": "Janet Backhouse",
+    "title": "The Lindisfarne Gospels",
+    "year": "1981",
+    "locator": "the cross-carpet page before St Matthew's Gospel, f. 26v",
+    "publisher": "Oxford: Phaidon"
+  },
+  "see_also": [
+    {
+      "author": "J. Romilly Allen",
+      "title": "Celtic Art in Pagan and Christian Times",
+      "year": "1904",
+      "locator": "pp. 257–261 (plaitwork)",
+      "publisher": "London: Methuen",
+      "url": "https://archive.org/details/celticartinpag00alle1904"
+    }
+  ],
+  "image_licence_note": "No image of the object is included in this pack, and none ever will be. The page can be seen in the British Library's Digitised Manuscripts (Cotton MS Nero D IV, f. 26v) under the Library's own terms. The Design is our own schematic work, released under CC0-1.0; it conveys no rights in the object or in any photograph of it.",
+  "reconstruction_notes": "Schematic: an unbroken 8 × 3 plait (gcd(8, 3) = 1, one Strand) standing for the fine plaitwork panels of the cross-carpet page. It was not traced from the page or a photograph: panel size, proportions and strand count are not the painted ones. Dates as catalogued by the British Library (c. 715–720).",
+  "reconstruction_confidence": "schematic",
+  "design": "corpus/lindisfarne-f26v-panel-1.knot",
+  "tags": ["manuscript", "plait", "lesson"]
+}

@@ -1,0 +1,184 @@
+{
+  "format": "knot",
+  "format_version": "1.0.0",
+  "meta": {
+    "title": "Plait with presets"
+  },
+  "design": {
+    "source": {
+      "kind": "grid",
+      "cols": 2,
+      "rows": 3,
+      "border": "closed",
+      "breaks": []
+    },
+    "global_flip": false,
+    "weave_mode": "plain"
+  },
+  "style": {
+    "preset": "knot.classic",
+    "cell_size": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "width": {
+      "value": 0.3,
+      "unit": "cell"
+    },
+    "gap": {
+      "value": 0.5,
+      "unit": "width"
+    },
+    "cusp": "pointed",
+    "crossing_angle_deg": 45,
+    "crossing_slide": 0.5,
+    "sharpen_corners": false,
+    "stroke": {
+      "kind": "ribbon",
+      "outline": {
+        "width": {
+          "value": 0.15,
+          "unit": "width"
+        },
+        "colour": "#000000"
+      }
+    },
+    "colouring": {
+      "kind": "per_strand",
+      "overrides": {}
+    },
+    "palette": {
+      "ref": "knot.okabe_ito"
+    },
+    "background": "#ffffff",
+    "construction": {
+      "grey_k": 15,
+      "dots": true,
+      "breaks": true,
+      "bands": true,
+      "cell_lines": false
+    }
+  },
+  "fabrication": {
+    "purpose": "cut_stencil",
+    "profile": "cricut_12x12",
+    "material": "pet_190",
+    "paper": {
+      "size": "a4",
+      "orientation": "portrait",
+      "margin": {
+        "value": 5,
+        "unit": "mm"
+      }
+    },
+    "specs": {
+      "cut_stencil": {
+        "bridge_k": 0.25,
+        "repeat_mm": null,
+        "cut_order": "inner_first",
+        "simplify_mm": 0.05,
+        "pencil_offset": {
+          "value": 0.3,
+          "unit": "mm"
+        },
+        "frame_margin": {
+          "value": 15,
+          "unit": "mm"
+        },
+        "registration": "crosshair",
+        "two_layer": false
+      },
+      "print": {
+        "tile_overlap": {
+          "value": 10,
+          "unit": "mm"
+        },
+        "crop_marks": true,
+        "scale_bar": true,
+        "mirror": false
+      }
+    }
+  },
+  "presets_inline": {
+    "styles": {
+      "knot.classic": {
+        "version": "1.0.0",
+        "values": {
+          "cell_size": {
+            "value": 10,
+            "unit": "mm"
+          },
+          "width": {
+            "value": 0.3,
+            "unit": "cell"
+          },
+          "gap": {
+            "value": 0.5,
+            "unit": "width"
+          },
+          "cusp": "pointed",
+          "crossing_angle_deg": 45,
+          "crossing_slide": 0.5,
+          "sharpen_corners": false,
+          "stroke": {
+            "kind": "ribbon",
+            "outline": {
+              "width": {
+                "value": 0.15,
+                "unit": "width"
+              },
+              "colour": "#000000"
+            }
+          },
+          "colouring": {
+            "kind": "per_strand",
+            "overrides": {}
+          },
+          "palette": {
+            "ref": "knot.okabe_ito"
+          },
+          "background": "#ffffff",
+          "construction": {
+            "grey_k": 15,
+            "dots": true,
+            "breaks": true,
+            "bands": true,
+            "cell_lines": false
+          }
+        }
+      }
+    },
+    "materials": {
+      "pet_190": {
+        "version": "1.1.0",
+        "values": {
+          "thickness": {
+            "value": 0.19,
+            "unit": "mm"
+          },
+          "min_bridge": {
+            "value": 1.5,
+            "unit": "mm"
+          },
+          "kerf": {
+            "value": 0.1,
+            "unit": "mm"
+          }
+        }
+      }
+    },
+    "profiles": {
+      "cricut_12x12": {
+        "version": "1.0.0",
+        "values": {
+          "format": "svg",
+          "path_budget": 5000,
+          "mat": {
+            "value": 12,
+            "unit": "in"
+          }
+        }
+      }
+    }
+  }
+}

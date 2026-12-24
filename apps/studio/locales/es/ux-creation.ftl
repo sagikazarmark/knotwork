@@ -1,0 +1,64 @@
+# DRAFT — machine-assisted, awaiting native review
+# Primeros pasos, validación de creación y eliminación de paquetes de motivos.
+creation-required = Introduce un valor para { $field }.
+creation-number = { $field }: introduce un número finito.
+creation-whole = { $field }: introduce un número entero; aquí no se admiten fracciones.
+creation-half = { $field }: introduce un número entero o un incremento de medio, como 2,5.
+creation-range = { $field }: introduce un valor entre { $min } y { $max }.
+creation-whole-hint = Números enteros de { $min } a { $max }.
+creation-half-hint = De { $min } a { $max }, en incrementos de 0,5 coronas.
+creation-corners-divide = El número de esquinas debe dividir exactamente el número de sectores. Para 12 sectores, elige 3, 4, 6 o 12 esquinas.
+
+creation-mirror-lr = Reflejar izquierda ↔ derecha
+creation-mirror-tb = Reflejar arriba ↔ abajo
+creation-half-turn = Media vuelta (180°)
+creation-quarter-turn = Cuarto de vuelta (90°)
+creation-symmetry-note = La simetría repite tus próximas modificaciones de rupturas en los pivotes correspondientes. No reorganiza las rupturas existentes.
+creation-quarter-square = El cuarto de vuelta requiere una cuadrícula cuadrada: el número de columnas y de filas debe ser igual.
+creation-mirror-weave = Las rupturas reflejadas producen el entrelazado visto del revés, en lugar de reflejar por encima/por debajo. Invertir todo intercambia por encima y por debajo en cada cruce.
+
+creation-pack-remove-title = Confirmar la eliminación del paquete de motivos
+creation-pack-remove-note = ¿Eliminar «{ $name }» de los paquetes de motivos instalados? Sus plantillas y preajustes desaparecerán del catálogo. Los documentos existentes permanecerán intactos. Para recuperarlo, importa de nuevo el paquete de motivos.
+creation-pack-remove-confirm = Eliminar «{ $name }»
+
+creation-help-first = Tu primera edición
+creation-help-start = Elige Nuevo documento, mantén seleccionada Cuadrícula y crea una cuadrícula pequeña, como 4 columnas × 4 filas. Empieza como una trenza: un entrelazado continuo sin rupturas.
+creation-help-break = En el editor, elige la herramienta Ruptura. Haz clic en un pivote (el punto medio de una arista de celda) para recorrer Ninguna → Horizontal → Vertical → Ninguna. Una ruptura cambia cómo giran las hebras en ese lugar.
+creation-help-observe = Prueba Hoja de construcción en Vista para ver los puntos y las rupturas, y después Terminada para ver las cintas. Observa el número de hebras: una ruptura puede unir dos hebras o dividir una.
+creation-help-undo = Elige Deshacer para restaurar el estado anterior a tu última edición; Rehacer vuelve a aplicarla. Prueba otro pivote y compara el resultado.
+creation-help-save = Elige Guardar para conservar el documento, incluidos su diseño y estilo. Exportar crea un artefacto para una finalidad elegida; no sustituye tu documento editable.
+creation-help-shortcuts = Atajos de teclado
+creation-help-key-scope = Usa Ctrl en Windows/Linux o ⌘ en macOS. Los atajos de edición funcionan con el foco en el lienzo; escribir en un campo modifica ese campo.
+creation-help-fit = Ajustar el diseño al lienzo
+creation-help-canvas-keys = En un lienzo de cuadrícula: B selecciona Ruptura; las flechas se mueven entre pivotes; Intro cambia la ruptura; Mayús+Intro recorre el ciclo hacia atrás. H establece Horizontal, V establece Vertical y N borra la ruptura. Mantén Espacio y arrastra para desplazar la vista. Las teclas 1–4 seleccionan Terminada, Esqueleto, Hoja de construcción y Rayos X.
+creation-help-glossary = Glosario del dominio
+creation-term-document = Documento
+creation-term-document-note = Lo que guardas y abres: un diseño con sus ajustes de estilo, vista y fabricación, almacenado como JSON .knot.
+creation-term-design = Diseño
+creation-term-design-note = Tu descripción editable: una fuente y modificaciones por elemento.
+creation-term-source = Fuente
+creation-term-source-note = El método de creación y sus parámetros, como una cuadrícula con rupturas y máscaras o una disposición polar de coronas y sectores.
+creation-term-scaffold = Armazón
+creation-term-scaffold-note = El grafo plano derivado de la fuente, con un estado de arista en cada arista. Los algoritmos usan este grafo para obtener el nudo.
+creation-term-knot = Nudo
+creation-term-knot-note = La topología derivada del armazón: hebras, cruces con por encima/por debajo, regiones y validez.
+creation-term-pivot = Pivote
+creation-term-pivot-note = Un lugar de cruce en una cuadrícula: el punto medio de una arista de celda, donde puedes colocar una ruptura.
+creation-term-break = Ruptura
+creation-term-break-note = Ninguna, Horizontal o Vertical en un pivote. La cuadrícula la convierte en un estado de arista que cambia el recorrido de la hebra.
+creation-term-mask = Máscara
+creation-term-mask-note = Celdas de la cuadrícula desactivadas para que ninguna hebra entre en ellas.
+creation-term-strand = Hebra
+creation-term-strand-note = Una curva conexa del nudo, cerrada o con extremos en terminaciones.
+creation-term-crossing = Cruce
+creation-term-crossing-note = Donde se encuentran dos pasadas: una por encima y otra por debajo.
+creation-term-style = Estilo
+creation-term-style-note = La apariencia sin cambiar la topología: familia de curvas, ancho, hueco, cúspide y colores.
+creation-term-view = Vista
+creation-term-view-note = Una forma de mostrar la escena, como Terminada, Esqueleto u Hoja de construcción.
+creation-term-artifact = Artefacto
+creation-term-artifact-note = Bytes exportados de una escena para una finalidad y un perfil, como SVG o PNG, con un informe de validación.
+creation-help-learning = Aprende probando
+creation-help-learning-note = Aprendizaje ofrece lecciones y ejercicios guiados. Abre una lección, haz tu predicción, revela el resultado y lee la explicación. El inspector Aprendizaje contiene la lección o el ejercicio activo.
+creation-help-playback = Para un documento de cuadrícula, abre Reproducción desde el menú Herramientas o el inspector Aprendizaje. La reproducción de la construcción muestra ocho pasos desde los puntos de construcción hasta el diseño terminado. Usa Anterior y Siguiente para estudiar cada paso; Mostrar las matemáticas añade explicaciones.
+creation-help-playback-keys = Con el foco en el área de reproducción, las flechas avanzan o retroceden un paso, Inicio y Fin saltan al primer y al último paso, Espacio o K reproducen o pausan, y Escape cierra la reproducción. Con movimiento reducido, usa Anterior y Siguiente en lugar de la reproducción automática.

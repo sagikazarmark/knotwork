@@ -1,0 +1,50 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Make, validate, build, inspect, install and remove Pattern packs (Templates, Presets, lessons, exercises, corpus)
+
+Usage: knotwork pack [OPTIONS] <COMMAND>
+
+Commands:
+  new        Start a new pack folder: pack.json, README.md, LICENSE (CC0-1.0 unless --licence) and the conventional folders
+  validate   Read a pack and report every issue (exit 2 when there are errors)
+  list       List a pack folder's items (Templates, Presets, lessons, exercises, corpus), or the installed packs without DIR
+  thumbs     Regenerate thumbs/*.svg for every Template and corpus design
+  build      Validate a pack folder, seal it (content_sha256) and zip it into one .knotpack file to share
+  info       Show a .knotpack or pack folder: manifest, counts, content hash and integrity, licence, compatibility
+  install    Install a .knotpack (or a pack folder) into the user packs folder, reporting what it shadows
+  uninstall  Remove an installed pack by id
+  help       Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)

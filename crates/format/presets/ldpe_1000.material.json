@@ -1,0 +1,40 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "ldpe_1000",
+  "name": "LDPE 1.0 mm (40 mil)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "sheet",
+    "thickness": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "supported"
+    },
+    "min_bridge": {
+      "value": 2,
+      "unit": "mm",
+      "confidence": "convention"
+    },
+    "min_feature": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "supported"
+    },
+    "min_piece": {
+      "value": 6,
+      "unit": "mm",
+      "confidence": "supported"
+    },
+    "kerf": {
+      "value": 0.2,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "laser": "only",
+    "cutters": ["lightburn", "glowforge", "xtool", "generic_laser", "ponoko"],
+    "notes": ["fab-material-note-ldpe"]
+  }
+}

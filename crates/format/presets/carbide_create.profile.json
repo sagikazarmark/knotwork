@@ -1,0 +1,55 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "carbide_create",
+  "name": "Carbide Create",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["cnc"],
+    "format": "svg",
+    "alt_formats": ["dxf", "png"],
+    "layers": [
+      {
+        "layer": "cut",
+        "label": "outline",
+        "stroke": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "OUTLINE",
+        "aci": 7,
+        "output": true
+      },
+      {
+        "layer": "score",
+        "label": "vcarve",
+        "stroke": "#0000FF",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "VCARVE",
+        "aci": 5,
+        "output": true
+      }
+    ],
+    "units": {
+      "kind": "svg_mm",
+      "note_72dpi": false
+    },
+    "forbidden": ["clip", "mask", "pattern", "text", "image", "gradient", "transform", "use", "filter"],
+    "budget": {
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "kerf": "none",
+    "cut_order": "inner_first",
+    "registration": "omit",
+    "dxf": "r2000_layered"
+  }
+}

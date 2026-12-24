@@ -1,0 +1,148 @@
+{
+  "id": "knot.default-six-step",
+  "title_id": "lesson-six-step-title",
+  "curriculum_tags": ["Mathematics: factors and the greatest common divisor", "Mathematics: parity and reasoning", "Art and design: pattern and symmetry", "History: early medieval Britain and Ireland"],
+  "steps": [
+    {
+      "title_id": "lesson-six-step-1-title",
+      "instruction_id": "lesson-six-step-1-instruction",
+      "design_template": "knot.plait.4x6",
+      "locked": true,
+      "lock_breaks": true,
+      "predict": [
+        {
+          "ask_id": "lesson-ask-strands",
+          "answer_from": {
+            "kind": "strand_count"
+          }
+        }
+      ],
+      "reveal": [
+        {
+          "kind": "colour_strands"
+        }
+      ],
+      "facts_shown": ["grid_size", "strand_count_theorem"],
+      "checkpoint": true
+    },
+    {
+      "title_id": "lesson-six-step-2-title",
+      "instruction_id": "lesson-six-step-2-instruction",
+      "design_template": "knot.plait.5x7",
+      "locked": true,
+      "lock_breaks": true,
+      "predict": [
+        {
+          "ask_id": "lesson-ask-gcd",
+          "answer_from": {
+            "kind": "gcd",
+            "p": 5,
+            "q": 7
+          }
+        },
+        {
+          "ask_id": "lesson-ask-strands-6x9",
+          "answer_from": {
+            "kind": "strand_count"
+          },
+          "template": "knot.plait.6x9"
+        }
+      ],
+      "reveal": [
+        {
+          "kind": "show_facts"
+        }
+      ],
+      "facts_shown": ["strand_count_theorem", "crossing_count"],
+      "checkpoint": true
+    },
+    {
+      "title_id": "lesson-six-step-3-title",
+      "instruction_id": "lesson-six-step-3-instruction",
+      "design_template": "knot.plait.4x6",
+      "locked": true,
+      "predict": [
+        {
+          "ask_id": "lesson-ask-break-delta",
+          "answer_from": {
+            "kind": "break_delta",
+            "pivot": [3, 2],
+            "to": "horizontal"
+          }
+        }
+      ],
+      "reveal": [
+        {
+          "kind": "highlight_crossings"
+        },
+        {
+          "kind": "colour_strands"
+        }
+      ],
+      "facts_shown": ["break_mapping", "break_effect", "parity"],
+      "checkpoint": true
+    },
+    {
+      "title_id": "lesson-six-step-4-title",
+      "instruction_id": "lesson-six-step-4-instruction",
+      "design_template": "knot.plait.6x6",
+      "locked": true,
+      "symmetry": ["mirror_h"],
+      "predict": [
+        {
+          "ask_id": "lesson-ask-mirror-alternates",
+          "answer_from": {
+            "kind": "validity"
+          }
+        }
+      ],
+      "reveal": [
+        {
+          "kind": "show_facts"
+        }
+      ],
+      "facts_shown": ["symmetry_statement", "validity_reason"],
+      "checkpoint": true
+    },
+    {
+      "title_id": "lesson-six-step-5-title",
+      "instruction_id": "lesson-six-step-5-instruction",
+      "design_template": "knot.plait.4x6",
+      "locked": true,
+      "predict": [
+        {
+          "ask_id": "lesson-ask-strands-after",
+          "answer_from": {
+            "kind": "strand_count"
+          }
+        }
+      ],
+      "reveal": [
+        {
+          "kind": "colour_strands"
+        }
+      ],
+      "facts_shown": ["monolinear_budget", "parity", "strand_count_observed"],
+      "checkpoint": true
+    },
+    {
+      "title_id": "lesson-six-step-6-title",
+      "instruction_id": "lesson-six-step-6-instruction",
+      "design_template": "corpus:knot.corpus.lindisfarne-f26v-panel-1",
+      "locked": true,
+      "lock_breaks": true,
+      "reveal": [
+        {
+          "kind": "animate_construction",
+          "upto": 8
+        },
+        {
+          "kind": "show_corpus_entry",
+          "id": "knot.corpus.lindisfarne-f26v-panel-1"
+        }
+      ],
+      "facts_shown": ["known_knot"],
+      "checkpoint": true
+    }
+  ]
+}

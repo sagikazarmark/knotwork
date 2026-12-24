@@ -1,0 +1,64 @@
+# DRAFT — machine-assisted, awaiting native review
+# Erste Schritte, Eingabeprüfung und Entfernen von Musterpaketen.
+creation-required = Geben Sie einen Wert für { $field } ein.
+creation-number = { $field }: Geben Sie eine endliche Zahl ein.
+creation-whole = { $field }: Geben Sie eine ganze Zahl ein; Bruchteile werden hier nicht unterstützt.
+creation-half = { $field }: Geben Sie eine ganze Zahl oder einen Halbschritt ein, zum Beispiel 2,5.
+creation-range = { $field }: Geben Sie einen Wert von { $min } bis { $max } ein.
+creation-whole-hint = Ganze Zahlen von { $min } bis { $max }.
+creation-half-hint = Von { $min } bis { $max }, in Schritten von 0,5 Ringen.
+creation-corners-divide = Die Anzahl der Ecken muss die Anzahl der Sektoren ohne Rest teilen. Wählen Sie bei 12 Sektoren 3, 4, 6 oder 12 Ecken.
+
+creation-mirror-lr = Spiegeln links ↔ rechts
+creation-mirror-tb = Spiegeln oben ↔ unten
+creation-half-turn = Halbe Drehung (180°)
+creation-quarter-turn = Vierteldrehung (90°)
+creation-symmetry-note = Symmetrie wiederholt Ihre nächsten Bruchänderungen an den entsprechenden Drehpunkten. Vorhandene Brüche werden nicht neu angeordnet.
+creation-quarter-square = Eine Vierteldrehung erfordert ein quadratisches Raster: Spalten- und Zeilenanzahl müssen gleich sein.
+creation-mirror-weave = Gespiegelte Brüche erzeugen das umgedrehte Geflecht, statt oben und unten zu spiegeln. Alles umkehren vertauscht oben und unten an jeder Kreuzung.
+
+creation-pack-remove-title = Entfernen des Musterpakets bestätigen
+creation-pack-remove-note = „{ $name }“ aus den installierten Musterpaketen entfernen? Seine Vorlagen und Voreinstellungen verschwinden aus dem Katalog. Vorhandene Dokumente bleiben erhalten. Zum Wiederherstellen importieren Sie das Musterpaket erneut.
+creation-pack-remove-confirm = „{ $name }“ entfernen
+
+creation-help-first = Ihre erste Bearbeitung
+creation-help-start = Wählen Sie Neues Dokument, lassen Sie Raster ausgewählt und erstellen Sie ein kleines Raster, etwa mit 4 Spalten × 4 Zeilen. Es beginnt als Geflecht ohne Brüche.
+creation-help-break = Wählen Sie im Editor das Werkzeug Bruch. Klicken Sie auf einen Drehpunkt (die Mitte einer Zellkante), um Kein → Horizontal → Vertikal → Kein zu durchlaufen. Ein Bruch ändert dort die Richtung der Stränge.
+creation-help-observe = Wählen Sie unter Ansicht das Konstruktionsblatt, um Punkte und Brüche zu sehen, und dann Fertig, um die Bänder zu sehen. Achten Sie auf die Stranganzahl: Ein Bruch kann zwei Stränge verbinden oder einen teilen.
+creation-help-undo = Mit Rückgängig stellen Sie den Zustand vor Ihrer letzten Bearbeitung wieder her; Wiederholen wendet sie erneut an. Probieren Sie einen anderen Drehpunkt aus und vergleichen Sie das Ergebnis.
+creation-help-save = Wählen Sie Speichern, um das Dokument einschließlich Entwurf und Stil zu behalten. Exportieren erzeugt ein Artefakt für einen gewählten Zweck; es ersetzt Ihr bearbeitbares Dokument nicht.
+creation-help-shortcuts = Tastenkürzel
+creation-help-key-scope = Verwenden Sie Strg unter Windows/Linux oder ⌘ unter macOS. Bearbeitungskürzel funktionieren, wenn die Zeichenfläche den Fokus hat; Eingaben in einem Feld bearbeiten dieses Feld.
+creation-help-fit = Entwurf in die Zeichenfläche einpassen
+creation-help-canvas-keys = Auf einer Rasterzeichenfläche: B wählt Bruch; Pfeiltasten wechseln zwischen Drehpunkten; Eingabe schaltet den Bruch weiter; Umschalt+Eingabe schaltet rückwärts. H setzt Horizontal, V setzt Vertikal, N löscht den Bruch. Halten Sie die Leertaste und ziehen Sie zum Verschieben der Ansicht. Die Tasten 1–4 wählen Fertig, Skelett, Konstruktionsblatt und Röntgen.
+creation-help-glossary = Fachglossar
+creation-term-document = Dokument
+creation-term-document-note = Was Sie speichern und öffnen: ein Entwurf mit seinen Stil-, Ansichts- und Fertigungseinstellungen, gespeichert als .knot-JSON.
+creation-term-design = Entwurf
+creation-term-design-note = Ihre bearbeitbare Beschreibung: eine Quelle mit Überschreibungen für einzelne Elemente.
+creation-term-source = Quelle
+creation-term-source-note = Das Erstellungsverfahren und seine Parameter, etwa ein Raster mit Brüchen und Masken oder eine polare Anordnung aus Ringen und Sektoren.
+creation-term-scaffold = Gerüst
+creation-term-scaffold-note = Der aus der Quelle abgeleitete planare Graph mit einem Kantenzustand an jeder Kante. Algorithmen leiten daraus den Knoten ab.
+creation-term-knot = Knoten
+creation-term-knot-note = Die aus dem Gerüst abgeleitete Topologie: Stränge, Kreuzungen mit oben/unten, Felder und Gültigkeit.
+creation-term-pivot = Drehpunkt
+creation-term-pivot-note = Eine Kreuzungsstelle auf einem Raster: die Mitte einer Zellkante, an der Sie einen Bruch setzen können.
+creation-term-break = Bruch
+creation-term-break-note = Kein, Horizontal oder Vertikal an einem Drehpunkt. Das Raster bildet dies auf einen Kantenzustand ab, der den Verlauf des Strangs ändert.
+creation-term-mask = Maske
+creation-term-mask-note = Ausgeschaltete Rasterzellen, in die kein Strang hineinführt.
+creation-term-strand = Strang
+creation-term-strand-note = Eine zusammenhängende Kurve des Knotens, geschlossen oder an Abschlüssen endend.
+creation-term-crossing = Kreuzung
+creation-term-crossing-note = Wo zwei Durchgänge zusammentreffen: einer oben und einer unten.
+creation-term-style = Stil
+creation-term-style-note = Das Erscheinungsbild ohne Änderung der Topologie: Kurvenfamilie, Breite, Lücke, Spitze und Farben.
+creation-term-view = Ansicht
+creation-term-view-note = Eine Darstellung der Szene, etwa Fertig, Skelett oder Konstruktionsblatt.
+creation-term-artifact = Artefakt
+creation-term-artifact-note = Aus einer Szene für einen Zweck und ein Profil exportierte Bytes, etwa SVG oder PNG, mit einem Prüfbericht.
+creation-help-learning = Durch Ausprobieren lernen
+creation-help-learning-note = Lernen bietet geführte Lektionen und Übungen. Öffnen Sie eine Lektion, sagen Sie das Ergebnis voraus, decken Sie es auf und lesen Sie die Erklärung. Der Lernen-Inspektor enthält die aktive Lektion oder Übung.
+creation-help-playback = Öffnen Sie bei einem Rasterdokument die Wiedergabe über das Menü Werkzeuge oder den Lernen-Inspektor. Die Konstruktionswiedergabe zeigt acht Schritte von den Konstruktionspunkten bis zum fertigen Entwurf. Untersuchen Sie jeden Schritt mit Vorheriger Schritt und Nächster Schritt; Mathematik zeigen ergänzt Erklärungen.
+creation-help-playback-keys = Wenn die Wiedergabefläche den Fokus hat, wechseln die Pfeiltasten einen Schritt, Pos1 und Ende springen zum ersten und letzten Schritt, Leertaste oder K starten oder pausieren, und Escape schließt die Wiedergabe. Verwenden Sie bei reduzierter Bewegung Vorheriger Schritt und Nächster Schritt statt der automatischen Wiedergabe.

@@ -1,0 +1,5 @@
+/*
+  Cache-Control: no-cache
+
+/patterns/*.knot
+  Content-Type: application/vnd.knot+json

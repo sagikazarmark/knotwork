@@ -1,0 +1,3 @@
+# The index.html here is a Dioxus template. Never upload the project root
+# if cf auto-detects it as a static site. Only dist/public is deployable.
+*

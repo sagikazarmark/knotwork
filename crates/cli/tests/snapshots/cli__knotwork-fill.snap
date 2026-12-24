@@ -1,0 +1,59 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Fill a closed outline (SVG or JSON points, mm) with a boundary-following Free-graph Design
+
+Usage: knotwork fill [OPTIONS] --outline <FILE>
+
+Options:
+      --outline <FILE>
+          The outline: an SVG file (first path, polygon, rect, circle or ellipse; user units as mm unless width/viewBox say otherwise) or a JSON list of [x, y] points in mm
+
+      --spacing <MM>
+          Lattice pitch: one cell of the fill
+          
+          [default: 10mm]
+
+      --lattice <LATTICE>
+          Interior arrangement
+
+          Possible values:
+          - square: Square points merged into quadrilaterals (the plait look)
+          - hex:    Triangular points kept as triangles (three-way weave)
+          
+          [default: square]
+
+  -o, --output <PATH>
+          Output .knot [default: stdout]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)

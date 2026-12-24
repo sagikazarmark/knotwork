@@ -1,0 +1,340 @@
+{
+  "$id": "https://knotwork.cc/schema/knot-preset-tool-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knotwork Tool preset v1",
+  "description": "The file shape of a preset (generic over the `values` DTO).",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "Always `\"knot-preset\"`.",
+      "type": "string",
+      "const": "knot-preset"
+    },
+    "format_version": {
+      "description": "Format version (`1.x.y`).",
+      "type": "string"
+    },
+    "kind": {
+      "description": "`style`, `material` or `profile`.",
+      "type": "string"
+    },
+    "id": {
+      "description": "Bare id (`pet_190`) for bundled presets, `vendor.name` for user ones; lowercase `[a-z0-9_-]` segments.",
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+(\\.[a-z0-9_-]+)*$"
+    },
+    "name": {
+      "description": "Display name.",
+      "type": "string"
+    },
+    "version": {
+      "description": "The preset's own semver.",
+      "type": "string"
+    },
+    "description": {
+      "description": "Description.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "author": {
+      "description": "Author.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "licence": {
+      "description": "Licence.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tested_by": {
+      "description": "Calibration records `{ who, date, method, notes }`.",
+      "type": "array",
+      "items": true
+    },
+    "values": {
+      "description": "Kind-specific values.",
+      "$ref": "#/$defs/Tool"
+    }
+  },
+  "required": [
+    "format",
+    "format_version",
+    "kind",
+    "id",
+    "name",
+    "version",
+    "values"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "Tool": {
+      "description": "The `values` of a Tool preset (`*.tool.json`, kind `tool`):\nthe limits a hand or machine tool puts on a Design. `id` and\n`label` are the preset file's `id` and `name`.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Kind.",
+          "$ref": "#/$defs/ToolKind"
+        },
+        "width": {
+          "description": "Cutting width (V-tool or gouge width, blade, nib).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Length"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "angle_deg": {
+          "description": "Included angle of a V-tool or V-bit, degrees.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "min_width": {
+          "description": "Narrowest Ribbon (Width) the tool can work.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Graded"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min_gap": {
+          "description": "Narrowest Gap (space between parallel cuts).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Graded"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "min_radius": {
+          "description": "Tightest inside radius of a ribbon edge it follows cleanly.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Graded"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "description": "Fluent ids of notes.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "ToolKind": {
+      "description": "Kind of a tool preset.",
+      "oneOf": [
+        {
+          "description": "Leather swivel knife.",
+          "type": "string",
+          "const": "swivel_knife"
+        },
+        {
+          "description": "Leather beveller.",
+          "type": "string",
+          "const": "beveller"
+        },
+        {
+          "description": "Woodcarving V-tool.",
+          "type": "string",
+          "const": "v_tool"
+        },
+        {
+          "description": "Woodcarving gouge.",
+          "type": "string",
+          "const": "gouge"
+        },
+        {
+          "description": "Chip-carving knife.",
+          "type": "string",
+          "const": "chip_knife"
+        },
+        {
+          "description": "Pyrography pen.",
+          "type": "string",
+          "const": "pyrography_pen"
+        },
+        {
+          "description": "CNC V-bit.",
+          "type": "string",
+          "const": "v_bit"
+        },
+        {
+          "description": "Anything else.",
+          "type": "string",
+          "const": "other"
+        }
+      ]
+    },
+    "Length": {
+      "description": "A length `{ \"value\", \"unit\" }`.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The number.",
+          "type": "number"
+        },
+        "unit": {
+          "description": "Its unit.",
+          "$ref": "#/$defs/LengthUnit"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": true
+    },
+    "LengthUnit": {
+      "description": "Unit of a length.",
+      "oneOf": [
+        {
+          "description": "Millimetres.",
+          "type": "string",
+          "const": "mm"
+        },
+        {
+          "description": "Inches.",
+          "type": "string",
+          "const": "in"
+        }
+      ]
+    },
+    "Graded": {
+      "description": "A graded value: a length (`mm`/`in`) or a density (`g/cm3`).",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The number.",
+          "type": "number"
+        },
+        "unit": {
+          "description": "`mm`, `in` or `g/cm3`.",
+          "$ref": "#/$defs/GradedUnit"
+        },
+        "confidence": {
+          "description": "Grade; `unverified` when absent.",
+          "$ref": "#/$defs/Confidence",
+          "default": "unverified"
+        },
+        "tested_by": {
+          "description": "The test that produced the value.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TestedBy"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": true
+    },
+    "GradedUnit": {
+      "description": "Unit of a graded value.",
+      "oneOf": [
+        {
+          "description": "Millimetres.",
+          "type": "string",
+          "const": "mm"
+        },
+        {
+          "description": "Inches.",
+          "type": "string",
+          "const": "in"
+        },
+        {
+          "description": "Grams per cubic centimetre (density).",
+          "type": "string",
+          "const": "g/cm3"
+        }
+      ]
+    },
+    "Confidence": {
+      "description": "How far a value can be trusted.",
+      "oneOf": [
+        {
+          "description": "V: a primary source agrees.",
+          "type": "string",
+          "const": "verified"
+        },
+        {
+          "description": "S: a credible vendor source agrees, or a calibration was recorded.",
+          "type": "string",
+          "const": "supported"
+        },
+        {
+          "description": "C: convention.",
+          "type": "string",
+          "const": "convention"
+        },
+        {
+          "description": "U: unverified (the default for a value typed without a grade).",
+          "type": "string",
+          "const": "unverified"
+        }
+      ]
+    },
+    "TestedBy": {
+      "description": "Who tested a value.",
+      "type": "object",
+      "properties": {
+        "who": {
+          "description": "Person or organisation.",
+          "type": "string"
+        },
+        "date": {
+          "description": "ISO date `YYYY-MM-DD`.",
+          "type": "string"
+        },
+        "tool": {
+          "description": "Tool or machine.",
+          "type": "string"
+        },
+        "method": {
+          "description": "`tear_test`, `pencil_trace`, `kerf_vernier` or free text.",
+          "type": "string"
+        },
+        "notes": {
+          "description": "Notes.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "who",
+        "date",
+        "method"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

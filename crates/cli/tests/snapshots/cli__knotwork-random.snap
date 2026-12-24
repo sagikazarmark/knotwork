@@ -1,0 +1,86 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Generate a seeded random Grid Design
+
+Usage: knotwork random [OPTIONS]
+
+Options:
+      --seed <U64>
+          Seed (u64); drawn from OS entropy when absent; always echoed as `seed: N` on stderr
+
+      --grid <CxR>
+          Grid size in cells, CxR (e.g. 12x8)
+
+      --density <D>
+          Break density, 0..1
+          
+          [default: 0.30]
+
+      --symmetry <SYMMETRY>
+          Symmetry applied to every Break placement
+
+          Possible values:
+          - none: No symmetry
+          - h:    Mirror left ↔ right
+          - v:    Mirror top ↔ bottom
+          - hv:   Both mirrors
+          - rot2: Half-turn
+          - rot4: Quarter-turn (square grids)
+          
+          [default: none]
+
+      --single-strand
+          Join to a single Strand afterwards
+
+      --border <BORDER>
+          Border
+
+          Possible values:
+          - closed: Strands turn back at the perimeter
+          - open:   Strands run off every side
+          
+          [default: closed]
+
+      --filter <LIST>
+          Rejected configurations: comma list of tails,ladders,donuts,twists,sinks, or none
+          
+          [default: tails,ladders,donuts,twists,sinks]
+
+      --print-seed
+          Print only the seed (on stdout) and exit
+
+  -o, --output <OUT>
+          Output path or `-` [default: stdout]
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)

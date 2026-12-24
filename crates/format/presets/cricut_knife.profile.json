@@ -1,0 +1,94 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "cricut_knife",
+  "name": "Cricut Maker, Knife Blade",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["cut_stencil", "plotter"],
+    "format": "svg",
+    "layers": [
+      {
+        "layer": "cut",
+        "label": "cut",
+        "fill": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "CUT",
+        "aci": 7,
+        "output": true
+      },
+      {
+        "layer": "score",
+        "label": "draw",
+        "stroke": "#0000FF",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "DRAW",
+        "aci": 5,
+        "output": true
+      },
+      {
+        "layer": "registration",
+        "label": "registration",
+        "fill": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "REG",
+        "aci": 7,
+        "output": true
+      }
+    ],
+    "units": {
+      "kind": "svg_mm",
+      "note_72dpi": false
+    },
+    "forbidden": ["clip", "mask", "pattern", "text", "image", "gradient", "transform", "use", "filter", "stroke_as_geometry", "metadata"],
+    "budget": {
+      "max_paths": 5000,
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "bed": {
+      "id": "cricut_12x24",
+      "label": "Cricut 12 × 24 in mat",
+      "width": {
+        "value": 292,
+        "unit": "mm"
+      },
+      "height": {
+        "value": 595,
+        "unit": "mm"
+      },
+      "confidence": "verified"
+    },
+    "kerf": "none",
+    "cut_order": "inner_first",
+    "registration": "cut",
+    "cutter": {
+      "max_thickness": {
+        "value": 2.4,
+        "unit": "mm"
+      },
+      "max_width": {
+        "value": 279,
+        "unit": "mm"
+      },
+      "min_piece": {
+        "value": 19,
+        "unit": "mm"
+      }
+    },
+    "notes": ["fab-note-knife-tape"]
+  }
+}

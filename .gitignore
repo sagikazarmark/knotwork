@@ -1,0 +1,27 @@
+# Devenv
+.devenv*
+devenv.local.nix
+devenv.local.yaml
+
+# direnv
+.direnv
+
+# pre-commit
+.pre-commit-config.yaml
+
+# Rust
+target/
+
+.env
+
+# Studio build and Cloudflare tooling
+apps/studio/node_modules/
+apps/studio/.cloudflare/
+apps/studio/dist/
+# Landing page Cloudflare tooling
+deploy/site/node_modules/
+deploy/site/.cloudflare/
+# Generated from apps/studio/tailwind.css by npm run css (and by dx)
+apps/studio/assets/tailwind.css
+apps/studio/bundle/generated/
+.wrangler/

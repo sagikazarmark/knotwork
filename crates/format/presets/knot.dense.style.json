@@ -1,0 +1,60 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "style",
+  "id": "knot.dense",
+  "name": "Dense",
+  "version": "1.0.0",
+  "description": "A close weave: 0.5-cell ribbons with hairline gaps and outlines, the turn offset raised so the Strands clear each other at Walls.",
+  "licence": "CC0-1.0",
+  "values": {
+    "cell_size": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "curve_family": {
+      "kind": "tangent_bezier",
+      "user_scale": 8,
+      "blend": true,
+      "blend_weight": 0.5,
+      "meta_offset": 0.3
+    },
+    "width": {
+      "value": 0.5,
+      "unit": "cell"
+    },
+    "gap": {
+      "value": 0.1,
+      "unit": "width"
+    },
+    "cusp": "pointed",
+    "crossing_angle_deg": 45,
+    "crossing_slide": 0.5,
+    "sharpen_corners": false,
+    "stroke": {
+      "kind": "ribbon",
+      "outline": {
+        "width": {
+          "value": 0.1,
+          "unit": "width"
+        },
+        "colour": "#000000"
+      }
+    },
+    "colouring": {
+      "kind": "per_strand",
+      "overrides": {}
+    },
+    "palette": {
+      "ref": "knot.okabe_ito"
+    },
+    "background": "#ffffff",
+    "construction": {
+      "grey_k": 15,
+      "dots": true,
+      "breaks": true,
+      "bands": true,
+      "cell_lines": false
+    }
+  }
+}

@@ -1,0 +1,67 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/core",
+  "crates/geom",
+  "crates/render",
+  "crates/fab",
+  "crates/format",
+  "crates/presets",
+  "crates/fonts",
+  "crates/cli",
+  "crates/platform",
+  "apps/studio",
+  "apps/server",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/sagikazarmark/knotwork"
+homepage = "https://knotwork.cc/"
+authors = ["Márk Sági-Kazár"]
+keywords = ["celtic", "knotwork", "interlace", "generative", "fabrication"]
+categories = ["graphics", "mathematics", "rendering"]
+
+[workspace.dependencies]
+knotwork-core = { version = "0.0.0", path = "crates/core", default-features = false }
+knotwork-geom = { version = "0.0.0", path = "crates/geom", default-features = false }
+knotwork-render = { version = "0.0.0", path = "crates/render", default-features = false }
+knotwork-fab = { version = "0.0.0", path = "crates/fab", default-features = false }
+knotwork-format = { version = "0.0.0", path = "crates/format", default-features = false }
+knotwork-presets = { version = "0.0.0", path = "crates/presets" }
+knotwork-fonts = { version = "0.0.0", path = "crates/fonts" }
+
+[workspace.metadata.release]
+shared-version = true
+allow-branch = ["main"]
+pre-release-commit-message = "chore: release v{{version}}"
+tag-message = "Release {{version}}"
+tag-name = "v{{version}}"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+needless_range_loop = "allow"
+type_complexity = "allow"
+too_many_arguments = "allow"
+
+# The profile `dx build --platform web --release` builds the web app with
+# (dx names it `wasm-release`; defining it here replaces dx's ad-hoc one).
+# LTO and one codegen unit provide most of the size savings. Using
+# `opt-level = "s"` over "z" costs 14 % more gzip on the first load but
+# derives 10-20 % faster, and the derivation budgets are the binding
+# constraint. No `debug = true`: dx's `--wasm-split` warns that it
+# wants one, but the split works from relocations alone (verified by
+# apps/studio/tests/e2e/offline.ts), and with it a build that forgets
+# `--debug-symbols false` ships ~80 MB of DWARF. `panic = "abort"` is
+# wasm32's only strategy anyway.
+[profile.wasm-release]
+inherits = "release"
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"

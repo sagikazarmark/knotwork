@@ -1,0 +1,26 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "tool",
+  "id": "pyrography_pen",
+  "name": "Pyrography pen, writing nib",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "kind": "pyrography_pen",
+    "width": {
+      "value": 0.5,
+      "unit": "mm"
+    },
+    "min_gap": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "min_radius": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "unverified"
+    }
+  }
+}

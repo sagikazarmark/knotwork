@@ -1,0 +1,639 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T13:05:49.000Z",
+  "title": "Design System: Knotwork",
+  "extensions": {
+    "colorMeta": {
+      "public-ink": {
+        "role": "neutral",
+        "displayName": "Public navy ink",
+        "canonical": "#142e49",
+        "tonalRamp": ["#050c14", "#152536", "#2a4460", "#476381", "#6986a6", "#8aa8c9", "#bbcde0", "#e9eff5"]
+      },
+      "public-muted": {
+        "role": "neutral",
+        "displayName": "Public muted blue",
+        "canonical": "#465e73",
+        "tonalRamp": ["#060c12", "#182632", "#2e4558", "#4b6379", "#6d869d", "#8ea8bf", "#bdcddb", "#eaeff4"]
+      },
+      "public-rule": {
+        "role": "neutral",
+        "displayName": "Public divider",
+        "canonical": "#c6d3de",
+        "tonalRamp": ["#080c0e", "#1e252a", "#39444d", "#57626c", "#79858f", "#9aa6b1", "#c4ccd2", "#eceff1"]
+      },
+      "public-wash": {
+        "role": "neutral",
+        "displayName": "Public pale wash",
+        "canonical": "#edf4fa",
+        "tonalRamp": ["#0a0b0d", "#212427", "#3e4348", "#5b6166", "#7e8489", "#9fa5ab", "#c7cbce", "#edeff0"]
+      },
+      "public-selection": {
+        "role": "accent",
+        "displayName": "Public text selection",
+        "canonical": "#c3e1ff",
+        "tonalRamp": ["#050c13", "#162534", "#2c455c", "#49637d", "#6b86a2", "#8ba8c4", "#bccdde", "#eaeff5"]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "Drafting Blue",
+        "canonical": "#0b5cad",
+        "tonalRamp": [
+          "#000b1e",
+          "#01234a",
+          "#024180",
+          "#1663b4",
+          "#4087dc",
+          "#71aef8",
+          "#b2d4ff",
+          "#e4f0fe"
+        ]
+      },
+      "primary-content": {
+        "role": "neutral",
+        "displayName": "Primary lettering",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "accent-bg": {
+        "role": "accent",
+        "displayName": "Selected surface",
+        "canonical": "#e3eefa",
+        "tonalRamp": [
+          "#090b0e",
+          "#20252a",
+          "#3c434b",
+          "#5b646f",
+          "#7d8792",
+          "#a3acb5",
+          "#cbd2d8",
+          "#eceff2"
+        ]
+      },
+      "focus": {
+        "role": "accent",
+        "displayName": "Marker Magenta",
+        "canonical": "#b4006e",
+        "tonalRamp": [
+          "#1c000d",
+          "#460128",
+          "#790449",
+          "#af116c",
+          "#dd3e90",
+          "#fc75b4",
+          "#febbd5",
+          "#ffe7f0"
+        ]
+      },
+      "canvas-bg": {
+        "role": "neutral",
+        "displayName": "Drawing Board",
+        "canonical": "#e9e9e6",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#424240",
+          "#636361",
+          "#868684",
+          "#ababa8",
+          "#d1d1cf",
+          "#eeeeee"
+        ]
+      },
+      "base-100": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      },
+      "base-200": {
+        "role": "neutral",
+        "displayName": "Page",
+        "canonical": "#f6f6f4",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#424241",
+          "#636362",
+          "#868684",
+          "#ababa9",
+          "#d1d1d0",
+          "#eeeeee"
+        ]
+      },
+      "base-300": {
+        "role": "neutral",
+        "displayName": "Ruler and quiet edges",
+        "canonical": "#ececea",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#424241",
+          "#636362",
+          "#868684",
+          "#ababa9",
+          "#d1d1d0",
+          "#eeeeee"
+        ]
+      },
+      "base-content": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1b1b1f",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242426",
+          "#424246",
+          "#636368",
+          "#85858b",
+          "#aaaaaf",
+          "#d0d0d4",
+          "#eeeef0"
+        ]
+      },
+      "fg-muted": {
+        "role": "neutral",
+        "displayName": "Muted text",
+        "canonical": "#55565f",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#232428",
+          "#414249",
+          "#61626c",
+          "#84858f",
+          "#a9aab3",
+          "#d0d0d7",
+          "#eeeef1"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "canonical": "#d4d4d8",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242426",
+          "#424245",
+          "#636366",
+          "#868689",
+          "#aaaaae",
+          "#d1d1d3",
+          "#eeeeef"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control edge",
+        "canonical": "#7c7c86",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#232328",
+          "#414149",
+          "#62626c",
+          "#85858f",
+          "#aaaab3",
+          "#d0d0d7",
+          "#eeeef1"
+        ]
+      },
+      "editor-guide": {
+        "role": "accent",
+        "displayName": "Construction guide",
+        "canonical": "#007f99",
+        "tonalRamp": [
+          "#000e12",
+          "#022933",
+          "#064a5a",
+          "#026f86",
+          "#2b94af",
+          "#69b8cf",
+          "#a7dbeb",
+          "#def3f9"
+        ]
+      },
+      "editor-danger": {
+        "role": "semantic",
+        "displayName": "Problem geometry",
+        "canonical": "#b91c32",
+        "tonalRamp": [
+          "#1e0103",
+          "#49030d",
+          "#7e091d",
+          "#b61830",
+          "#e14852",
+          "#fc8080",
+          "#fdbfbc",
+          "#ffe8e7"
+        ]
+      },
+      "info": {
+        "role": "semantic",
+        "displayName": "Information",
+        "canonical": "#3a3f99",
+        "tonalRamp": [
+          "#07081e",
+          "#1a1d4e",
+          "#323883",
+          "#4f57b4",
+          "#6f7cdc",
+          "#96a4f8",
+          "#c4cefe",
+          "#eaeefe"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Success",
+        "canonical": "#17663a",
+        "tonalRamp": [
+          "#010f05",
+          "#012d15",
+          "#0d502b",
+          "#297447",
+          "#4f9869",
+          "#7ebb91",
+          "#b3ddbf",
+          "#e2f4e7"
+        ]
+      },
+      "warning": {
+        "role": "semantic",
+        "displayName": "Warning",
+        "canonical": "#8a5300",
+        "tonalRamp": [
+          "#140800",
+          "#351e02",
+          "#5e3805",
+          "#8c5503",
+          "#b27836",
+          "#d39f6a",
+          "#eecaa5",
+          "#fbecdc"
+        ]
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Error",
+        "canonical": "#9b1c1c",
+        "tonalRamp": [
+          "#1c0202",
+          "#4a0305",
+          "#7c1213",
+          "#ad302b",
+          "#d6574e",
+          "#f6867b",
+          "#febfb8",
+          "#ffe9e6"
+        ]
+      },
+      "error-content": {
+        "role": "neutral",
+        "displayName": "Error lettering",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#d1d1d1",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "public-brand": {
+        "displayName": "Public brand",
+        "purpose": "Knotwork wordmark in the page header"
+      },
+      "public-display": {
+        "displayName": "Public display",
+        "purpose": "Main heading beside the working drawing"
+      },
+      "public-display-compact": {
+        "displayName": "Compact public display",
+        "purpose": "Main heading on narrow phones"
+      },
+      "public-headline": {
+        "displayName": "Public section heading",
+        "purpose": "Patterns, tutorial and downloads"
+      },
+      "public-title": {
+        "displayName": "Public title",
+        "purpose": "Pattern names, tutorial steps and resource groups"
+      },
+      "public-body": {
+        "displayName": "Public body",
+        "purpose": "Pattern descriptions, instructions and resource links"
+      },
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home question"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Home and creation section headings"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Inspector headings"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "General interface copy"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Standard button text"
+      },
+      "status": {
+        "displayName": "Status",
+        "purpose": "Studio status bar"
+      },
+      "measurement": {
+        "displayName": "Measurement",
+        "purpose": "Field values, proof dimensions and corrective actions"
+      },
+      "hex": {
+        "displayName": "Hex",
+        "purpose": "Palette colour codes"
+      }
+    },
+    "shadows": [
+      {
+        "name": "fabrication-sheet",
+        "value": "0 1px 4px rgb(0 0 0 / 0.25)",
+        "purpose": "Fabrication sheet"
+      },
+      {
+        "name": "shadow-lg",
+        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
+        "purpose": "Popover"
+      },
+      {
+        "name": "modal-box",
+        "value": "0 25px 50px -12px oklch(0% 0 0 / 0.25)",
+        "purpose": "Modal box"
+      }
+    ],
+    "motion": [
+      {
+        "name": "public-reveal",
+        "value": "0.42s ease-out",
+        "purpose": "Reveal the finished drawing and its centrelines from opposite sides unless reduced motion is requested."
+      },
+      {
+        "name": "button",
+        "value": "0.2s cubic-bezier(0, 0, 0.2, 1)",
+        "purpose": "Button colour, border, shadow and transform transitions."
+      },
+      {
+        "name": "reveal-in",
+        "value": "400ms ease-out",
+        "purpose": "Fade the Strand reveal from transparent to opaque."
+      },
+      {
+        "name": "knot-flash",
+        "value": "0.45s ease-in-out 3",
+        "purpose": "Pulse the fabrication location ring between 1 and 0.1 opacity."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "public-stack-max",
+        "value": "43rem"
+      },
+      {
+        "name": "public-compact-height-max",
+        "value": "46rem"
+      },
+      {
+        "name": "public-landscape-width-min",
+        "value": "34rem"
+      },
+      {
+        "name": "public-landscape-height-max",
+        "value": "30rem"
+      },
+      {
+        "name": "output-columns-min",
+        "value": "40rem"
+      },
+      {
+        "name": "creation-columns-min",
+        "value": "38rem"
+      },
+      {
+        "name": "dialog-scroll-width-below",
+        "value": "23rem"
+      },
+      {
+        "name": "dialog-scroll-height-below",
+        "value": "34rem"
+      },
+      {
+        "name": "home-choices-max",
+        "value": "480px"
+      },
+      {
+        "name": "studio-phone-max",
+        "value": "639px"
+      },
+      {
+        "name": "creation-stack-max",
+        "value": "800px"
+      },
+      {
+        "name": "studio-compact-max",
+        "value": "1023px"
+      },
+      {
+        "name": "header-tight-max",
+        "value": "1100px"
+      },
+      {
+        "name": "short-height-max",
+        "value": "600px"
+      },
+      {
+        "name": "landscape-side-min",
+        "value": "800px"
+      },
+      {
+        "name": "choice-container-max",
+        "value": "16rem"
+      },
+      {
+        "name": "palette-container-max",
+        "value": "19rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Public pattern view",
+      "kind": "input",
+      "refersTo": "public-view-selected",
+      "description": "Choose the finished drawing or its centrelines without moving the measurements.",
+      "html": "<fieldset class=\"ds-view\" aria-label=\"View Tidepool\"><label><input type=\"radio\" name=\"ds-view\" checked>Finished</label><label><input type=\"radio\" name=\"ds-view\">Centrelines</label></fieldset>",
+      "css": ".ds-view{display:flex;flex-wrap:wrap;width:fit-content;min-width:0;justify-content:center;padding:2px;margin:0;border:1px solid #465e73;border-radius:.3rem;color:#142e49;background:white;font:600 1.125rem/1.5 Atkinson,system-ui,sans-serif}.ds-view label{box-sizing:border-box;cursor:pointer;padding:.5rem .85rem;min-height:44px;border-radius:.3rem}.ds-view input{position:absolute;width:1px;height:1px;clip-path:inset(50%)}.ds-view label:is(:hover,:active){background:#edf4fa}.ds-view label:has(:checked){background:#142e49;color:white}.ds-view label:has(:focus-visible){outline:3px solid #0b5cad;outline-offset:4px}.ds-view label:has(:disabled){color:#465e73;background:white;text-decoration:line-through;cursor:not-allowed}@media(forced-colors:active){.ds-view input{position:static;width:1em;height:1em;clip-path:none}}"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Commit the main action in New Document.",
+      "html": "<button class=\"ds-button-primary\" type=\"button\">Create Document</button>",
+      "css": ".ds-button-primary{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:pointer;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-button-primary{min-width:44px;min-height:44px}}.ds-button-primary{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;font-weight:600;height:2.5rem;padding:0 1rem;background:var(--color-primary,#0b5cad);color:var(--color-primary-content,#ffffff);border-color:var(--color-primary,#0b5cad);transition:background-color .2s cubic-bezier(0,0,.2,1),border-color .2s cubic-bezier(0,0,.2,1)}.ds-button-primary:hover{background:color-mix(in oklab,var(--color-primary,#0b5cad),#000 7%);border-color:color-mix(in oklab,var(--color-primary,#0b5cad),#000 7%)}.ds-button-primary:active{background:color-mix(in oklab,var(--color-primary,#0b5cad),#000 5%);translate:0 .5px}.ds-button-primary:disabled{pointer-events:none;background:color-mix(in oklab,var(--color-base-content,#1b1b1f) 10%,transparent);color:color-mix(in oklab,var(--color-base-content,#1b1b1f) 20%,transparent);border-color:transparent}.ds-button-primary:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-button-primary:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-button-primary{transition:none;animation:none}}"
+    },
+    {
+      "name": "Plain button",
+      "kind": "button",
+      "refersTo": "button-plain",
+      "description": "Reveal the solution in an exercise.",
+      "html": "<button class=\"ds-button-plain\" type=\"button\">Show the answer</button>",
+      "css": ".ds-button-plain{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:pointer;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-button-plain{min-width:44px;min-height:44px}}.ds-button-plain{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;font-weight:600;height:2.5rem;padding:0 1rem;background:var(--color-base-200,#f6f6f4);color:var(--color-base-content,#1b1b1f);border-color:var(--knot-control-border,#7c7c86);transition:background-color .2s cubic-bezier(0,0,.2,1),border-color .2s cubic-bezier(0,0,.2,1)}.ds-button-plain:hover{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 7%);border-color:var(--knot-control-border,#7c7c86)}.ds-button-plain:active{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 5%);translate:0 .5px}.ds-button-plain:disabled{pointer-events:none;background:color-mix(in oklab,var(--color-base-content,#1b1b1f) 10%,transparent);color:color-mix(in oklab,var(--color-base-content,#1b1b1f) 20%,transparent);border-color:transparent}.ds-button-plain:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-button-plain:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-button-plain{transition:none;animation:none}}"
+    },
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Leave a dialog without submitting it.",
+      "html": "<button class=\"ds-button-outline\" type=\"button\">Cancel</button>",
+      "css": ".ds-button-outline{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:pointer;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-button-outline{min-width:44px;min-height:44px}}.ds-button-outline{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;font-weight:600;height:2.5rem;padding:0 1rem;background:transparent;color:var(--color-base-content,#1b1b1f);border-color:var(--color-base-content,#1b1b1f);transition:background-color .2s cubic-bezier(0,0,.2,1),border-color .2s cubic-bezier(0,0,.2,1)}.ds-button-outline:hover{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 7%);border-color:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 7%)}.ds-button-outline:active{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 5%);translate:0 .5px}.ds-button-outline:disabled{pointer-events:none;background:color-mix(in oklab,var(--color-base-content,#1b1b1f) 10%,transparent);color:color-mix(in oklab,var(--color-base-content,#1b1b1f) 20%,transparent);border-color:transparent}.ds-button-outline:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-button-outline:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-button-outline{transition:none;animation:none}}"
+    },
+    {
+      "name": "Ghost button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Offer a quiet action in navigation.",
+      "html": "<button class=\"ds-button-ghost\" type=\"button\">Open…</button>",
+      "css": ".ds-button-ghost{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:pointer;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-button-ghost{min-width:44px;min-height:44px}}.ds-button-ghost{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;font-weight:600;height:2.5rem;padding:0 1rem;background:transparent;color:var(--color-base-content,#1b1b1f);border-color:transparent;transition:background-color .2s cubic-bezier(0,0,.2,1),border-color .2s cubic-bezier(0,0,.2,1)}.ds-button-ghost:hover{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 7%);border-color:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 7%)}.ds-button-ghost:active{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 5%);translate:0 .5px}.ds-button-ghost:disabled{pointer-events:none;background:color-mix(in oklab,var(--color-base-content,#1b1b1f) 10%,transparent);color:color-mix(in oklab,var(--color-base-content,#1b1b1f) 20%,transparent);border-color:transparent}.ds-button-ghost:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-button-ghost:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-button-ghost{transition:none;animation:none}}"
+    },
+    {
+      "name": "Error button",
+      "kind": "button",
+      "refersTo": "button-error",
+      "description": "Confirm the removal of a Pattern pack.",
+      "html": "<button class=\"ds-button-error\" type=\"button\">Remove</button>",
+      "css": ".ds-button-error{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:pointer;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-button-error{min-width:44px;min-height:44px}}.ds-button-error{display:inline-flex;align-items:center;justify-content:center;gap:.375rem;font-weight:600;height:2rem;padding:0 .75rem;font-size:.75rem;background:var(--color-error,#9b1c1c);color:var(--color-error-content,#ffffff);border-color:var(--color-error,#9b1c1c);transition:background-color .2s cubic-bezier(0,0,.2,1),border-color .2s cubic-bezier(0,0,.2,1)}.ds-button-error:hover{background:color-mix(in oklab,var(--color-error,#9b1c1c),#000 7%);border-color:color-mix(in oklab,var(--color-error,#9b1c1c),#000 7%)}.ds-button-error:active{background:color-mix(in oklab,var(--color-error,#9b1c1c),#000 5%);translate:0 .5px}.ds-button-error:disabled{pointer-events:none;background:color-mix(in oklab,var(--color-base-content,#1b1b1f) 10%,transparent);color:color-mix(in oklab,var(--color-base-content,#1b1b1f) 20%,transparent);border-color:transparent}.ds-button-error:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-button-error:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-button-error{transition:none;animation:none}}"
+    },
+    {
+      "name": "Template search",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Filter the Template catalogue by name.",
+      "html": "<label class=\"ds-search\">Search Templates<input class=\"ds-input\" type=\"search\" value=\"Plait\"></label>",
+      "css": ".ds-input{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:text;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-input{min-width:44px;min-height:44px}}.ds-search{display:grid;gap:.45rem;color:var(--color-base-content,#1b1b1f);font:.88rem/1.5 system-ui, -apple-system, \"Segoe UI\", sans-serif}.ds-input{width:100%;min-width:0;height:2.5rem;padding:0 .75rem;background:var(--color-base-100,#ffffff);border-color:var(--knot-control-border,#7c7c86)}.ds-input:hover{border-color:var(--knot-control-border,#7c7c86)}.ds-input:active,.ds-input:focus{border-color:var(--color-base-content,#1b1b1f)}.ds-input[aria-invalid=true]{border-color:var(--color-error,#9b1c1c)}.ds-input:disabled{background:var(--color-base-200,#f6f6f4);color:var(--knot-fg-muted,#55565f);cursor:not-allowed}.ds-input:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-input:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-input{transition:none;animation:none}}"
+    },
+    {
+      "name": "Grid Source",
+      "kind": "card",
+      "refersTo": "source-card",
+      "description": "Choose a Grid as the starting construction.",
+      "html": "<button class=\"ds-source-card\" type=\"button\" aria-pressed=\"false\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h16v16H4zM4 9h16M4 15h16M9 4v16M15 4v16\"/></svg><span><strong>Grid</strong><small>Rows and columns. Start with an unbroken Plait.</small></span></button>",
+      "css": ".ds-source-card{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:pointer;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-source-card{min-width:44px;min-height:44px}}.ds-source-card{display:flex;flex-direction:column;align-items:start;gap:.7rem;text-align:start;padding:1rem;background:var(--color-base-100,#ffffff);border:1px solid var(--color-base-300,#ececea);border-radius:var(--radius-box,.6rem);font-size:1rem;overflow-wrap:anywhere}.ds-source-card svg{width:1.5rem;height:1.5rem;color:var(--color-primary,#0b5cad)}.ds-source-card strong{font-weight:650}.ds-source-card small{display:block;margin-top:.3rem;font-size:.875rem;color:var(--knot-fg-muted,#55565f)}.ds-source-card:hover,.ds-source-card:active{border-color:var(--color-primary,#0b5cad)}.ds-source-card[aria-pressed=true]{border-color:var(--color-primary,#0b5cad);outline:1px solid var(--color-primary,#0b5cad);background:var(--knot-accent-bg,#e3eefa)}.ds-source-card:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-source-card:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-source-card{transition:none;animation:none}}"
+    },
+    {
+      "name": "Break tool",
+      "kind": "button",
+      "refersTo": "tool-pressed",
+      "description": "The selected Break tool in the left rail.",
+      "html": "<button class=\"ds-tool-pressed\" type=\"button\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h6v6H4zm10 8h6v6h-6zM14 5h6M4 19h6\"/></svg><span>Break</span></button>",
+      "css": ".ds-tool-pressed{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:pointer;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-tool-pressed{min-width:44px;min-height:44px}}.ds-tool-pressed{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;width:4.5rem;min-height:3.25rem;padding:.35rem .15rem;font-weight:600;line-height:1.3}.ds-tool-pressed svg{width:1.25rem;height:1.25rem}.ds-tool-pressed:hover{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 7%)}.ds-tool-pressed:active{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 5%)}.ds-tool-pressed[aria-pressed=true]{background:var(--knot-accent-bg,#e3eefa);color:var(--color-primary,#0b5cad);border-color:var(--color-primary,#0b5cad)}:host-context([data-theme=\"knot-hc\"]) .ds-tool-pressed[aria-pressed=true]{color:black;background:yellow;border:2px solid black}.ds-tool-pressed:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-tool-pressed:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-tool-pressed{transition:none;animation:none}}"
+    },
+    {
+      "name": "Design destination",
+      "kind": "nav",
+      "refersTo": "destination-pressed",
+      "description": "The open Design category in the inspector rail.",
+      "html": "<button class=\"ds-destination-pressed\" type=\"button\" aria-pressed=\"true\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 3v18M3 12h18\"/></svg><span>Design</span></button>",
+      "css": ".ds-destination-pressed{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:pointer;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-destination-pressed{min-width:44px;min-height:44px}}.ds-destination-pressed{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;width:5.5rem;min-height:3.5rem;padding:.35rem .15rem;font-weight:600;line-height:1.3}.ds-destination-pressed svg{width:1.25rem;height:1.25rem}.ds-destination-pressed:hover{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 7%)}.ds-destination-pressed:active{background:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 5%)}.ds-destination-pressed[aria-pressed=true]{background:var(--knot-accent-bg,#e3eefa);color:var(--color-primary,#0b5cad);border-color:color-mix(in oklab,var(--color-base-200,#f6f6f4),#000 7%)}:host-context([data-theme=\"knot-hc\"]) .ds-destination-pressed[aria-pressed=true]{color:black;background:yellow;border:2px solid black}.ds-destination-pressed:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-destination-pressed:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-destination-pressed{transition:none;animation:none}}"
+    },
+    {
+      "name": "Output proof",
+      "kind": "card",
+      "refersTo": "output-proof",
+      "description": "The finished stencil includes a 15 mm Frame margin on all four sides.",
+      "html": "<section class=\"ds-proof\"><strong>Cut stencil</strong><dl><div><dt>Finished artwork</dt><dd>70 × 70 mm</dd></div><div class=\"selected\"><dt>Including Frame</dt><dd>100 × 100 mm</dd></div></dl>✓ Fits the mat</section>",
+      "css": ".ds-proof{font:.94rem/1.5 system-ui;color:var(--color-base-content,#1b1b1f);background:var(--color-base-100,#fff);padding:.75rem;font-variant-numeric:tabular-nums}.ds-proof dl{margin:.5rem 0}.ds-proof dl div{display:flex;flex-wrap:wrap;gap:.5rem;padding:.4rem}.ds-proof dd{margin-inline-start:auto}.ds-proof .selected{font-weight:650;border-inline-start:3px solid var(--color-primary,#0b5cad);background:var(--color-accent-bg,#e4f0fe)}"
+    },
+    {
+      "name": "Blocked output",
+      "kind": "card",
+      "refersTo": "blocked-output",
+      "description": "One cause and one correction. Return focus to the corrected field and check the new proof.",
+      "html": "<section class=\"ds-blocked\"><strong>Cut stencil · 1 error</strong><p>Frame margin is 5 mm. Use at least 10 mm.</p><button type=\"button\">Set margin to 15 mm</button> <button type=\"button\" disabled>Export</button></section>",
+      "css": ".ds-blocked{font:.94rem/1.5 system-ui;color:var(--color-base-content,#1b1b1f);background:var(--color-base-100,#fff);padding:.75rem}.ds-blocked strong{color:var(--color-error,#a00)}.ds-blocked p{margin:.5rem 0}.ds-blocked button{font:inherit;color:var(--color-primary,#0b5cad);background:transparent;border:1px solid currentColor;border-radius:.3rem;min-height:44px;padding:.3rem .6rem}.ds-blocked button:disabled{color:inherit;opacity:.6}.ds-blocked button:focus-visible{outline:3px solid var(--color-focus,#ad176c);outline-offset:2px}"
+    },
+    {
+      "name": "Validity badge",
+      "kind": "chip",
+      "refersTo": "validity-alternating",
+      "description": "Open Analysis from the labelled Alternating state.",
+      "html": "<button class=\"ds-validity-alternating\" type=\"button\" aria-expanded=\"false\">Alternating</button>",
+      "css": ".ds-validity-alternating{font-family:system-ui, -apple-system, \"Segoe UI\", sans-serif;font-size:.875rem;line-height:1.5;box-sizing:border-box;cursor:pointer;color:var(--color-base-content,#1b1b1f);border-radius:var(--radius-field,0.3rem);border:var(--border,1px) solid transparent;background:transparent}@media(any-pointer:coarse){.ds-validity-alternating{min-width:44px;min-height:44px}}.ds-validity-alternating{display:inline-flex;align-items:center;justify-content:center;height:1.5rem;padding:0 calc(.75rem - var(--border,1px));color:var(--color-success,#17663a);border-color:currentColor;border-radius:var(--radius-selector,.3rem)}.ds-validity-alternating:hover,.ds-validity-alternating:active{color:var(--color-success,#17663a);border-color:currentColor}.ds-validity-alternating:focus-visible{outline:3px solid var(--knot-focus,#b4006e);outline-offset:2px}:host-context([data-theme=\"knot-hc\"]) .ds-validity-alternating:focus-visible{outline-width:4px;box-shadow:0 0 0 6px #ffff00}@media(prefers-reduced-motion:reduce){.ds-validity-alternating{transition:none;animation:none}}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Drafting Table",
+    "overview": "The interlace carries the ornament. A quiet grey board surrounds the work, rulers meet at its corner, and labelled tools stay close to the hand. A maker should be able to follow a Strand across the canvas without mistaking a guide for part of the weave.\n\nHome gives each starting choice room for an example. Studio trades that space for familiar desktop controls, a steady canvas and measurements that stay aligned as they change. Keep faux parchment, decorative Celtic borders and textured controls out of the interface. Dashboard tiles and marketing flourishes have no place in Studio.",
+    "keyCharacteristics": [
+      "Flat work areas with raised menus and dialogs.",
+      "Blue for selection, a separate ring for keyboard focus.",
+      "Compact labels, aligned values and visible units.",
+      "Artwork colours independent of the interface theme."
+    ],
+    "rules": [
+      {
+        "name": "The Maker’s Proof Rule",
+        "body": "Before committing, show what the maker will produce, what the entered length measures, whether the result fits and how to correct it.",
+        "section": "components"
+      },
+      {
+        "name": "The Unchanged Proof Rule",
+        "body": "Switch themes with a Design open. The board, rulers, guides and controls should change; the Document background, Ribbons and preview colours must stay the same. Show transparency on the export preview’s 16px checkerboard.",
+        "section": "colors"
+      },
+      {
+        "name": "The Second Mark Rule",
+        "body": "Tab to a selected tool. Its selected fill should remain visible beneath a separate 3px focus outline with a 2px offset. Inset the canvas ring by 3px to avoid clipping. High contrast uses a 4px blue outline with a 6px yellow halo and black-on-yellow pressed controls.",
+        "section": "colors"
+      },
+      {
+        "name": "The Temporary Layer Rule",
+        "body": "Separate permanent work areas with tone and borders. Use a cast shadow when a menu or dialog covers the workspace, or when a fabrication preview needs a visible sheet edge.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do give touch and pen controls at least 44px in each direction, including the clickable label where applicable.",
+      "Do keep units next to measurements and right-align slider values in their 6.25rem column.",
+      "Do put custom layout in the `knot` layer and focus, contrast and touch overrides in `knot-a11y`."
+    ],
+    "donts": [
+      "Don't recolour the Design when the user changes the interface theme.",
+      "Don't use a faint divider as a field boundary or colour alone to report Validity.",
+      "Don't shrink labels or touch targets to fit a short window. Trim padding and let the controls scroll."
+    ]
+  }
+}

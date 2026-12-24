@@ -1,0 +1,26 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "tool",
+  "id": "gouge_6",
+  "name": "Gouge 6 mm",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "kind": "gouge",
+    "width": {
+      "value": 6,
+      "unit": "mm"
+    },
+    "min_width": {
+      "value": 6,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "min_radius": {
+      "value": 3,
+      "unit": "mm",
+      "confidence": "unverified"
+    }
+  }
+}

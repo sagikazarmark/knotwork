@@ -1,0 +1,71 @@
+[package]
+name = "knotwork-fab"
+description = "Celtic knotwork fabrication: print, stencil, laser, plotter, CNC, 3D and chart exports with material validation"
+readme = "README.md"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[features]
+default = ["std", "pdf", "dxf", "mesh", "png"]
+std = ["knotwork-core/std", "knotwork-geom/std", "knotwork-render/std", "crc32fast?/std"]
+# Print and Transfer-sheet PDF emission through krilla.
+pdf = ["std", "dep:krilla", "dep:skrifa"]
+# DXF emission (R13 flat and 2000 layered), a small built-in writer.
+dxf = ["std"]
+# Solid mesh writers: 3MF (a stored ZIP written here; CRC-32 through crc32fast),
+# binary STL, OBJ and the Blender hand-off script. The mesh itself and
+# its checks need no feature.
+mesh = ["dep:crc32fast"]
+# The CNC heightmap PNG writer (16- or 8-bit greyscale, pHYs), zlib
+# through miniz_oxide, chunk CRCs through crc32fast. The heightmap raster
+# itself needs no feature.
+png = ["dep:miniz_oxide", "dep:crc32fast"]
+# Raster outputs through knotwork-render's resvg path: the thermal-transfer 1-bit
+# PNG.
+raster = ["std", "knotwork-render/raster"]
+serde = ["dep:serde", "knotwork-core/serde", "knotwork-geom/serde"]
+
+[dependencies]
+knotwork-core = { workspace = true }
+knotwork-geom = { workspace = true }
+knotwork-render = { workspace = true }
+libm = "0.2"
+miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"], optional = true }
+crc32fast = { version = "1.4", default-features = false, optional = true }
+krilla = { version = "0.8.2", default-features = false, optional = true }
+# Text metrics of embedded typefaces; krilla's own font parser, so one copy.
+skrifa = { version = "0.42", optional = true }
+serde = { version = "1", default-features = false, features = ["derive", "alloc"], optional = true }
+
+[dev-dependencies]
+knotwork-core = { workspace = true, features = ["std"] }
+knotwork-fonts = { path = "../fonts" }
+miniz_oxide = "0.9"
+knotwork-format = { workspace = true }
+lopdf = { version = "0.48", default-features = false }
+serde_json = { version = "1", features = ["preserve_order"] }
+proptest = "1"
+roxmltree = "0.21"
+png = "0.18"
+
+[[example]]
+name = "print"
+required-features = ["pdf"]
+
+[[example]]
+name = "worksheet"
+required-features = ["pdf"]
+
+[[example]]
+name = "solid_preview"
+required-features = ["mesh"]
+
+[lints]
+workspace = true

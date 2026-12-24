@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "Knotwork Studio",
+  "short_name": "Knotwork",
+  "description": "Design, render and fabricate Celtic knotwork. Works offline; nothing leaves your device.",
+  "lang": "en",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#0b5cad",
+  "background_color": "#f6f6f4",
+  "categories": ["design", "education", "graphics", "productivity"],
+  "icons": [
+    { "src": "/icons/knot.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/knot-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/knot-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/knot-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "file_handlers": [
+    {
+      "action": "/",
+      "name": "Knotwork Document",
+      "accept": { "application/vnd.knot+json": [".knot"] },
+      "icons": [{ "src": "/icons/knot-192.png", "sizes": "192x192", "type": "image/png" }],
+      "launch_type": "single-client"
+    }
+  ],
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
+  "prefer_related_applications": false
+}

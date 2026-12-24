@@ -1,0 +1,150 @@
+set lazy
+set default-list
+set ignore-comments
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set windows-shell := ["bash", "-euo", "pipefail", "-c"]
+
+root := clean(module_directory() / "../..")
+# join preserves an absolute override passed to the disposable previous tree.
+export CARGO_TARGET_DIR := clean(join(root, env("CARGO_TARGET_DIR", "target")))
+public := CARGO_TARGET_DIR / "dx/knotwork-studio/release/web/public"
+previous := CARGO_TARGET_DIR / "previous-public"
+evidence := CARGO_TARGET_DIR / "release-evidence"
+export E2E_TMP := env("E2E_TMP", CARGO_TARGET_DIR / "app-browser")
+browser := CARGO_TARGET_DIR / "playwright"
+webkit := CARGO_TARGET_DIR / "playwright-webkit"
+
+# Run the Studio release checks without packaging or publishing.
+ci: browsers test previous build-web e2e perf
+
+# Install the locked stylesheet and Cloudflare tools.
+install:
+    npm ci --ignore-scripts --no-audit --no-fund
+
+# Generate the stylesheet before plain Cargo resolves asset!().
+build-assets: install
+    npm run css
+
+# Serve Studio after building assets. dx also watches tailwind.css.
+[positional-arguments]
+serve *args:
+    PATH="$PWD/node_modules/.bin:$PATH" dx serve --platform web --interactive false --open false "$@"
+
+# Install the two pinned Playwright drivers and their matching browsers.
+[positional-arguments]
+browsers *args:
+    npm install --prefix {{ quote(browser) }} --ignore-scripts --no-audit --no-fund "playwright@$(python3 scripts/release.py tool playwright)"
+    if [[ "${PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD:-}" != 1 ]]; then {{ quote(browser) }}/node_modules/.bin/playwright install "$@" chromium firefox; fi
+    # WebKit uses its own driver and browser revision.
+    npm install --prefix {{ quote(webkit) }} --ignore-scripts --no-audit --no-fund "playwright@$(python3 scripts/release.py tool playwright-webkit)"
+    if [[ -z "${WEBKIT:-}" ]]; then PLAYWRIGHT_BROWSERS_PATH=0 PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=0 {{ quote(webkit) }}/node_modules/.bin/playwright install "$@" webkit; fi
+
+# Check the service worker, CSS filter, browser harness and release tooling.
+[env("NODE_PATH", browser / "node_modules")]
+test: install
+    if [[ -z "${CHROME:-}" && -d "$NODE_PATH/playwright" ]]; then \
+        CHROME=$(node -p "require('playwright').chromium.executablePath()"); export CHROME; \
+    fi; bun test tests/*.test.ts tests/e2e/*.test.ts
+    python3 -B -m unittest discover -s tests -p '*_test.py'
+
+[private]
+prepare: install
+    python3 scripts/release.py tools
+    python3 scripts/release.py versions
+    python3 scripts/release.py notices
+    # dx suppresses Tailwind errors, so compile explicitly first.
+    npm run css:release
+
+# Build and validate the split Studio PWA.
+[positional-arguments]
+build-web *args: prepare
+    PATH="$PWD/node_modules/.bin:$PATH" dx build --locked --platform web --release --debug-symbols false --wasm-split --features wasm-split "$@"
+    cargo run --locked -q -p knotwork-studio --no-default-features --example split_check -- "$CARGO_TARGET_DIR/wasm32-unknown-unknown/wasm-release/knotwork-studio.wasm"
+    cp bundle/generated/THIRD-PARTY-NOTICES.txt bundle/generated/OFL.txt {{ quote(public) }}/
+    cargo run --locked -q -p knotwork-studio --no-default-features --example pwa_precache -- {{ quote(public) }} --prune
+    python3 scripts/release.py validate {{ quote(public) }}
+    bun tests/e2e/sizes.ts {{ quote(public) }}
+
+# Build the validated PWA and package it for Cloudflare without deploying.
+build: build-web bundle cloudflare
+
+# Stage the local build or the web/ tree of a promoted archive.
+bundle source=public:
+    rm -rf dist/public
+    mkdir -p dist/public
+    cp -R {{ quote(source) }}/. dist/public/
+    # Cloudflare negotiates compression at the edge.
+    find dist/public -type f \( -name '*.br' -o -name '*.gz' \) -delete
+    cp ../../deploy/studio/_headers ../../deploy/studio/_redirects dist/public/
+    # A wildcard would also cache 404 responses for a year.
+    cd dist/public && printf '\n/%s\n  Cache-Control: public, max-age=31536000, immutable\n' assets/* >> _headers
+
+# Use Wrangler directly: cf build auto-detects the root index.html template
+# as a static site and replaces Wrangler's output with the source tree.
+cloudflare:
+    ./node_modules/.bin/cf-wrangler build --mode "${WORKER_MODE:-production}"
+    diff -qr dist/public .cloudflare/output/v1/workers/default/assets
+
+# Build an unsigned bundle on the destination OS.
+[positional-arguments]
+build-desktop *args: prepare
+    PATH="$PWD/node_modules/.bin:$PATH" dx bundle --locked --platform desktop --release "$@"
+
+# Build the offline upgrade fixture before the candidate, sharing Cargo's cache.
+previous:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp=$(mktemp -d "${RUNNER_TEMP:-/tmp}/knotwork.XXXXXXXX")
+    trap 'rm -rf "$tmp"' EXIT
+    python3 scripts/release.py fixture "$tmp/previous"
+    just -f "$tmp/previous/apps/studio/justfile" build-web
+    rm -rf {{ quote(previous) }}
+    cp -a {{ quote(public) }} {{ quote(previous) }}
+
+# Exercise the exact candidate and its upgrade from the previous build.
+[env("NODE_PATH", browser / "node_modules")]
+e2e:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    CHROME=${CHROME:-$(node -p "require('playwright').chromium.executablePath()")}
+    export CHROME
+    public={{ quote(public) }}
+    evidence={{ quote(evidence) }}
+    mkdir -p "$evidence"
+    cargo test --locked -p knotwork-studio --no-default-features --features tokio/rt --lib persistence_modal_browser_focus -- --ignored | tee "$evidence/lifecycle-focus.txt"
+    bun tests/e2e/new_document.ts "$public" | tee "$evidence/new-document.txt"
+    for engine in chromium firefox; do
+        bun tests/e2e/public_site.ts "$public" "$engine" 2>&1 | tee "$evidence/public-site-$engine.txt"
+    done
+    NODE_PATH={{ quote(webkit) }}/node_modules PLAYWRIGHT_BROWSERS_PATH=0 \
+        bun tests/e2e/public_site.ts "$public" webkit 2>&1 | tee "$evidence/public-site-webkit.txt"
+    bun tests/e2e/a11y_focus.ts | tee "$evidence/a11y-focus.txt"
+    bun tests/e2e/css-input-toggle.ts "$public" --json "$evidence/css-parity.json"
+    for test in prefs studio output_proof recovery; do
+        bun "tests/e2e/$test.ts" "$public" | tee "$evidence/$test.txt"
+    done
+    bun tests/e2e/offline.ts {{ quote(previous) }} "$public" | tee "$evidence/offline.txt"
+    bun tests/e2e/visual_polish.ts "$public" 2>&1 | tee "$evidence/visual-polish.txt"
+
+# Run both strict performance gates, retaining both reports on failure.
+[env("NODE_PATH", browser / "node_modules")]
+perf:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    CHROME=${CHROME:-$(node -p "require('playwright').chromium.executablePath()")}
+    export CHROME
+    mkdir -p {{ quote(evidence) }}
+    status=0
+    for name in perf perf-walk; do
+        args=()
+        if [[ "$name" == perf-walk ]]; then args+=(--walk); fi
+        report={{ quote(evidence) }}/"$name"
+        bun tests/e2e/perf.ts {{ quote(public) }} --runs 15 --json "$report.json" --strict "${args[@]}" 2>&1 | tee "$report.txt" || status=1
+    done
+    exit "$status"
+
+# Package the tested candidate from a clean checkout without rebuilding.
+package:
+    mkdir -p {{ quote(evidence) }}
+    python3 scripts/release.py package {{ quote(public) }} "$CARGO_TARGET_DIR/app-release"
+    bun tests/e2e/sizes.ts {{ quote(public) }} --json > {{ quote(evidence) }}/sizes.json

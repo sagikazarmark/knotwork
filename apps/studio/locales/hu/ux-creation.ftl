@@ -1,0 +1,64 @@
+# DRAFT — machine-assisted, awaiting native review
+# Első lépések, létrehozási ellenőrzés és mintacsomagok eltávolítása.
+creation-required = Add meg ezt az értéket: { $field }.
+creation-number = { $field }: adj meg véges számot.
+creation-whole = { $field }: egész számot adj meg; itt tört érték nem használható.
+creation-half = { $field }: egész számot vagy fél lépést adj meg, például 2,5-et.
+creation-range = { $field }: { $min } és { $max } közötti értéket adj meg.
+creation-whole-hint = Egész szám { $min } és { $max } között.
+creation-half-hint = { $min } és { $max } között, félgyűrűs lépésekben.
+creation-corners-divide = A sarkok száma maradék nélkül ossza a szektorok számát. 12 szektorhoz 3, 4, 6 vagy 12 sarkot válassz.
+
+creation-mirror-lr = Tükrözés balról jobbra
+creation-mirror-tb = Tükrözés fentről lefelé
+creation-half-turn = Félfordulat (180°)
+creation-quarter-turn = Negyedfordulat (90°)
+creation-symmetry-note = A szimmetria a következő törésmódosításokat megismétli a megfelelő forgópontokon. A meglévő töréseket nem rendezi át.
+creation-quarter-square = A negyedfordulathoz négyzetes rács kell: az oszlopok és a sorok száma legyen azonos.
+creation-mirror-weave = A tükrözött törések az átfordított fonatot adják, nem a fölötte–alatta rend tükörképét. A globális átfordítás minden keresztezésnél felcseréli a felső és alsó áthaladást.
+
+creation-pack-remove-title = Mintacsomag eltávolításának megerősítése
+creation-pack-remove-note = Eltávolítod a(z) „{ $name }” mintacsomagot? Sablonjai és előbeállításai eltűnnek a katalógusból. A meglévő dokumentumok megmaradnak. A visszaállításhoz importáld újra a mintacsomagot.
+creation-pack-remove-confirm = „{ $name }” eltávolítása
+
+creation-help-first = Az első szerkesztés
+creation-help-start = Válaszd az Új dokumentum parancsot, hagyd kijelölve a Rács forrást, és hozz létre egy kis rácsot, például 4 oszloppal és 4 sorral. Ez törések nélküli, megszakítatlan fonatként indul.
+creation-help-break = A szerkesztőben válaszd a Törés eszközt. Kattints egy forgópontra (egy cella élének felezőpontjára) a Nincs → Vízszintes → Függőleges → Nincs ciklushoz. A törés megváltoztatja a szálak fordulását.
+creation-help-observe = A Nézetben válaszd a Szerkesztési lapot a pontok és törések megtekintéséhez, majd a Kész nézetet a szalagokhoz. Figyeld a szálak számát: egy törés két szálat egyesíthet, vagy egyet kettéválaszthat.
+creation-help-undo = A Visszavonás visszaállítja az előző állapotot; az Újra ismét alkalmazza a módosítást. Próbálj ki másik forgópontot, és hasonlítsd össze az eredményt.
+creation-help-save = A Mentés megőrzi a dokumentumot, a tervvel és a stílussal együtt. Az exportálás egy választott célhoz készít műterméket; nem helyettesíti a szerkeszthető dokumentumot.
+creation-help-shortcuts = Billentyűparancsok
+creation-help-key-scope = Windows és Linux alatt Ctrl, macOS alatt ⌘ használandó. A szerkesztési billentyűparancsok a vászon fókuszában működnek; egy mezőben gépelve annak értékét módosítod.
+creation-help-fit = A terv illesztése a vászonhoz
+creation-help-canvas-keys = Rács vásznán: B a Törés eszköz; a nyilak a forgópontok között lépnek; Enter váltja a törést; Shift+Enter visszafelé vált. H vízszintes, V függőleges törést állít be, N törli a törést. A mozgatáshoz tartsd lenyomva a Szóközt, és húzz. Az 1–4 billentyű a Kész, Vázlat, Szerkesztési lap és Röntgen nézetet választja.
+creation-help-glossary = Fogalomtár
+creation-term-document = Dokumentum
+creation-term-document-note = Amit mentesz és megnyitsz: egy terv, valamint stílus-, nézet- és gyártási beállításai, .knot JSON alakban.
+creation-term-design = Terv
+creation-term-design-note = A szerkeszthető leírás: egy forrás és az elemenkénti felülbírálások.
+creation-term-source = Forrás
+creation-term-source-note = A létrehozási mód és paraméterei, például egy rács törésekkel és maszkokkal, vagy gyűrűk és szektorok poláris elrendezése.
+creation-term-scaffold = Váz
+creation-term-scaffold-note = A forrásból származtatott síkgráf, minden élén élállapottal. Az algoritmusok ebből vezetik le a csomót.
+creation-term-knot = Csomó
+creation-term-knot-note = A vázból származtatott topológia: szálak, felső és alsó áthaladásokkal rendelkező keresztezések, régiók és érvényesség.
+creation-term-pivot = Forgópont
+creation-term-pivot-note = Keresztezési hely a rácson: egy cella élének felezőpontja, ahol törést helyezhetsz el.
+creation-term-break = Törés
+creation-term-break-note = Nincs, Vízszintes vagy Függőleges egy forgóponton. A rács ezt a szál útját módosító élállapottá alakítja.
+creation-term-mask = Maszk
+creation-term-mask-note = Kikapcsolt rácscellák, amelyekbe nem lép szál.
+creation-term-strand = Szál
+creation-term-strand-note = A csomó egy összefüggő görbéje, amely zárt vagy végződésekben ér véget.
+creation-term-crossing = Keresztezés
+creation-term-crossing-note = Két áthaladás találkozása: az egyik fölül, a másik alul halad.
+creation-term-style = Stílus
+creation-term-style-note = A megjelenés a topológia módosítása nélkül: görbecsalád, szélesség, rés, csúcsforma és színek.
+creation-term-view = Nézet
+creation-term-view-note = A jelenet megjelenítési módja, például Kész, Vázlat vagy Szerkesztési lap.
+creation-term-artifact = Műtermék
+creation-term-artifact-note = Egy jelenetből adott célhoz és profilhoz exportált adatok, például SVG vagy PNG, ellenőrzési jelentéssel.
+creation-help-learning = Tanulj kísérletezve
+creation-help-learning-note = A Tanulás vezetett leckéket és feladatokat kínál. Nyiss meg egy leckét, tippeld meg az eredményt, majd fedd fel, és olvasd el a magyarázatot. Az aktív lecke vagy feladat a Tanulás oldalsávjában található.
+creation-help-playback = Rács dokumentumnál nyisd meg a Lejátszást az Eszközök menüből vagy a Tanulás oldalsávjából. A szerkesztés lejátszása nyolc lépésben mutatja be az utat a szerkesztési pontoktól a kész tervig. Az Előző és Következő gombbal vizsgáld meg a lépéseket; a Matematika megjelenítése magyarázatokat ad.
+creation-help-playback-keys = A lejátszás fókuszában a nyilak egy lépést mozognak, a Home és End az első és utolsó lépésre ugrik, a Szóköz vagy K indít és szüneteltet, az Escape bezár. Csökkentett mozgás esetén az automatikus lejátszás helyett az Előző és Következő gombot használd.

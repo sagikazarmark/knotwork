@@ -1,0 +1,27 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "mesh_obj",
+  "name": "OBJ mesh (mm)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["solid"],
+    "format": "obj",
+    "alt_formats": ["3mf", "stl"],
+    "units": {
+      "kind": "mesh_mm"
+    },
+    "budget": {
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "kerf": "none",
+    "cut_order": "inner_first",
+    "registration": "omit",
+    "notes": ["fab-note-obj-units"]
+  }
+}

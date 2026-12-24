@@ -1,0 +1,394 @@
+{
+  "$id": "https://knotwork.cc/schema/knot-lesson-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knotwork lesson flow v1",
+  "description": "A lesson flow: a sequence of steps over locked Templates with\npredict-then-reveal prompts and local checkpoints. File\n`lessons/*.lesson.json`; this struct *is* the file shape.",
+  "type": "object",
+  "properties": {
+    "id": {
+      "description": "Stable lesson flow id (`vendor.name`), used to resume a saved checkpoint.",
+      "type": "string"
+    },
+    "title_id": {
+      "description": "Title message id.",
+      "type": "string"
+    },
+    "curriculum_tags": {
+      "description": "Free-text curriculum tags (e.g. `\"CfW numeracy: number\"`).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steps": {
+      "description": "The steps, in order.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/LessonStep"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "title_id",
+    "steps"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "LessonStep": {
+      "description": "One step of a [`LessonFlow`].",
+      "type": "object",
+      "properties": {
+        "title_id": {
+          "description": "Title message id.",
+          "type": "string"
+        },
+        "instruction_id": {
+          "description": "Instruction message id.",
+          "type": "string"
+        },
+        "design_template": {
+          "description": "The Design the step opens: a Template id, or `corpus:<id>` for a corpus\nentry's Design (see [`TemplateRef`]).",
+          "type": "string"
+        },
+        "locked": {
+          "description": "The pupil may not change the grid size or Source.",
+          "type": "boolean"
+        },
+        "lock_breaks": {
+          "description": "The pupil may not change the Breaks either.",
+          "type": "boolean"
+        },
+        "symmetry": {
+          "description": "Symmetry ops switched on while the step runs.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LessonSymmetry"
+          }
+        },
+        "predict": {
+          "description": "Predictions asked before the reveal, in order. Step 2 of the default flow asks two.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Prediction"
+          }
+        },
+        "reveal": {
+          "description": "What the reveal shows, in order.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RevealKind"
+          }
+        },
+        "facts_shown": {
+          "description": "Explain facts the step surfaces ([`FACT_KINDS`]); empty = the default order.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "checkpoint": {
+          "description": "Progress is saved (on the device only) when the step completes.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "title_id",
+        "instruction_id",
+        "design_template"
+      ],
+      "additionalProperties": true
+    },
+    "LessonSymmetry": {
+      "description": "A symmetry op as written in lesson steps.",
+      "oneOf": [
+        {
+          "description": "Mirror left ↔ right.",
+          "type": "string",
+          "const": "mirror_h"
+        },
+        {
+          "description": "Mirror top ↔ bottom.",
+          "type": "string",
+          "const": "mirror_v"
+        },
+        {
+          "description": "Both mirrors.",
+          "type": "string",
+          "const": "mirror_hv"
+        },
+        {
+          "description": "Half-turn.",
+          "type": "string",
+          "const": "rot2"
+        },
+        {
+          "description": "Quarter-turn (square Grids).",
+          "type": "string",
+          "const": "rot4"
+        }
+      ]
+    },
+    "Prediction": {
+      "description": "A predict-then-reveal question.",
+      "type": "object",
+      "properties": {
+        "ask_id": {
+          "description": "The question's message id.",
+          "type": "string"
+        },
+        "answer_from": {
+          "description": "Where the answer comes from.",
+          "$ref": "#/$defs/AnswerSource"
+        },
+        "tolerance": {
+          "description": "Accepted distance from the answer (0 = exact).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "template": {
+          "description": "The Template the question is about, when not the step's own.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "ask_id",
+        "answer_from"
+      ],
+      "additionalProperties": true
+    },
+    "AnswerSource": {
+      "description": "Where a [`Prediction`]'s answer comes from.",
+      "oneOf": [
+        {
+          "description": "The Strand count of the Design.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "strand_count"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The Crossing count.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "crossing_count"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The Region count.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "region_count"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "The change in Strand count (−1, 0, +1) of setting `pivot` to `to`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "break_delta"
+            },
+            "pivot": {
+              "description": "The Pivot in doubled coordinates `[x, y]`.",
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "format": "int32"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "to": {
+              "description": "The Break written there.",
+              "$ref": "#/$defs/BreakName"
+            }
+          },
+          "required": [
+            "kind",
+            "pivot",
+            "to"
+          ]
+        },
+        {
+          "description": "The Validity (a choice: see [`ValidityKind`]).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "validity"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "`gcd(p, q)`, no Design needed.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "gcd"
+            },
+            "p": {
+              "description": "Columns.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "q": {
+              "description": "Rows.",
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "p",
+            "q"
+          ]
+        }
+      ]
+    },
+    "BreakName": {
+      "description": "A Break state as written in pack files.",
+      "oneOf": [
+        {
+          "description": "No Break.",
+          "type": "string",
+          "const": "none"
+        },
+        {
+          "description": "A horizontal Break.",
+          "type": "string",
+          "const": "horizontal"
+        },
+        {
+          "description": "A vertical Break.",
+          "type": "string",
+          "const": "vertical"
+        }
+      ]
+    },
+    "RevealKind": {
+      "description": "What a reveal shows.",
+      "oneOf": [
+        {
+          "description": "Colour each Strand (colour-blind-safe palette).",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "colour_strands"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Highlight the Crossings.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "highlight_crossings"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Play Bain's construction steps up to `upto`.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "animate_construction"
+            },
+            "upto": {
+              "description": "The last step shown (1 ..= 8).",
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0,
+              "maximum": 255
+            }
+          },
+          "required": [
+            "kind",
+            "upto"
+          ]
+        },
+        {
+          "description": "Show the step's Facts.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "show_facts"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Show a corpus entry's card.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "show_corpus_entry"
+            },
+            "id": {
+              "description": "The corpus entry id.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "id"
+          ]
+        },
+        {
+          "description": "Nothing.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "none"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    }
+  }
+}

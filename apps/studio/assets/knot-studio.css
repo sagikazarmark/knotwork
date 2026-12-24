@@ -1,0 +1,528 @@
+@layer knot {
+  .shell.studio {
+    --knot-studio-rail: 5rem;
+    --knot-studio-destinations: 6rem;
+    display: grid;
+    grid-template-areas: "header" "work" "status";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(244px, 1fr) auto;
+    block-size: 100dvh; inline-size: 100%;
+    min-inline-size: 0;
+    background: var(--color-base-100);
+    color: var(--color-base-content);
+    overflow: auto;
+  }
+  .studio-header, .studio-work, .shell.studio { container-type: inline-size; }
+  .studio-header {
+    grid-area: header;
+    position: relative; z-index: 30; display: flex; align-items: center; flex-wrap: wrap;
+    gap: .4rem; min-inline-size: 0; min-block-size: 3.25rem; padding: .3rem .75rem;
+    border-block-end: 1px solid var(--knot-border); background: var(--color-base-100);
+  }
+  .studio-header > details { flex: 0 0 auto; }
+  .studio-brand .knot-logo { inline-size: 1.75rem; block-size: 1.75rem; }
+  [data-theme="knot-dark"] .knot-logo { border-radius: 20%; box-shadow: 0 0 0 1px var(--knot-border); }
+  .studio-header :is(summary, .btn) { white-space: nowrap; }
+  .studio-header :is(.studio-history, .studio-header-actions) { display: flex; align-items: center; gap: .3rem; flex: 0 0 auto; }
+  .studio-header-actions { margin-inline-start: auto; }
+  .studio-document { display: flex; align-items: center; flex: 1 1 8rem; min-inline-size: 0; padding-inline: .5rem; }
+  .studio-icon { flex-shrink: 0; inline-size: 1.25rem; block-size: 1.25rem; stroke-width: 1.75; }
+
+  .studio-work {
+    grid-area: work;
+    display: grid; position: relative; min-inline-size: 0; min-block-size: 0; overflow: auto;
+    grid-template-areas: "rail stage resize inspector destinations";
+    grid-template-columns: var(--knot-studio-rail) minmax(0,1fr) 6px var(--knot-studio-inspector) var(--knot-studio-destinations);
+    grid-template-rows: minmax(0,1fr);
+  }
+  .studio-work[data-inspector-open="false"] {
+    grid-template-areas: "rail stage destinations";
+    grid-template-columns: var(--knot-studio-rail) minmax(0,1fr) var(--knot-studio-destinations);
+  }
+  .studio-rail { grid-area: rail; min-block-size: 0; min-inline-size: 0; padding: .4rem .25rem; overflow: auto; overscroll-behavior: contain; border-inline-end: 1px solid var(--knot-border); }
+  .studio-tools { display: flex; flex-direction: column; gap: .2rem; }
+  .studio-tool span { white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
+  .studio-stage {
+    grid-area: stage; anchor-name: --studio-stage; position: relative; display: grid;
+    grid-template-rows: auto minmax(184px,1fr); grid-template-columns: minmax(0,1fr);
+    min-inline-size: 0; min-block-size: 0;
+  }
+  .studio-stage > .canvas-area { min-block-size: 184px; }
+  .studio-stage .canvas-wrap { background: var(--knot-canvas-bg); }
+  .studio-context { position: relative; z-index: 15; display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .5rem; padding: .3rem .75rem; min-inline-size: 0; min-block-size: 2.75rem; border-block-end: 1px solid var(--knot-border); font-size: .875rem; }
+  .studio-context > :is(strong, button, details) { flex-shrink: 0; }
+  .studio-tool-hint { position: relative; flex: 1 1 14rem; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; text-wrap: pretty; color: var(--knot-fg-muted); }
+  .studio-tool-hint:has(.studio-forecast) .studio-instruction { visibility: hidden; }
+  .studio-context > .studio-scope { display: none; }
+  .studio-selection { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-inline-size: 0; }
+  .studio-selection [role=status] { font-variant-numeric: tabular-nums; }
+  .studio-context .studio-break-help { padding-inline: .35rem; color: var(--color-primary); }
+  .studio-view-icon { display: none; }
+  .studio-more-status { display: none; }
+  @container (width < 85rem) {
+    .studio-break-help span { display: none; }
+  }
+  .studio-dimensions, .studio-last-job { padding-block: .5rem; border-block: 1px solid var(--knot-border); margin-block: .5rem; }
+  .studio-dimensions dl { display: grid; gap: .125rem .5rem; }
+  .studio-dimensions dt { color: var(--knot-fg-muted); font-size: .875rem; }
+  .studio-dimensions dd { font-variant-numeric: tabular-nums; font-size: 1rem; font-weight: 650; }
+  .studio-dimensions dd + dt { margin-block-start: .25rem; }
+  .studio-dimensions a, .studio-last-job a, .studio-break-guide a { display: inline-flex; align-items: center; }
+  .studio-last-job { border-block-start: 0; padding-block-start: 0; font-variant-numeric: tabular-nums; }
+  .studio-size-error { grid-column: 1 / -1; margin-block-start: -.25rem; }
+  .studio-size-error:empty { display: none; }
+  @container (width >= 22rem) {
+    .studio-dimensions dl { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; }
+    .studio-dimensions dd { text-align: end; }
+  }
+  .resize-pending { display: block; padding: .5rem; background: var(--knot-accent-bg); overflow-wrap: anywhere; }
+  .studio-view { margin-inline-start: auto; flex: 0 0 auto; max-inline-size: 100%; }
+  .studio-cut-settings { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .5rem; flex-basis: 100%; min-inline-size: 0; }
+  .studio-cut-settings :is(select, .label) { max-inline-size: 100%; min-inline-size: 0; }
+  .studio-cut-settings .label { white-space: normal; }
+
+  /* The content collapses; this right-edge navigation never does. */
+  .studio-inspector-nav { grid-area: destinations; display: flex; flex-direction: column; gap: .2rem; min-inline-size: 0; min-block-size: 0; padding: .4rem .25rem; overflow: auto; border-inline-start: 1px solid var(--knot-border); background: var(--color-base-100); }
+  .studio-destination > span { white-space: nowrap; overflow-wrap: normal; line-height: 1.3; }
+  .studio-destination[data-inspector-open="studio-analysis-panel"] { margin-block-start: var(--knot-s2); }
+  .studio-inspector-nav .studio-collapse { margin-block-start: auto; }
+  .studio-inspector { grid-area: inspector; display: flex; flex-direction: column; min-inline-size: 0; min-block-size: 0; background: var(--color-base-100); }
+  .studio-inspector-resize { grid-area: resize; cursor: col-resize; touch-action: none; background: var(--color-base-200); border-inline: 1px solid var(--knot-border); }
+  .studio-inspector-resize:hover, .studio-inspector-resize:focus-visible { background: var(--color-primary); }
+  .studio-inspector-heading { display: flex; align-items: center; justify-content: space-between; min-block-size: 2.75rem; padding: .3rem .75rem; flex-shrink: 0; border-block-end: 1px solid var(--knot-border); }
+  .studio-inspector-heading h2 { font-size: 1rem; font-weight: 650; margin: 0; }
+  .studio-inspector-heading .studio-expand { margin-inline-start: auto; }
+  .studio-inspector-panels { display: flex; flex-direction: column; flex: 1 1 0; min-block-size: 0; min-inline-size: 0; }
+  .studio-inspector-body {
+    flex: 1 1 0; min-inline-size: 0; min-block-size: 0; container-type: inline-size;
+    overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; scroll-padding-block: var(--knot-s3);
+    padding: var(--knot-s4); font-size: .875rem; overflow-wrap: anywhere;
+  }
+  .studio-inspector-body :is(div,fieldset,details,label,legend) { min-inline-size: 0; }
+  .studio-inspector-body :is(input,select,textarea,button,.range,svg) { max-inline-size: 100%; }
+  .studio-inspector-body :is(input,select,textarea) { min-inline-size: 0; }
+  .studio-inspector-body details { padding-block: var(--knot-s3); border-block-start: 1px solid var(--knot-border); }
+  .studio-inspector-body summary { cursor: pointer; overflow-wrap: anywhere; }
+  .studio-inspector-body details[open] > summary { margin-block-end: var(--knot-s3); }
+  .studio-inspector-body :is(p,ul,ol) { line-height: 1.55; }
+  .studio-inspector-body input[type="color"] { cursor: pointer; min-block-size: 2.25rem; }
+
+  /* Form rhythm: separate controls from each other, not labels from their
+     values. Explicit groups also work in standalone StyleContents and dialogs. */
+  .studio-form-section > :not(summary):not([hidden]) + :not([hidden]) { margin-block-start: var(--knot-s3); }
+  .studio-field-grid { display: grid; grid-template-columns: minmax(5.5rem,auto) minmax(0,1fr); align-items: center; gap: var(--knot-s3) var(--knot-s4); }
+  .studio-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--knot-s3); }
+  .studio-choice-action { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: .75rem; }
+  .studio-choice-field, .studio-stacked-field { display: grid; grid-template-columns: minmax(0,1fr); gap: .6rem; }
+  .studio-quantity-field { display: grid; grid-template-columns: max-content minmax(0,max-content); align-items: center; justify-content: start; gap: .6rem .75rem; }
+  .studio-quantity-field > label, .studio-quantity-field > p { grid-column: 1 / -1; }
+  .studio-quantity-field > select { max-inline-size: 100%; }
+  .studio-slider-field { display: grid; gap: var(--knot-s3); }
+  .studio-slider-row { display: grid; grid-template-columns: minmax(0,1fr) 6.25rem; align-items: center; gap: var(--knot-s3); }
+  .studio-slider-row > span { text-align: end; font-variant-numeric: tabular-nums; }
+  .studio-slider-row > .range { inline-size: 100%; }
+  .studio-slider-row > datalist { display: none; }
+  .studio-inspector-body .studio-form-section > .label { display: flex; align-items: center; }
+  .studio-inspector-body :is(.studio-field-grid,.studio-choice-field,.studio-quantity-field,.studio-stacked-field,.studio-slider-field) .label { padding-block: 0; }
+  .studio-inspector-body :is(.studio-form-actions,.studio-field-grid,.studio-choice-action) > .btn { align-self: center; }
+  @container (max-width: 16rem) {
+    .studio-field-grid, .studio-quantity-field { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+    .studio-field-grid > label:not(:first-child) { margin-block-start: .4rem; }
+    .studio-choice-action { grid-template-columns: minmax(0,1fr); }
+    .studio-choice-action > button { justify-self: start; }
+    .studio-slider-row { grid-template-columns: minmax(0,1fr) 5rem; gap: .5rem; }
+  }
+
+  .studio-status {
+    grid-area: status; anchor-name: --studio-status; position: relative; z-index: 20;
+    display: flex; align-items: center; flex-wrap: wrap; gap: var(--knot-s1) var(--knot-s2);
+    min-inline-size: 0; min-block-size: 2.5rem; padding: .2rem .6rem;
+    border-block-start: 1px solid var(--knot-border); background: var(--color-base-100); font-size: .875rem;
+  }
+  .studio-status > * { min-inline-size: 0; max-inline-size: 100%; }
+  .studio-status > span { overflow-wrap: anywhere; }
+  .studio-position { flex: 1 1 4rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .studio-display { display: flex; align-items: center; gap: .5rem; margin-inline-start: auto; }
+  .studio-zoom { display: flex; align-items: center; gap: .1rem; font-variant-numeric: tabular-nums; }
+
+  /* Studio positions each open panel from the trigger's bounding rectangle.
+     The initial insets also serve as the fallback outside Studio. */
+  .studio-dropdown { position: relative; min-inline-size: 0; }
+  .studio-dropdown > summary { list-style: none; white-space: nowrap; }
+  .studio-dropdown > summary::-webkit-details-marker { display: none; }
+  .studio-dropdown > .knot-popover { position: absolute; min-inline-size: min(16rem,calc(100vw - 2rem)); inline-size: max-content; max-inline-size: calc(100vw - 2rem); max-block-size: min(36rem,70dvh); overflow: auto; overscroll-behavior: contain; z-index: 40; }
+  .shell.studio .studio-dropdown > .knot-popover {
+    position: fixed; inset: auto; max-inline-size: calc(100dvw - 24px);
+    min-inline-size: min(16rem,calc(100dvw - 24px)); scroll-padding: 6px;
+  }
+  .studio-dropdown > .menu { padding: .45rem; }
+  .studio-dropdown .menu :is(a,button) { white-space: normal; overflow-wrap: anywhere; min-block-size: 2.5rem; padding-inline: .85rem; gap: 1rem; font-size: .95rem; text-align: start; }
+  .studio-dropdown .menu :is(a,button):focus-visible { scroll-margin-block: 6px; }
+  #document-menu button:has(kbd) { flex-wrap: wrap; align-items: center; row-gap: .25rem; }
+  #document-menu kbd { margin-inline-start: auto; }
+  .studio-dropdown .menu-title { white-space: normal; }
+  .theme-switcher { flex: none; }
+  .theme-switcher > .knot-popover { inline-size: min(17rem,calc(100vw - 2rem)); border: 1px solid var(--knot-border); }
+  .theme-switcher .menu button { grid-template-columns: auto minmax(0,1fr) auto; gap: .6rem; white-space: normal; text-align: start; }
+  .theme-switcher .menu button[aria-checked=true] { color: var(--color-primary); font-weight: 650; }
+  .studio-header .knot-popover, .studio-context .knot-popover { inset-block-start: calc(100% + .35rem); inset-block-end: auto; inset-inline-start: 0; }
+  .studio-header-actions .knot-popover, .studio-context .knot-popover { inset-inline-start: auto; inset-inline-end: 0; }
+  .studio-context .studio-break-guide { position: static; }
+  .studio-break-guide .knot-popover { inline-size: min(23rem, 100%); inset-inline: 0; margin-inline: auto; line-height: 1.5; }
+  .studio-status .knot-popover { inset-block-start: auto; inset-block-end: calc(100% + .5rem); inset-inline-start: auto; inset-inline-end: 0; }
+  .studio-view > .studio-view-popover { inline-size: min(24rem,calc(100vw - 2rem)); padding: 1rem; }
+  .studio-view-popover > select { inline-size: 100%; max-inline-size: 100%; }
+  .studio-view-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--knot-s1); margin-block-end: var(--knot-s3); }
+  .studio-view-heading .badge { flex-shrink: 0; }
+  .studio-view-aids { display: grid; grid-template-columns: minmax(0,1fr); gap: .25rem; border-block-start: 1px solid var(--knot-border); padding-block-start: .75rem; }
+  .studio-view-aids h3, .studio-current-view-options h3 { font-weight: 650; font-size: .9rem; margin-block-end: .5rem; }
+  .studio-view-aids > label { display: flex; padding-block: .5rem; white-space: normal; min-inline-size: 0; }
+  .studio-view-shortcuts { margin-block-start: 1rem; padding-block-start: .75rem; border-block-start: 1px solid var(--knot-border); line-height: 1.5; }
+
+  @media (max-width: 1100px) {
+    .studio-header { gap: .25rem; padding-inline: .5rem; }
+    .studio-document-actions { display: none; }
+    .studio-context { padding-inline: .6rem; }
+  }
+  @media (max-width: 1023px) {
+    .studio-work, .studio-work[data-inspector-open="false"] { grid-template-areas: "rail stage destinations"; grid-template-columns: var(--knot-studio-rail) minmax(0,1fr) var(--knot-studio-destinations); grid-template-rows: minmax(0,1fr); }
+    /* The context strip can wrap onto several lines at enlarged type sizes.
+       Its full height and the canvas minimum must precede the inspector. */
+    .studio-work[data-inspector-open="true"] { grid-template-areas: "rail stage destinations" "rail inspector destinations"; grid-template-rows: minmax(max-content,1fr) clamp(184px,38%,15rem); }
+    .studio-inspector { border-block-start: 1px solid var(--knot-border); }
+    .studio-inspector-resize { display: none; }
+  }
+  @media (max-width: 639px) {
+    .studio-header { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: .2rem; }
+    .studio-brand .knot-logo { inline-size: 1.5rem; block-size: 1.5rem; }
+    .studio-header > .studio-document { grid-row: 2; grid-column: 1; }
+    .studio-header > .studio-history { grid-row: 2; grid-column: 2; }
+    .studio-header > .studio-header-actions { grid-row: 2; grid-column: 3; justify-self: end; }
+    .studio-header > details > summary { padding-inline: .5rem; }
+    :is(.studio-header, .studio-context, .studio-status) .studio-dropdown { position: static; }
+    .studio-work, .studio-work[data-inspector-open="false"] {
+      grid-template-areas: "rail" "stage" "destinations";
+      grid-template-columns: minmax(0,1fr);
+      grid-template-rows: max-content minmax(max-content,1fr) max-content;
+    }
+    .studio-work[data-inspector-open="true"] {
+      grid-template-areas: "rail" "stage" "destinations" "inspector";
+      grid-template-rows: max-content minmax(max-content,1fr) max-content clamp(184px,38%,18rem);
+    }
+    .studio-rail { padding: .4rem; border-inline-end: 0; border-block-end: 1px solid var(--knot-border); }
+    .studio-tools { flex-direction: row; flex-wrap: wrap; gap: .15rem; }
+    .studio-inspector-nav { flex-direction: row; align-items: center; border-inline-start: 0; border-block-start: 1px solid var(--knot-border); padding: .2rem; gap: .15rem; }
+    .studio-inspector-nav .studio-destination > .studio-icon { display: none; }
+    .studio-inspector-nav .studio-collapse > .studio-icon { display: block; }
+    .studio-inspector-nav .studio-collapse { margin: 0; margin-inline-start: auto; }
+    .studio-inspector-nav .studio-destination[data-auxiliary="true"] { margin-block: 0; }
+    .studio-inspector-body { padding: .75rem; }
+    .studio-context { padding: .3rem .5rem; gap: .25rem; }
+    .studio-context > .studio-tool-hint { flex-basis: 100%; order: 1; white-space: normal; overflow: visible; line-height: 1.4; }
+    .studio-context > .studio-selection { order: 1; flex-basis: 100%; }
+    .studio-selection [role=status] { flex-basis: 100%; }
+    .studio-context > button { max-inline-size: 45%; overflow: hidden; text-overflow: ellipsis; }
+    .studio-context > .studio-zoom-edit { flex-basis: 100%; max-inline-size: 100%; order: 1; }
+    .studio-context .knot-popover { inset-inline-end: .5rem; }
+    .studio-status { gap: .2rem .4rem; }
+    .studio-status .studio-position, .studio-status .studio-version { display: none; }
+    .studio-status .knot-popover { inset-inline-end: .5rem; }
+  }
+
+  /* Short laptop windows and landscape phones: spend height on the canvas and
+     scroll the controls, without reducing type or touch targets. */
+  @media (max-height: 600px) {
+    .studio-header { min-block-size: 2.75rem; padding-block: .15rem; }
+    .studio-context { min-block-size: 2.5rem; padding-block: .2rem; }
+    .studio-status { min-block-size: 2.25rem; padding-block: .1rem; }
+    .studio-rail, .studio-inspector-nav { padding-block: .2rem; }
+    .studio-tools { gap: .1rem; }
+    .studio-inspector-body { padding-block: var(--knot-s3); }
+  }
+  @media (min-width: 800px) and (max-width: 1023px) and (max-height: 600px) {
+    .studio-work[data-inspector-open="true"] {
+      grid-template-areas: "rail stage inspector destinations";
+      grid-template-columns: var(--knot-studio-rail) minmax(0,1fr) min(32vw,20rem) var(--knot-studio-destinations);
+      grid-template-rows: minmax(0,1fr);
+    }
+    .studio-inspector { border-block-start: 0; border-inline-start: 1px solid var(--knot-border); }
+  }
+
+  /* At enlarged UI scales, the available space in rem shrinks even if the
+     viewport in px stays the same. Keep the drawing above the bottom sheet. */
+  @container (width < 38rem) {
+    .studio-stage { grid-template-rows: max-content minmax(184px,1fr); }
+    .studio-context { min-block-size: max-content; }
+  }
+  @media (max-width: 639px) {
+    @container (width < 22rem) {
+      .studio-work[data-inspector-open=true] {
+        grid-template-areas: "rail" "destinations" "stage" "inspector";
+        grid-template-rows: max-content max-content minmax(max-content,1fr) clamp(184px,37%,11rem);
+      }
+      .studio-inspector-heading { padding-block: .1rem; min-block-size: 0; }
+      .studio-inspector-body { padding-block: .35rem; }
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) and (min-height: 601px) {
+    @container (width < 38rem) {
+      .studio-work[data-inspector-open=true] { grid-template-rows: minmax(0,1fr) clamp(184px,46%,14rem); }
+      .studio-work[data-inspector-open=true] .studio-stage { overflow: auto; }
+      .studio-inspector-heading { padding-block: .1rem; min-block-size: 0; }
+      .studio-inspector-body { padding-block: .45rem; }
+    }
+  }
+  @media (min-width: 640px) and (max-height: 600px) {
+    @container (width < 50rem) {
+      /* Leave 44px for the button alongside the scrollbar, padding and rule. */
+      .studio-work { --knot-studio-rail: 68px; --knot-studio-destinations: 68px; }
+      .studio-stage { grid-template-rows: auto minmax(184px,1fr); overflow: auto; }
+    }
+  }
+  /* Hide the other tracks only while the mounted inspector is expanded. */
+  @media (max-width: 1023px) {
+    .studio-work[data-inspector-open=true]:has(.studio-inspector[data-expanded=true]) {
+      grid-template-areas: "inspector"; grid-template-columns: minmax(0,1fr); grid-template-rows: minmax(0,1fr);
+    }
+    .studio-work:has(.studio-inspector[data-expanded=true]:not([hidden])) > :is(.studio-stage, .studio-rail, .studio-inspector-nav) { display: none; }
+  }
+
+  /* Floating playback becomes the last row of the stage on compact screens. */
+  .playback-stage svg { display: block; inline-size: 100%; block-size: auto; max-block-size: 22rem; }
+  @media (min-width: 1024px) {
+    .studio-playback-host > .playback {
+      inset-block-start: 4.5rem; inset-inline-end: var(--knot-s3); z-index: 12;
+      inline-size: min(36rem, calc(100% - 1.5rem)); max-block-size: calc(100% - 5.25rem);
+    }
+  }
+  @media (max-width: 1023px) {
+    .studio-stage:has(> .studio-playback-host:not([hidden]) > .playback) {
+      grid-template-rows: auto minmax(184px, 1fr) auto;
+    }
+    .studio-playback-host > .playback { max-block-size: 18rem; min-inline-size: 0; margin: var(--knot-s2); }
+    .playback-stage svg { max-block-size: min(8rem, 18dvh); }
+    .playback-transport { justify-content: center; }
+    .playback > * { flex-shrink: 0; }
+  }
+
+  /* Style inspector: quantity fields and palette actions respond to their container. */
+  @container (min-width: 13rem) {
+    .style-whole-scope .studio-quantity-field { grid-template-columns: 5rem minmax(0,1fr); gap: .3rem .6rem; }
+    .style-whole-scope .studio-quantity-field > select { inline-size: 100%; }
+    .style-whole-scope #studio-presets-section > .studio-choice-action { grid-template-columns: minmax(0,1fr) auto; }
+  }
+  .style-summary-value {
+    display: block;
+    margin-inline-start: 1rem;
+    font-size: .875rem;
+    font-weight: 400;
+    color: var(--knot-fg-muted);
+    overflow-wrap: anywhere;
+  }
+  .style-palette-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .25rem .5rem;
+  }
+  .style-palette-actions { display: flex; gap: .125rem; }
+  .style-palette-actions .btn { min-inline-size: 1.75rem; padding-inline: .25rem; }
+  /* Width, rather than the primary pointer, decides whether actions fit beside
+     a useful hex field. This also covers narrow mouse-operated inspectors. */
+  @container palette (max-width: 19rem) {
+    .style-palette-row { grid-template-columns: minmax(0, 1fr); }
+    .style-palette-actions { justify-content: end; gap: .25rem; }
+  }
+
+  @container (11rem <= width <= 16rem) {
+    .studio-inspector-body .studio-quantity-field {
+      grid-template-columns: minmax(0, 4.5rem) minmax(0, 1fr);
+      gap: .25rem .4rem;
+    }
+  }
+}
+
+@layer utilities {
+  /* Override daisyUI control defaults in the utilities layer, below
+     accessibility. Normal declarations keep compact padding overridable. */
+  .studio-header .studio-brand { font-size: 1.2rem; font-weight: 700; min-inline-size: 6rem; }
+  .studio-tool, .studio-inspector-nav .studio-destination {
+    flex-direction: column; gap: var(--knot-s1); inline-size: 100%; block-size: auto;
+    padding: .35rem .15rem; font-size: .875rem;
+  }
+  .studio-tool { min-block-size: 3.25rem; }
+  .studio-inspector-nav .studio-destination { min-block-size: 3.5rem; border: 0; font-weight: 500; box-shadow: none; }
+  .studio-inspector-nav .studio-collapse { min-block-size: 44px; }
+  .studio-tool[aria-pressed=true], .studio-destination[aria-pressed=true] {
+    --btn-bg: var(--knot-accent-bg); --btn-fg: var(--color-primary);
+  }
+  .studio-tool[aria-pressed=true] { --btn-border: var(--color-primary); }
+  .studio-inspector-nav .studio-destination[aria-pressed=true] { border-inline-start: 3px solid var(--color-primary); }
+  .studio-inspector-body :is(.label,.fieldset-legend) { white-space: normal; }
+  .studio-inspector-body .btn:not(.btn-circle,.btn-square) { white-space: normal; overflow-wrap: anywhere; block-size: auto; min-block-size: 2rem; padding-block: .4rem; }
+
+  @media (max-width: 639px) {
+    .studio-header .studio-brand { min-inline-size: 0; font-size: 1rem; }
+    .studio-tool { flex: 1 1 auto; inline-size: auto; min-block-size: 44px; padding: .25rem .15rem; }
+    .studio-inspector-nav .studio-destination { flex-direction: row; inline-size: auto; min-block-size: 44px; }
+    .studio-inspector-nav .studio-destination[aria-pressed=true] { border-inline-start: 0; border-block-end: 3px solid var(--color-primary); }
+  }
+  @media (max-height: 600px) {
+    .studio-tool, .studio-inspector-nav .studio-destination { min-block-size: 44px; gap: .1rem; }
+    .studio-rail .studio-tool { padding-block: .1rem; }
+  }
+  .shell.studio :is(.studio-status, .studio-context) :is(.btn, .select, .label),
+  .shell.studio .history button { font-size: .875rem; }
+  .shell.studio .studio-dropdown > .menu { flex-wrap: nowrap; }
+  .shell.studio #document-menu { inline-size: 20rem; }
+  .shell.studio .studio-dropdown .menu-title { white-space: normal; }
+  .shell.studio .studio-view > summary {
+    max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere;
+    block-size: auto; min-block-size: 2rem; padding-block: .35rem;
+  }
+  .shell.studio .studio-view-popover :is(.label, .badge) { white-space: normal; overflow-wrap: anywhere; }
+  .shell.studio .studio-view-heading .badge { max-inline-size: 100%; block-size: auto; }
+
+  /* Keep the full Knotwork Studio label clear of the Document and Tools menus. */
+  @container (width < 30rem) {
+    .studio-header > details > summary { padding-inline: .12rem; font-size: .85rem; }
+    .studio-header > details > summary .studio-icon { display: none; }
+  }
+  @media (max-width: 639px) {
+    /* The seven Free tools fit on one row at phone width. Use balanced
+       rows when space is tighter or the sandbox adds more tools. */
+    @container (width >= 22rem) {
+      .studio-rail .studio-tools:has([data-tool="add-vertex"]) .studio-tool {
+        flex: 1 1 22%;
+        min-inline-size: 44px;
+      }
+    }
+    @container (22rem <= width < 26rem) {
+      .studio-work[data-inspector-open=true]:has([data-tool="add-vertex"]) {
+        grid-template-rows: max-content minmax(max-content,1fr) max-content minmax(184px,.7fr);
+      }
+      .studio-rail:has([data-tool="add-vertex"]) { padding-block: .2rem; }
+    }
+    @container (width >= max(26rem, 364px)) {
+      .studio-rail .studio-tools:has([data-tool="add-vertex"]):has(> :last-child:nth-child(7)) .studio-tool {
+        flex: 1 1 44px;
+      }
+      .studio-rail .studio-tools:has([data-tool="add-vertex"]):has(> :last-child:nth-child(7)) [data-tool="measure"] {
+        flex-basis: 4.5rem;
+      }
+    }
+  }
+  @container (width < 22rem) {
+    .studio-header { display: flex; padding-inline: .35rem; gap: .15rem; }
+    .studio-header > details { flex: 1 1 auto; }
+    .studio-header > .studio-document { flex: 1 0 100%; }
+    .studio-header .studio-history { gap: .1rem; }
+    .studio-header > .studio-header-actions summary { padding-inline: .2rem; }
+    .studio-context > .studio-tool-hint { font-size: .85rem; line-height: 1.25; }
+    .studio-context { gap: .1rem; padding-block: .15rem; }
+    .studio-context > button { padding-inline: .2rem; max-inline-size: 70%; }
+    .studio-inspector-nav { flex-wrap: wrap; }
+    .studio-status > span:not(.studio-notice) { display: none; }
+    .studio-display { inline-size: 100%; justify-content: space-between; flex-wrap: wrap; }
+    .studio-display > span[role=status] { max-inline-size: 100%; }
+  }
+  /* On a shallow sheet, keep the requested heading, verdict and first
+     explanation together. Longer verdicts can still take their own line. */
+  @media (max-width: 1023px) {
+    .studio-inspector-body [data-validity] > :is(h3, p:first-of-type) {
+      display: inline-block; vertical-align: middle; margin-block: 0 .15rem;
+    }
+    .studio-inspector-body [data-validity] > h3 { margin-inline-end: .5rem; }
+    .studio-inspector-body [data-validity] > ul:first-of-type:has(> :only-child) {
+      list-style: none; padding-inline-start: 0;
+    }
+  }
+  /* At 200% UI scale on a phone, reserve the last touch target for Appearance. */
+  @container (width < 16rem) {
+    .studio-display { gap: .15rem; flex-wrap: wrap; }
+    .studio-zoom .btn { padding-inline: .125rem; min-inline-size: 44px; }
+    .studio-zoom summary .studio-icon { display: none; }
+    .studio-display .theme-switcher { margin-inline-start: auto; }
+  }
+
+  /* When enlarged controls compete with the drawing, retain tool names for
+     assistive technology and show the active name next to the drawing. */
+  @media (max-width: 639px) {
+    @container (width < 22rem) {
+      .studio-header .studio-brand span,
+      .studio-rail .studio-tool span,
+      .studio-inspector-nav .studio-destination span {
+        @apply sr-only;
+      }
+      .studio-header .studio-brand { min-inline-size: 44px; }
+      .studio-header > details:has(.studio-brand) { flex: none; }
+      .studio-header > .studio-document { flex: 1 1 2rem; padding-inline: .1rem; }
+      .studio-header, .studio-status { padding: .1rem .25rem; gap: .1rem; }
+      .studio-status > button[data-inspector-open] { padding-inline: .25rem; }
+      .studio-status .studio-more-status { margin-inline-start: auto; }
+      .studio-rail, .studio-inspector-nav { padding: .1rem; }
+      .studio-rail .studio-tools .studio-tool, .studio-inspector-nav .studio-destination {
+        flex: 1 1 44px; padding: 0; min-block-size: 44px; max-block-size: 44px;
+      }
+      .studio-inspector-heading button { block-size: 44px; }
+      .shell.studio .studio-context .studio-view > summary { padding-block: .1rem; min-block-size: 44px; }
+      .studio-rail .studio-tool .studio-icon, .studio-inspector-nav .studio-destination > .studio-icon { display: block; }
+      .studio-status .studio-display { gap: 0; }
+      .studio-display > span:not([role=status]) { display: none; }
+      .studio-display > span[role=status] { flex: 1 1 1rem; }
+      .studio-context { padding-inline: .25rem; }
+    }
+  }
+  @media (max-width: 1023px) {
+    @container (width < 38rem) {
+      .studio-status .studio-more-status { display: block; }
+      .studio-status .studio-counts, .studio-status .studio-position { display: none; }
+      .studio-more-status summary { padding-inline: .12rem; }
+      .studio-context .studio-view-prefix { display: none; }
+      .studio-context > .studio-view { margin-inline-start: auto; }
+      .studio-context .studio-view > summary { padding-inline: .1rem; }
+    }
+    @container (width < 22rem) {
+      .studio-work[data-inspector-open=true] .studio-context > :is(.studio-tool-hint, button[data-inspector-open]) { display: none; }
+    }
+  }
+  @media (min-width: 640px) and (max-width: 1023px) and (min-height: 601px) {
+    @container (width < 38rem) {
+      .studio-work[data-inspector-open=true] .studio-context > :is(.studio-tool-hint, button[data-inspector-open]) { display: none; }
+      .studio-rail .studio-tool { min-block-size: 44px; padding-block: .15rem; }
+      .studio-status > span:not(.studio-notice) { display: none; }
+    }
+  }
+  /* A short landscape window can have less than ten rem of usable stage
+     width at enlarged UI scales. Reserve the middle row for the drawing,
+     using the same icon rails and detail menu as the compact layout. */
+  @media (min-width: 640px) and (max-height: 600px) {
+    @container (width < 50rem) {
+      .studio-header .studio-brand span, .studio-rail .studio-tool span,
+      .studio-inspector-nav .studio-destination span {
+        @apply sr-only;
+      }
+      .studio-header .studio-brand { min-inline-size: 44px; padding-inline: 0; }
+      .studio-header .studio-brand .knot-logo { inline-size: 44px; block-size: 44px; }
+      .studio-header, .studio-status, .studio-context { gap: .15rem; padding: 2px 4px; min-block-size: 48px; }
+      .studio-header .studio-document { flex: 1 1 0; padding-inline: .15rem; }
+      .studio-header .studio-document-actions, .studio-context > .studio-tool-hint,
+      .studio-context > button[data-inspector-open], .studio-context .studio-view-prefix,
+      .studio-status .studio-counts, .studio-status .studio-position,
+      .studio-display > span:not([role=status]), .studio-zoom summary .studio-icon { display: none; }
+      .studio-rail, .studio-inspector-nav { padding-inline: 4px; }
+      .studio-rail .studio-tools .studio-tool, .studio-inspector-nav .studio-destination {
+        min-block-size: 44px; padding: 0;
+      }
+      .studio-status .studio-more-status { display: block; }
+      .studio-status .studio-display { gap: .1rem; }
+      .studio-header .btn, .studio-context .btn, .studio-status .btn { padding-inline: .2rem; }
+      .studio-context:has(.studio-zoom-edit) .studio-view-icon { display: inline-flex; }
+      .studio-context:has(.studio-zoom-edit) .studio-view > summary > .studio-icon { display: none; }
+      .studio-context:has(.studio-zoom-edit) .studio-view-icon + span {
+        @apply sr-only;
+      }
+      .studio-context .studio-zoom-edit { flex-shrink: 1; white-space: normal; line-height: 1.15; block-size: auto; min-block-size: 44px; }
+    }
+  }
+}

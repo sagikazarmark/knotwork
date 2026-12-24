@@ -1,0 +1,44 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+List and show Zoomorph glyphs: the built-in heads, tails and feet and those of --pack folders
+
+Usage: knotwork glyphs [OPTIONS] <COMMAND>
+
+Commands:
+  list  List every glyph: id, kind, title and where it comes from
+  show  Preview a glyph as SVG (neck one Width of 10 mm, port marked), or write its glyph file (.json)
+  help  Print this message or the help of the given subcommand(s)
+
+Options:
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)

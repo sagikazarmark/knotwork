@@ -1,0 +1,68 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "generic_plotter",
+  "name": "Generic cutting plotter",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["cut_stencil", "plotter"],
+    "format": "svg",
+    "alt_formats": ["dxf"],
+    "layers": [
+      {
+        "layer": "cut",
+        "label": "cut",
+        "stroke": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "CUT",
+        "aci": 7,
+        "output": true
+      },
+      {
+        "layer": "score",
+        "label": "draw",
+        "stroke": "#0000FF",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "DRAW",
+        "aci": 5,
+        "output": true
+      },
+      {
+        "layer": "registration",
+        "label": "registration",
+        "stroke": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "REG",
+        "aci": 30,
+        "output": true
+      }
+    ],
+    "units": {
+      "kind": "svg_mm",
+      "note_72dpi": false
+    },
+    "forbidden": ["clip", "mask", "pattern", "text", "image", "gradient", "transform", "use", "filter", "stroke_as_geometry", "metadata"],
+    "budget": {
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "kerf": "none",
+    "cut_order": "inner_first",
+    "registration": "cut",
+    "dxf": "r2000_layered",
+    "cutter": {}
+  }
+}

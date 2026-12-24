@@ -1,0 +1,293 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Render many sizes, Profiles and formats at once (size runs, ring runs)
+
+Usage: knotwork batch [OPTIONS] --out-dir <DIR> <--sizes <LIST|RANGE>|--ring <SYS:FROM-TO[:STEP]>> <IN>...
+
+Arguments:
+  <IN>...
+          Inputs: .knot files or SVG/PNG with an embedded Document (also `compact:<CODE>`)
+
+Options:
+      --sizes <LIST|RANGE>
+          Sizes: a comma list (76mm,89mm,102mm) or a range (60-100mm:10)
+
+      --ring <SYS:FROM-TO[:STEP]>
+          Ring sizes SYS:FROM-TO[:STEP] (ISO, US, UK, DE): Solid rings from a cylinder Source
+
+      --keep <WHAT>
+          The Style length held in mm across sizes [default: gap with more than one size, else none]
+
+          Possible values:
+          - gap:   The Gap stays in mm; the cell and the ribbon Width scale
+          - width: The Width stays in mm; the cell and the Gap scale
+          - cells: Cell counts and ratios stay; Width and Gap scale with the cell
+          - none:  No rewrite: the Document's Style units as stored
+
+      --profiles <ID,…>
+          Profiles, a comma list (lightburn,cricut_12x12) [default: none, the Purpose's default]
+          
+          [alias: --profile]
+
+      --formats <FMT,…>
+          Output formats, a comma list [default: svg; 3mf with --ring]
+
+          Possible values:
+          - svg:     SVG in mm (default)
+          - png:     PNG at --dpi
+          - pdf:     True-scale PDF (Print or Transfer sheet)
+          - dxf:     DXF: R13 flat (Silhouette) or 2000 layered, per the Profile
+          - stl:     Binary STL mesh in mm (`--purpose solid`)
+          - 3mf:     3MF mesh, unit millimeter, with the Document embedded (`--purpose solid`)
+          - obj:     OBJ mesh with a `# units mm` comment (`--purpose solid`)
+          - blender: Blender hand-off: a Python script that builds bevelled Bezier curves in mm (`--purpose solid`)
+          - glb:     glTF binary (not yet)
+          - txt:     Word chart text (`--purpose chart`): `Row 1: 3 A, 2 B, …` with the key
+          - tex:     TikZ: a Document-level export, use `knotwork convert`
+          - psd:     Layered Photoshop document: named layers (background, regions, outline, fills per colour, shading, stencil-line, guides) at --dpi
+          - zip:     The per-layer PNGs of a layered export in one zip (01-background.png, …)
+          - gif:     Animated GIF (`--anim`; one global palette)
+          - apng:    Animated PNG (`--anim`)
+          
+          [alias: --format]
+
+      --out-dir <DIR>
+          Output directory (created if missing)
+
+      --name <TEMPLATE>
+          Filename template (see below) [default: depends on the run]
+
+      --jobs <N>
+          Parallel renders [default: the number of cores]
+
+      --purpose <PURPOSE>
+          Purpose [default: implied by the Profile; else screen for svg/png, print for pdf, laser for dxf]
+
+          Possible values:
+          - screen:   On-screen display (default for svg/png)
+          - print:    True-scale print (default for pdf)
+          - transfer: Transfer sheet: ribbon edges at a fixed line weight
+          - stencil:  Cut stencil (check, svg, dxf and the stencil preview)
+          - laser:    Laser (check and dxf)
+          - plotter:  Pen plotter / drag knife (check and dxf)
+          - cnc:      CNC: ribbon outlines, stopped V-carve centrelines and inlay pairs (svg, dxf) or a relief heightmap (png)
+          - solid:    3D solid: a ring or pendant mesh (3mf, stl, obj) or Blender curves
+          - chart:    Stitch, knitting or bead chart of a Grid Design (pdf, svg, png, txt)
+
+      --material <ID|FILE>
+          Material: a bundled id (pet_190, ply_3, …) or a *.material.json file
+
+      --style <PRESET-ID|FILE>
+          Style: a Preset id (`knot.bold`) or a *.style.json file [default: the Document's Style]
+
+      --view <VIEW>
+          View
+
+          Possible values:
+          - finished:     Ribbons, outlines and under-gaps
+          - skeleton:     Centrelines only
+          - construction: Dots, Breaks and faint bands
+          - xray:         Finished plus the hidden under passes
+          - stencil:      Stencil preview
+          
+          [default: finished]
+
+      --kerf <MM>
+          Laser kerf in mm [default: the Material's]
+
+      --order <ORDER>
+          Laser/plotter: path order [default: inner-first for laser cuts, strand for pens]
+
+          Possible values:
+          - strand:      By Strand (plotter pens; laser cuts as laid out)
+          - layer:       Layer by layer, in Scene order
+          - inner-first: Inner contours and Strands first, the enclosing ones last
+
+      --layers <LIST>
+          Laser/plotter: operation layers to write, a comma list of cut, score, engrave, registration [default: all]
+
+      --engrave <ENGRAVE>
+          Laser: what the engrave layer fills
+
+          Possible values:
+          - regions:   Every enclosed Region (the background between Ribbons)
+          - regions-a: Regions of chequerboard parity A only
+          - regions-b: Regions of chequerboard parity B only
+          - ribbons:   The ribbon bodies
+          - none:      Nothing
+          
+          [default: regions]
+
+      --score <SCORE>
+          Laser: what the score layer carries
+
+          Possible values:
+          - centrelines: Centrelines (broken at under-crossings unless --under-gap none)
+          - edges:       Ribbon edges (a swivel-knife or V-tool guide)
+          - none:        Nothing
+          
+          [default: centrelines]
+
+      --section <SECTION>
+          Solid: cross-section swept along every Strand [default: round]
+
+          Possible values:
+          - round:        Round wire, ⌀ the Width
+          - half-round:   Half-round, flat face inward, Width wide and half as thick
+          - d:            D shape: round with a flat inner face 0.7 × Width wide
+          - rect:         Flat strip, Width × --thickness, square edges
+          - rounded-rect: Flat strip with its edges rounded (0.2 mm)
+
+      --thickness <MM>
+          Solid: section thickness in mm for rect and rounded-rect [default: 0.8 × Width]
+
+      --weave-height <MM>
+          Solid: height between an over and an under Pass in mm [default: the section thickness]
+
+      --base-band <MM>
+          Solid: a solid band under the knot, this thick in mm (a smooth inside for rings) [default: none, openwork]
+
+      --mesh-resolution <MM>
+          Solid: mesh grid spacing in mm [default: Width / 12]
+
+      --bit <DEG>
+          CNC: V-bit angle in degrees (90, 60, 30, …); the report gives the depth w / (2·tan(θ/2)) [default: 90]
+
+      --stock <MM>
+          CNC: stock thickness in mm; N01 warns when a cut leaves less than 1 mm [default: the Material's]
+
+      --stop <MM>
+          CNC: V-carve centrelines stop this far past the Gap boundary of every under-crossing, in mm [default: half the Width]
+
+      --inlay <MM>
+          CNC: write an inlay pair (INLAY_F pocket, INLAY_M plug mirrored beside it), the plug inset by this glue gap in mm (0.05–0.1)
+
+      --heightmap
+          CNC, png: write a greyscale relief heightmap (over Passes higher, background black) instead of a preview
+
+      --px-per-mm <N>
+          Heightmap resolution in pixels per mm [default: 10]
+
+      --grey-bits <BITS>
+          Heightmap grey depth [default: 16]
+
+          Possible values:
+          - 8:  256 levels
+          - 16: 65,536 levels
+
+      --rounded
+          Heightmap: rounded ribbons (the edge at half the centre height) instead of flat tops
+
+      --shading <SHADING>
+          Laser: engrave the --engrave polygons with hatch or cross-hatch lines (Line mode) instead of fills [default: none]
+
+          Possible values:
+          - none:       Filled polygons (the default)
+          - hatch:      Parallel lines at --hatch-angle
+          - crosshatch: Two families of lines, at --hatch-angle and 90° to it
+
+      --hatch-spacing <MM>
+          Laser: hatch line spacing in mm [default: 0.5]
+
+      --hatch-angle <DEG>
+          Laser: hatch angle in degrees from +x, clockwise on screen [default: 45]
+
+      --hatch-inset <MM>
+          Laser: keep hatch lines this far inside the outlines, in mm [default: 0]
+
+      --pen-width <MM>
+          Plotter: pen line width in mm
+          
+          [default: 0.35]
+
+      --tool <ID|FILE>
+          Tool the result is worked with (check K01): a bundled id or a *.tool.json file
+
+      --frame-margin <MM>
+          Stencil: Frame margin in mm [default: 15]
+
+      --pencil-offset <MM>
+          Stencil: pencil offset in mm [default: the Material's calibration, else 0.30 for a 0.5 mm pencil]
+
+      --registration <REGISTRATION>
+          Stencil: registration mark kind
+
+          Possible values:
+          - crosshair: Crosshair cut as two slots (6 mm arms)
+          - tick:      A ⌀ 2 mm hole for a pencil tick
+          - none:      No marks
+
+      --under-gap <none|break|MM>
+          Under-gaps: none, break, or a length such as 0.8mm (pen plotter) [default: none; laser: break]
+
+      --dpi <N>
+          Raster resolution for png (and px sizes)
+          
+          [default: 300]
+
+      --paper <PAPER>
+          PDF paper: A5, A4, A3, Letter, Legal, Tabloid or WxHmm [default: A4]
+
+      --margin <MM>
+          PDF printable margin in mm [default: 5]
+
+      --mirror
+          PDF: mirror the design (iron-on transfer)
+
+      --no-scale-bar
+          PDF: omit the 100 mm scale bar
+
+      --no-embed
+          Do not embed the Document in svg/png output
+
+      --force
+          Write every output despite Validation errors
+
+      --strict
+          Treat Validation warnings as errors
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)
+
+One output per input × size × profile × format, rendered in parallel and written as
+each finishes; the summary lists them in input order. Exit 2 if any output fails validation
+(without --force); the passing outputs are still written.
+
+--sizes: a comma list (76mm,89mm,102mm; 3in,3.5in,4in; 89x60mm) or a range FROM-TO<unit>:STEP
+(60-100mm:10). --ring: ISO:50-66:2, US:4-13:0.5, UK:J-Z, DE:15.9-21.0:0.3 (Solid rings from a cylinder
+Source: each size resizes the band so its strip is the circumference; 3mf by default).
+
+--name template tokens: {design} {profile} {purpose} {material} {view} {format} {ext} {size}
+{w} {h} {cell} {system} {ring} {seed} {index} {strands} {date}; {index:03} zero-pads.
+Defaults: {design}_{size}.{ext}; {design}_{profile}_{size}.{ext} with --profiles;
+{design}_{system}{ring}.{ext} with --ring. Names are sanitised (/ \ : * ? " < > | become -).

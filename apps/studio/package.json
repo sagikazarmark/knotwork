@@ -1,0 +1,18 @@
+{
+  "name": "knotwork-studio",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Knotwork Studio stylesheet and Cloudflare tooling",
+  "scripts": {
+    "css": "tailwindcss -i tailwind.css -o assets/tailwind.css",
+    "css:release": "npm run css -- --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "cf": "^1.1.0",
+    "daisyui": "5.8.3",
+    "tailwindcss": "4.3.5",
+    "wrangler": "^4.175.0"
+  }
+}

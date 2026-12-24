@@ -1,0 +1,82 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "ponoko",
+  "name": "Ponoko laser bureau",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["laser"],
+    "format": "svg",
+    "layers": [
+      {
+        "layer": "cut",
+        "label": "cut",
+        "stroke": "#FF0000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "CUT",
+        "aci": 1,
+        "output": true
+      },
+      {
+        "layer": "score",
+        "label": "score",
+        "stroke": "#0000FF",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "SCORE",
+        "aci": 5,
+        "output": true
+      },
+      {
+        "layer": "engrave",
+        "label": "engrave",
+        "fill": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "ENGRAVE",
+        "aci": 7,
+        "output": true
+      },
+      {
+        "layer": "registration",
+        "label": "registration",
+        "stroke": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "REG",
+        "aci": 30,
+        "output": true
+      }
+    ],
+    "units": {
+      "kind": "svg_mm",
+      "note_72dpi": false
+    },
+    "forbidden": ["clip", "mask", "pattern", "text", "image", "gradient", "transform", "use", "filter"],
+    "budget": {
+      "max_nodes": 3000,
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "kerf": "baked",
+    "cut_order": "inner_first",
+    "registration": "cut",
+    "cutter": {
+      "laser": true
+    },
+    "notes": ["fab-note-bureau-test-cut"]
+  }
+}

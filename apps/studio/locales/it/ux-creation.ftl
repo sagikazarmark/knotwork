@@ -1,0 +1,64 @@
+# DRAFT — machine-assisted, awaiting native review
+# Primi passi, convalida della creazione e rimozione dei pacchetti di motivi.
+creation-required = Inserisci un valore per { $field }.
+creation-number = { $field }: inserisci un numero finito.
+creation-whole = { $field }: inserisci un numero intero; qui le frazioni non sono supportate.
+creation-half = { $field }: inserisci un numero intero o un mezzo passo, per esempio 2,5.
+creation-range = { $field }: inserisci un valore da { $min } a { $max }.
+creation-whole-hint = Numeri interi da { $min } a { $max }.
+creation-half-hint = Da { $min } a { $max }, in incrementi di 0,5 corone.
+creation-corners-divide = Il numero di angoli deve dividere esattamente il numero di settori. Per 12 settori, scegli 3, 4, 6 o 12 angoli.
+
+creation-mirror-lr = Specchia sinistra ↔ destra
+creation-mirror-tb = Specchia alto ↔ basso
+creation-half-turn = Mezzo giro (180°)
+creation-quarter-turn = Quarto di giro (90°)
+creation-symmetry-note = La simmetria ripete le prossime modifiche alle rotture nei perni corrispondenti. Non riordina le rotture esistenti.
+creation-quarter-square = Il quarto di giro richiede una griglia quadrata: il numero di colonne e di righe deve essere uguale.
+creation-mirror-weave = Le rotture specchiate producono l'intreccio visto dal rovescio, invece di specchiare sopra/sotto. Inverti tutto scambia sopra e sotto a ogni incrocio.
+
+creation-pack-remove-title = Conferma la rimozione del pacchetto di motivi
+creation-pack-remove-note = Rimuovere «{ $name }» dai pacchetti di motivi installati? I suoi modelli e le sue preimpostazioni lasceranno il catalogo. I documenti esistenti resteranno intatti. Per ripristinarlo, importa di nuovo il pacchetto di motivi.
+creation-pack-remove-confirm = Rimuovi «{ $name }»
+
+creation-help-first = La tua prima modifica
+creation-help-start = Scegli Nuovo documento, lascia selezionata Griglia e crea una piccola griglia, per esempio di 4 colonne × 4 righe. Inizia come una treccia: un intreccio continuo senza rotture.
+creation-help-break = Nell'editor, scegli lo strumento Rottura. Clicca su un perno (il punto medio dello spigolo di una cella) per scorrere Nessuna → Orizzontale → Verticale → Nessuna. Una rottura cambia il modo in cui i fili girano in quel punto.
+creation-help-observe = Prova Foglio di costruzione in Vista per vedere i punti e le rotture, poi Finita per vedere i nastri. Osserva il numero di fili: una rottura può unire due fili o dividerne uno.
+creation-help-undo = Scegli Annulla per ripristinare lo stato precedente all'ultima modifica; Ripeti la applica di nuovo. Prova un altro perno e confronta il risultato.
+creation-help-save = Scegli Salva per conservare il documento, compresi il disegno e lo stile. Esporta crea un artefatto per uno scopo scelto; non sostituisce il documento modificabile.
+creation-help-shortcuts = Scorciatoie da tastiera
+creation-help-key-scope = Usa Ctrl su Windows/Linux o ⌘ su macOS. Le scorciatoie di modifica funzionano con il focus sull'area di disegno; digitare in un campo modifica quel campo.
+creation-help-fit = Adatta il disegno all'area di disegno
+creation-help-canvas-keys = Su un'area di disegno a griglia: B seleziona Rottura; le frecce si spostano tra i perni; Invio cambia la rottura; Maiusc+Invio scorre in senso inverso. H imposta Orizzontale, V imposta Verticale e N cancella la rottura. Tieni premuto Spazio e trascina per spostare la vista. I tasti 1–4 selezionano Finita, Scheletro, Foglio di costruzione e Raggi X.
+creation-help-glossary = Glossario del dominio
+creation-term-document = Documento
+creation-term-document-note = Ciò che salvi e apri: un disegno con le sue impostazioni di stile, vista e fabbricazione, memorizzato come JSON .knot.
+creation-term-design = Disegno
+creation-term-design-note = La tua descrizione modificabile: una sorgente e valori specifici per ciascun elemento.
+creation-term-source = Sorgente
+creation-term-source-note = Il metodo di creazione e i suoi parametri, come una griglia con rotture e maschere o una disposizione polare di corone e settori.
+creation-term-scaffold = Impalcatura
+creation-term-scaffold-note = Il grafo planare derivato dalla sorgente, con uno stato dello spigolo su ogni spigolo. Gli algoritmi usano questo grafo per ricavare il nodo.
+creation-term-knot = Nodo
+creation-term-knot-note = La topologia derivata dall'impalcatura: fili, incroci con sopra/sotto, regioni e validità.
+creation-term-pivot = Perno
+creation-term-pivot-note = Un sito di incrocio su una griglia: il punto medio dello spigolo di una cella, dove puoi posizionare una rottura.
+creation-term-break = Rottura
+creation-term-break-note = Nessuna, Orizzontale o Verticale su un perno. La griglia la traduce in uno stato dello spigolo che cambia il percorso del filo.
+creation-term-mask = Maschera
+creation-term-mask-note = Celle della griglia disattivate in modo che nessun filo vi entri.
+creation-term-strand = Filo
+creation-term-strand-note = Una curva connessa del nodo, chiusa o con estremi nelle terminazioni.
+creation-term-crossing = Incrocio
+creation-term-crossing-note = Dove si incontrano due passaggi: uno sopra e uno sotto.
+creation-term-style = Stile
+creation-term-style-note = L'aspetto senza cambiare la topologia: famiglia di curve, larghezza, stacco, cuspide e colori.
+creation-term-view = Vista
+creation-term-view-note = Un modo di mostrare la scena, come Finita, Scheletro o Foglio di costruzione.
+creation-term-artifact = Artefatto
+creation-term-artifact-note = Byte esportati da una scena per uno scopo e un profilo, come SVG o PNG, con un rapporto di verifica.
+creation-help-learning = Impara provando
+creation-help-learning-note = Apprendimento offre lezioni ed esercizi guidati. Apri una lezione, fai la tua previsione, poi rivela il risultato e leggi la spiegazione. L'ispettore Apprendimento contiene la lezione o l'esercizio attivo.
+creation-help-playback = Per un documento a griglia, apri Riproduzione dal menu Strumenti o dall'ispettore Apprendimento. La riproduzione della costruzione mostra otto passi dai punti di costruzione al disegno finito. Usa Precedente e Successivo per studiare ogni passo; Mostra la matematica aggiunge spiegazioni.
+creation-help-playback-keys = Con il focus sull'area di riproduzione, le frecce cambiano passo, Home e Fine passano al primo e all'ultimo passo, Spazio o K avviano o mettono in pausa, ed Esc chiude la riproduzione. Con movimento ridotto, usa Precedente e Successivo invece della riproduzione automatica.

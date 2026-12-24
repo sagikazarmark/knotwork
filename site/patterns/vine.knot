@@ -1,0 +1,68 @@
+{
+  "format": "knot",
+  "format_version": "1.0.0",
+  "meta": {
+    "title": "Vine border",
+    "licence": "CC0-1.0"
+  },
+  "design": {
+    "source": {
+      "kind": "grid",
+      "cols": 12,
+      "rows": 3,
+      "border": "closed",
+      "breaks": [
+        [4, 3, "v"],
+        [8, 3, "v"],
+        [12, 3, "v"],
+        [16, 3, "v"],
+        [20, 3, "v"]
+      ]
+    },
+    "global_flip": false,
+    "weave_mode": "plain"
+  },
+  "style": {
+    "cell_size": {
+      "value": 10,
+      "unit": "mm"
+    },
+    "width": {
+      "value": 0.36,
+      "unit": "cell"
+    },
+    "gap": {
+      "value": 0.33,
+      "unit": "width"
+    },
+    "cusp": "ogee",
+    "crossing_angle_deg": 45,
+    "crossing_slide": 0.5,
+    "sharpen_corners": false,
+    "stroke": {
+      "kind": "ribbon",
+      "outline": {
+        "width": {
+          "value": 0.068,
+          "unit": "width"
+        },
+        "colour": "#142f4b"
+      }
+    },
+    "colouring": {
+      "kind": "per_strand",
+      "overrides": {}
+    },
+    "palette": {
+      "colours": ["#205c54", "#c38536", "#205c54", "#c38536", "#205c54", "#c38536"]
+    },
+    "background": "#ffffff",
+    "construction": {
+      "grey_k": 15,
+      "dots": true,
+      "breaks": true,
+      "bands": true,
+      "cell_lines": false
+    }
+  }
+}

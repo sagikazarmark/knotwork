@@ -1,0 +1,20 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "card_diode",
+  "name": "Card (diode laser)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "paper",
+    "kerf": {
+      "value": 0.06,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "laser": "allowed",
+    "cutters": ["cricut_knife", "lightburn", "glowforge", "xtool", "generic_laser", "ponoko"],
+    "notes": ["fab-material-note-card-diode"]
+  }
+}

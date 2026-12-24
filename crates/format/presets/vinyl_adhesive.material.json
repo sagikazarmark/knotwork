@@ -1,0 +1,25 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "vinyl_adhesive",
+  "name": "Stencil vinyl, adhesive (single use)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "vinyl",
+    "thickness": {
+      "value": 0.16,
+      "unit": "mm",
+      "confidence": "supported"
+    },
+    "min_feature": {
+      "value": 0.5,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "laser": "never",
+    "cutters": ["cricut_12x12", "cricut_12x24", "silhouette_svg", "silhouette_dxf", "generic_plotter"],
+    "notes": ["fab-material-note-vinyl"]
+  }
+}

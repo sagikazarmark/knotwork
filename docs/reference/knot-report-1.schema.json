@@ -1,0 +1,421 @@
+{
+  "$id": "https://knotwork.cc/schema/knot-report-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Knotwork Validation report v1",
+  "description": "The Validation-report document: fab's\n`ValidationReport` with the `format` envelope. Codes, message ids and fix\nactions are open vocabularies defined by `knotwork-fab`.",
+  "type": "object",
+  "properties": {
+    "format": {
+      "description": "Always `\"knot-report\"`.",
+      "type": "string",
+      "const": "knot-report"
+    },
+    "format_version": {
+      "description": "`1.x.y`.",
+      "type": "string",
+      "pattern": "^1\\.[0-9]+\\.[0-9]+"
+    },
+    "document": {
+      "description": "The checked Document (path or label), when known.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ok": {
+      "description": "No errors.",
+      "type": "boolean"
+    },
+    "forced": {
+      "description": "`--force` let errors through.",
+      "type": "boolean"
+    },
+    "purpose": {
+      "description": "Purpose id.",
+      "type": "string"
+    },
+    "profile": {
+      "description": "Profile id.",
+      "type": "string"
+    },
+    "material": {
+      "description": "Material id.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "default": null
+    },
+    "size_mm": {
+      "description": "Drawn size `[w, h]`, mm.",
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "summary": {
+      "description": "Counts.",
+      "$ref": "#/$defs/ReportSummary"
+    },
+    "issues": {
+      "description": "Findings, sorted by severity then code.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Issue"
+      }
+    },
+    "notes": {
+      "description": "Export notes (Fluent ids).",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    }
+  },
+  "required": [
+    "format",
+    "format_version",
+    "ok",
+    "purpose",
+    "profile",
+    "size_mm",
+    "summary",
+    "issues"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "ReportSummary": {
+      "description": "Report counts.",
+      "type": "object",
+      "properties": {
+        "errors": {
+          "description": "Errors.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "warnings": {
+          "description": "Warnings.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "notes": {
+          "description": "Notes.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "pages": {
+          "description": "Pages.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "bed_fit": {
+          "description": "Fits the page, bed or mat.",
+          "type": "boolean",
+          "default": false
+        },
+        "pieces": {
+          "description": "Pieces of material.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "islands": {
+          "description": "Islands.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "min_bridge_mm": {
+          "description": "Narrowest Bridge, mm.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null
+        },
+        "min_feature_mm": {
+          "description": "Smallest feature, mm.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null
+        },
+        "paths": {
+          "description": "Output paths.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "nodes": {
+          "description": "Nodes.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "open_paths": {
+          "description": "Open paths on closure layers.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "duplicate_segments": {
+          "description": "Duplicate segments.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0,
+          "default": 0
+        },
+        "scale_to_legal": {
+          "description": "Scale that makes everything legal.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "additionalProperties": true
+    },
+    "Issue": {
+      "description": "One finding.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "description": "Check code: `C01`…`C15`, `S03`…`S12`, `T01`, `N01`, `M01`, `K01` (open).",
+          "type": "string",
+          "pattern": "^[A-Z][0-9]{2}$"
+        },
+        "severity": {
+          "description": "Severity.",
+          "$ref": "#/$defs/Severity"
+        },
+        "message_id": {
+          "description": "Fluent message id (`fab-c01-island`).",
+          "type": "string"
+        },
+        "params": {
+          "description": "Message parameters (numbers, `{ value, unit }` quantities, text).",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "location": {
+          "description": "Where.",
+          "$ref": "#/$defs/Location"
+        },
+        "measured": {
+          "description": "Measured value.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "limit": {
+          "description": "Limit compared with.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Measure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fixes": {
+          "description": "Fixes, best first.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fix"
+          },
+          "default": []
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message_id",
+        "location"
+      ],
+      "additionalProperties": true
+    },
+    "Severity": {
+      "description": "Severity.",
+      "oneOf": [
+        {
+          "description": "Blocks export unless forced.",
+          "type": "string",
+          "const": "error"
+        },
+        {
+          "description": "Never blocks.",
+          "type": "string",
+          "const": "warning"
+        },
+        {
+          "description": "Information.",
+          "type": "string",
+          "const": "note"
+        }
+      ]
+    },
+    "Location": {
+      "description": "Where an issue is: `{ \"kind\": \"global\" | \"point\" | \"strand\" | \"crossing\" |\n\"page\" | \"island\" | \"bridge\" | \"path\" | \"layer\", … }`.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Location kind (open vocabulary).",
+          "type": "string"
+        },
+        "at": {
+          "description": "Point in mm (`point`, `island`, `bridge`).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "id": {
+          "description": "Index (`strand`, `crossing`, `island`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "page": {
+          "description": "Page number (`page`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "crossing": {
+          "description": "Crossing index (`bridge`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        },
+        "layer": {
+          "description": "Operation layer (`path`, `layer`).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "index": {
+          "description": "Path index (`path`).",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    "Measure": {
+      "description": "A measured value or limit.",
+      "type": "object",
+      "properties": {
+        "value": {
+          "description": "The number.",
+          "type": "number"
+        },
+        "unit": {
+          "description": "Unit symbol (`mm`, `mm2`, `paths`, `nodes`, `pages`).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "unit"
+      ]
+    },
+    "Fix": {
+      "description": "An offered fix.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "Stable fix id (`scale_to_legal`).",
+          "type": "string"
+        },
+        "label_id": {
+          "description": "Fluent id of the label.",
+          "type": "string"
+        },
+        "params": {
+          "description": "Label parameters.",
+          "type": "object",
+          "additionalProperties": true,
+          "default": {}
+        },
+        "auto": {
+          "description": "Applicable without further input.",
+          "type": "boolean",
+          "default": false
+        },
+        "action": {
+          "description": "The action: `{ \"action\": \"<snake_case name>\", …fields }`.",
+          "$ref": "#/$defs/FixAction"
+        }
+      },
+      "required": [
+        "id",
+        "label_id",
+        "action"
+      ],
+      "additionalProperties": true
+    },
+    "FixAction": {
+      "description": "A fix action, tagged by `action` (open vocabulary defined by `knotwork-fab`).",
+      "type": "object",
+      "properties": {
+        "action": {
+          "description": "Action name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

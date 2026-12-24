@@ -1,0 +1,28 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "thermal_transfer",
+  "name": "Thermal transfer (1-bit PNG, mirrored)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["transfer_sheet"],
+    "format": "png",
+    "alt_formats": ["pdf"],
+    "units": {
+      "kind": "svg_mm",
+      "note_72dpi": false
+    },
+    "budget": {
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "kerf": "none",
+    "cut_order": "inner_first",
+    "registration": "omit",
+    "notes": ["fab-note-thermal-dpi"]
+  }
+}

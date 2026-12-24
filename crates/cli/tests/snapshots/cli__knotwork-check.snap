@@ -1,0 +1,140 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Validate a Design for a Purpose, Profile and Material (the Validation report)
+
+Usage: knotwork check [OPTIONS] <IN>
+
+Arguments:
+  <IN>
+          Input: .knot, SVG/PNG with an embedded Document, `-` or `compact:<CODE>`
+
+Options:
+      --purpose <PURPOSE>
+          Purpose [default: implied by --profile, else the Document's, else screen]
+
+          Possible values:
+          - screen:   On-screen display (default for svg/png)
+          - print:    True-scale print (default for pdf)
+          - transfer: Transfer sheet: ribbon edges at a fixed line weight
+          - stencil:  Cut stencil (check, svg, dxf and the stencil preview)
+          - laser:    Laser (check and dxf)
+          - plotter:  Pen plotter / drag knife (check and dxf)
+          - cnc:      CNC: ribbon outlines, stopped V-carve centrelines and inlay pairs (svg, dxf) or a relief heightmap (png)
+          - solid:    3D solid: a ring or pendant mesh (3mf, stl, obj) or Blender curves
+          - chart:    Stitch, knitting or bead chart of a Grid Design (pdf, svg, png, txt)
+
+      --profile <ID|FILE>
+          Profile: a bundled id (lightburn, cricut_12x12, …) or a *.profile.json file
+
+      --material <ID|FILE>
+          Material: a bundled id (pet_190, ply_3, …) or a *.material.json file
+
+      --style <PRESET-ID|FILE>
+          Style: a Preset id or a *.style.json file [default: the Document's Style]
+
+      --size <L[unit]|WxH[unit]>
+          Physical size of the Design's longest side, or WxH to fit inside [default: the Document's size]
+
+      --cell <MM>
+          Cell pitch in mm (instead of --size)
+
+      --kerf <MM>
+          Laser kerf in mm [default: the Material's]
+
+      --frame-margin <MM>
+          Cut stencil Frame margin in mm
+          
+          [default: 15]
+
+      --pencil-offset <MM>
+          Cut stencil pencil offset in mm [default: the Material's calibration, else 0.30 for a 0.5 mm pencil]
+
+      --stencil
+          Laser: the cut is a through-cut stencil (Frame, island check)
+
+      --ring <SYS:SIZE>
+          Solid: a ring of this size SYS:SIZE (ISO:54, US:7, UK:N½, DE:17.2) [default: the Document's, else the Source's own diameter]
+
+      --section <SECTION>
+          Solid: cross-section swept along every Strand [default: round]
+
+          Possible values:
+          - round:        Round wire, ⌀ the Width
+          - half-round:   Half-round, flat face inward, Width wide and half as thick
+          - d:            D shape: round with a flat inner face 0.7 × Width wide
+          - rect:         Flat strip, Width × --thickness, square edges
+          - rounded-rect: Flat strip with its edges rounded (0.2 mm)
+
+      --thickness <MM>
+          Solid: section thickness in mm for rect and rounded-rect [default: 0.8 × Width]
+
+      --weave-height <MM>
+          Solid: height between an over and an under Pass in mm [default: the section thickness]
+
+      --base-band <MM>
+          Solid: a solid band under the knot, this thick in mm (a smooth inside for rings) [default: none, openwork]
+
+      --mesh-resolution <MM>
+          Solid: mesh grid spacing in mm [default: Width / 12]
+
+      --bit <DEG>
+          CNC: V-bit angle in degrees (90, 60, 30, …); the report gives the depth w / (2·tan(θ/2)) [default: 90]
+
+      --stock <MM>
+          CNC: stock thickness in mm; N01 warns when a cut leaves less than 1 mm [default: the Material's]
+
+      --stop <MM>
+          CNC: V-carve centrelines stop this far past the Gap boundary of every under-crossing, in mm [default: half the Width]
+
+      --inlay <MM>
+          CNC: write an inlay pair (INLAY_F pocket, INLAY_M plug mirrored beside it), the plug inset by this glue gap in mm (0.05–0.1)
+
+      --tool <ID|FILE>
+          Tool the result is worked with: a bundled id (swivel_knife, v_tool_60_6, …) or a *.tool.json file (check K01)
+
+      --strict
+          Treat warnings as errors (exit 2)
+
+      --force
+          Exit 0 despite errors (the report says `forced`)
+
+      --report <PATH>
+          Also write the report (knot-report JSON) to this file
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)
+
+A Profile implies its Purpose (lightburn → laser; cricut_*, silhouette_* → stencil, or plotter
+with --purpose plotter; carbide_create, vcarve, easel → cnc). Without flags the Document's own
+fabrication settings are used, else the screen Purpose.
+Exit 0 when the report has no errors (and no warnings with --strict), 2 otherwise.

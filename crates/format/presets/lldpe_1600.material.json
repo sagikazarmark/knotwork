@@ -1,0 +1,40 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "lldpe_1600",
+  "name": "LLDPE 1.6 mm (1/16 in)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "sheet",
+    "thickness": {
+      "value": 1.6,
+      "unit": "mm",
+      "confidence": "supported"
+    },
+    "min_bridge": {
+      "value": 3,
+      "unit": "mm",
+      "confidence": "convention"
+    },
+    "min_feature": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "supported"
+    },
+    "min_piece": {
+      "value": 6,
+      "unit": "mm",
+      "confidence": "supported"
+    },
+    "kerf": {
+      "value": 0.2,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "laser": "only",
+    "cutters": ["lightburn", "glowforge", "xtool", "generic_laser", "ponoko"],
+    "notes": ["fab-material-note-lldpe"]
+  }
+}

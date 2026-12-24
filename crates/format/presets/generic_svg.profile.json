@@ -1,0 +1,77 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "generic_svg",
+  "name": "Generic fabrication SVG",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["cut_stencil", "laser", "plotter", "cnc"],
+    "format": "svg",
+    "layers": [
+      {
+        "layer": "cut",
+        "label": "cut",
+        "stroke": "#FF0000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "CUT",
+        "aci": 1,
+        "output": true
+      },
+      {
+        "layer": "score",
+        "label": "score",
+        "stroke": "#0000FF",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "SCORE",
+        "aci": 5,
+        "output": true
+      },
+      {
+        "layer": "engrave",
+        "label": "engrave",
+        "fill": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "ENGRAVE",
+        "aci": 7,
+        "output": true
+      },
+      {
+        "layer": "registration",
+        "label": "registration",
+        "stroke": "#000000",
+        "stroke_width": {
+          "value": 0.1,
+          "unit": "mm"
+        },
+        "dxf_name": "REG",
+        "aci": 30,
+        "output": true
+      }
+    ],
+    "units": {
+      "kind": "svg_mm",
+      "note_72dpi": false
+    },
+    "forbidden": ["clip", "mask", "pattern", "text", "image", "gradient", "transform", "use", "filter"],
+    "budget": {
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "kerf": "baked",
+    "cut_order": "inner_first",
+    "registration": "cut"
+  }
+}

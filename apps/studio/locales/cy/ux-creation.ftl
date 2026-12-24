@@ -1,0 +1,64 @@
+# DRAFT — machine-assisted, awaiting native review
+# Camau cyntaf, dilysu creu a thynnu pecynnau patrymau.
+creation-required = Rhowch werth ar gyfer { $field }.
+creation-number = { $field }: rhowch rif meidraidd.
+creation-whole = { $field }: rhowch rif cyfan; ni chefnogir ffracsiynau yma.
+creation-half = { $field }: rhowch rif cyfan neu hanner cam, megis 2.5.
+creation-range = { $field }: rhowch werth o { $min } i { $max }.
+creation-whole-hint = Rhifau cyfan o { $min } i { $max }.
+creation-half-hint = O { $min } i { $max }, mewn camau o hanner cylch.
+creation-corners-divide = Rhaid i nifer y corneli rannu nifer y sectorau yn union. Ar gyfer 12 sector, dewiswch 3, 4, 6 neu 12 o gorneli.
+
+creation-mirror-lr = Drych chwith ↔ dde
+creation-mirror-tb = Drych top ↔ gwaelod
+creation-half-turn = Hanner tro (180°)
+creation-quarter-turn = Chwarter tro (90°)
+creation-symmetry-note = Mae cymesuredd yn ailadrodd eich golygiadau nesaf i doriadau wrth golynnau cyfatebol. Nid yw'n aildrefnu toriadau presennol.
+creation-quarter-square = Mae angen grid sgwâr ar chwarter tro: rhaid i nifer y colofnau a'r rhesi fod yn gyfartal.
+creation-mirror-weave = Mae toriadau wedi'u hadlewyrchu yn cynhyrchu'r gwead wedi'i droi drosodd, yn hytrach nag adlewyrchu dros/dan. Mae Troi'r cyfan drosodd yn cyfnewid dros a dan ym mhob croesiad.
+
+creation-pack-remove-title = Cadarnhau tynnu pecyn patrymau
+creation-pack-remove-note = Tynnu “{ $name }” o'r pecynnau patrymau sydd wedi'u gosod? Bydd ei dempledi a'i ragosodiadau'n gadael y catalog. Bydd dogfennau presennol yn aros yn gyfan. I'w adfer, mewnforiwch y pecyn patrymau eto.
+creation-pack-remove-confirm = Tynnu “{ $name }”
+
+creation-help-first = Eich golygiad cyntaf
+creation-help-start = Dewiswch Dogfen newydd, cadwch Grid wedi'i ddewis, a chreuwch grid bach megis 4 colofn × 4 rhes. Mae'n dechrau fel pleth: gwead di-dor heb doriadau.
+creation-help-break = Yn y golygydd, dewiswch yr offeryn Toriad. Cliciwch golyn (canolbwynt ymyl cell) i gylchu Dim → Llorweddol → Fertigol → Dim. Mae toriad yn newid sut mae'r llinynnau'n troi yno.
+creation-help-observe = Rhowch gynnig ar Taflen lunio yn Golwg i weld y dotiau a'r toriadau, yna Gorffenedig i weld y rhubanau. Edrychwch ar nifer y llinynnau: gall toriad uno dau linyn neu rannu un.
+creation-help-undo = Dewiswch Dadwneud i adfer y cyflwr cyn eich golygiad diwethaf; mae Ailwneud yn ei gymhwyso eto. Rhowch gynnig ar golyn gwahanol a chymharwch y canlyniad.
+creation-help-save = Dewiswch Cadw i gadw'r ddogfen, gan gynnwys ei dyluniad a'i harddull. Mae Allforio yn creu arteffact at ddiben a ddewiswyd; nid yw'n disodli'ch dogfen olygadwy.
+creation-help-shortcuts = Llwybrau byr bysellfwrdd
+creation-help-key-scope = Defnyddiwch Ctrl ar Windows/Linux neu ⌘ ar macOS. Mae llwybrau byr golygu'n gweithio pan fo'r ffocws ar y cynfas; mae teipio mewn maes yn golygu'r maes hwnnw.
+creation-help-fit = Ffitio'r dyluniad yn y cynfas
+creation-help-canvas-keys = Ar gynfas grid: mae B yn dewis Toriad; mae'r bysellau saeth yn symud rhwng colynnau; mae Enter yn cylchu'r toriad; mae Shift+Enter yn cylchu am yn ôl. Mae H yn gosod Llorweddol, V yn gosod Fertigol, N yn clirio'r toriad. Daliwch Space a llusgwch i symud yr olwg. Mae bysellau 1–4 yn dewis Gorffenedig, Sgerbwd, Taflen lunio a Pelydr-X.
+creation-help-glossary = Geirfa'r parth
+creation-term-document = Dogfen
+creation-term-document-note = Yr hyn rydych yn ei gadw a'i agor: un dyluniad ynghyd â'i osodiadau arddull, golwg a gweithgynhyrchu, wedi'i storio fel JSON .knot.
+creation-term-design = Dyluniad
+creation-term-design-note = Eich disgrifiad golygadwy: ffynhonnell ynghyd â gwerthoedd sy'n diystyru'r rhagosodiadau fesul elfen.
+creation-term-source = Ffynhonnell
+creation-term-source-note = Y dull creu a'i baramedrau, megis grid â thoriadau a mygydau neu drefniant pegynol o gylchoedd a sectorau.
+creation-term-scaffold = Sgaffald
+creation-term-scaffold-note = Y graff planar sy'n deillio o'r ffynhonnell, gyda chyflwr ymyl ar bob ymyl. Mae algorithmau'n defnyddio'r graff hwn i ddeillio'r cwlwm.
+creation-term-knot = Cwlwm
+creation-term-knot-note = Y dopoleg sy'n deillio o'r sgaffald: llinynnau, croesiadau â dros/dan, ardaloedd a dilysrwydd.
+creation-term-pivot = Colyn
+creation-term-pivot-note = Safle croesi ar grid: canolbwynt ymyl cell, lle gallwch osod toriad.
+creation-term-break = Toriad
+creation-term-break-note = Dim, Llorweddol neu Fertigol wrth golyn. Mae'r grid yn ei drosi'n gyflwr ymyl sy'n newid llwybr y llinyn.
+creation-term-mask = Mwgwd
+creation-term-mask-note = Celloedd grid wedi'u diffodd fel nad oes llinyn yn mynd i mewn iddynt.
+creation-term-strand = Llinyn
+creation-term-strand-note = Un gromlin gysylltiedig o'r cwlwm, yn gaeedig neu'n gorffen mewn terfyniadau.
+creation-term-crossing = Croesiad
+creation-term-crossing-note = Lle mae dau basiad yn cyfarfod: un dros ac un dan.
+creation-term-style = Arddull
+creation-term-style-note = Ymddangosiad heb newid topoleg: teulu cromliniau, lled, bwlch, cwsb a lliwiau.
+creation-term-view = Golwg
+creation-term-view-note = Ffordd o ddangos yr olygfa, megis Gorffenedig, Sgerbwd neu Taflen lunio.
+creation-term-artifact = Arteffact
+creation-term-artifact-note = Beitiau wedi'u hallforio o olygfa ar gyfer diben a phroffil, megis SVG neu PNG, gydag adroddiad dilysu.
+creation-help-learning = Dysgu drwy roi cynnig arni
+creation-help-learning-note = Mae Dysgu yn cynnig gwersi ac ymarferion dan arweiniad. Agorwch wers, gwnewch eich rhagfynegiad, yna datgelwch y canlyniad a darllenwch yr esboniad. Mae'r arolygydd Dysgu yn cynnwys y wers neu'r ymarfer gweithredol.
+creation-help-playback = Ar gyfer dogfen grid, agorwch Ail-chwarae o'r ddewislen Offer neu'r arolygydd Dysgu. Mae ail-chwarae'r llunio yn dangos wyth cam o'r dotiau llunio i'r dyluniad gorffenedig. Defnyddiwch Blaenorol a Nesaf i astudio pob cam; mae Dangos y fathemateg yn ychwanegu esboniadau.
+creation-help-playback-keys = Gyda'r ffocws ar y cam ail-chwarae, mae'r bysellau saeth yn symud un cam, Home ac End yn neidio i'r cam cyntaf a'r olaf, Space neu K yn chwarae neu'n oedi, ac Escape yn cau'r ail-chwarae. Gyda llai o symudiad, defnyddiwch Blaenorol a Nesaf yn lle chwarae awtomatig.

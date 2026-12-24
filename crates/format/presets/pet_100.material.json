@@ -1,0 +1,35 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "pet_100",
+  "name": "Mylar/PET film 0.10 mm (4 mil)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "film",
+    "thickness": {
+      "value": 0.1,
+      "unit": "mm",
+      "confidence": "supported"
+    },
+    "min_bridge": {
+      "value": 1.5,
+      "unit": "mm",
+      "confidence": "convention"
+    },
+    "min_feature": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "convention"
+    },
+    "kerf": {
+      "value": 0.1,
+      "unit": "mm",
+      "confidence": "unverified"
+    },
+    "laser": "allowed",
+    "cutters": ["cricut_12x12", "cricut_12x24", "silhouette_svg", "silhouette_dxf", "generic_plotter", "lightburn", "glowforge", "xtool", "generic_laser", "ponoko"],
+    "notes": ["fab-material-note-pet-100"]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "material",
+  "id": "ply_3",
+  "name": "Plywood 3 mm",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "class": "board",
+    "thickness": {
+      "value": 3,
+      "unit": "mm",
+      "confidence": "supported"
+    },
+    "min_bridge": {
+      "value": 3,
+      "unit": "mm",
+      "confidence": "convention"
+    },
+    "min_feature": {
+      "value": 1,
+      "unit": "mm",
+      "confidence": "verified"
+    },
+    "min_piece": {
+      "value": 6,
+      "unit": "mm",
+      "confidence": "verified"
+    },
+    "kerf": {
+      "value": 0.2,
+      "unit": "mm",
+      "confidence": "convention"
+    },
+    "laser": "only",
+    "cutters": ["lightburn", "glowforge", "xtool", "generic_laser", "ponoko"],
+    "notes": ["fab-material-note-board"]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": "knot-preset",
+  "format_version": "1.0.0",
+  "kind": "profile",
+  "id": "chart_pdf",
+  "name": "Stitch chart (PDF)",
+  "version": "1.0.0",
+  "licence": "CC0-1.0",
+  "values": {
+    "purposes": ["chart"],
+    "format": "pdf",
+    "alt_formats": ["svg"],
+    "units": {
+      "kind": "pdf_pt"
+    },
+    "budget": {
+      "simplify_start": {
+        "value": 0.05,
+        "unit": "mm"
+      }
+    },
+    "kerf": "none",
+    "cut_order": "inner_first",
+    "registration": "omit"
+  }
+}

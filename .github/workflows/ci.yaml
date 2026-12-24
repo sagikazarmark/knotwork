@@ -1,0 +1,179 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: devenv shell -- bash -e {0}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_PROFILE_DEV_DEBUG: 0
+  CARGO_INCREMENTAL: 0
+  RUSTFLAGS: -D warnings
+
+jobs:
+  fmt:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - &checkout
+        name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - &setup-devenv
+        name: Set up devenv
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
+
+      - name: Check formatting
+        run: just fmt
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - &rust-cache
+        name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+          cmd-format: devenv shell -- {0}
+
+      - name: Run Clippy on native and wasm32 targets
+        run: just clippy
+
+  tests:
+    name: Tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - run: just test
+      - run: just determinism
+      - &upload-hashes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: determinism-${{ runner.os }}
+          path: target/determinism/hashes.txt
+          if-no-files-found: error
+
+  # Exercise the native desktop toolchains, including Windows without Nix.
+  desktop:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - *checkout
+      - name: Read the workspace toolchain pin
+        id: rust
+        run: |
+          version=$(sed -n 's/^rust = "\(.*\)"$/\1/p' apps/studio/scripts/release-tools.toml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: ${{ steps.rust.outputs.version }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/studio/package-lock.json
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        with:
+          tool: just
+      - run: just test
+      - run: just determinism
+      - *upload-hashes
+
+  determinism:
+    name: Determinism (compare)
+    needs: [tests, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: determinism-*
+      - name: Compare all three platforms
+        shell: bash
+        run: |
+          diff -u determinism-Linux/hashes.txt determinism-macOS/hashes.txt
+          diff -u determinism-Linux/hashes.txt determinism-Windows/hashes.txt
+
+  msrv:
+    name: MSRV
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - name: Set up devenv at the minimum Rust version
+        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
+        with:
+          profile: msrv
+      - *rust-cache
+      - run: just check
+
+  wasm:
+    name: wasm32 and no_std
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - run: just wasm
+
+  doc:
+    name: Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - run: just doc
+
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - run: just audit
+
+  deny:
+    name: Deny
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - run: just deny
+
+  server:
+    name: Server / CLI parity and smoke tests
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *setup-devenv
+      - *rust-cache
+      - run: just server
+
+  app-web:
+    name: Studio
+    uses: ./.github/workflows/app-web.yml

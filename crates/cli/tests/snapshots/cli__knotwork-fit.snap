@@ -1,0 +1,82 @@
+---
+source: crates/cli/tests/cli.rs
+expression: help(c)
+---
+Fit a Border's Units to a length: repeat counts, cell pitch, stretch or spacer
+
+Usage: knotwork fit [OPTIONS] --length <LEN> [IN]
+
+Arguments:
+  [IN]
+          A Border Document (its Unit, Corner units and cell pitch); omit to fit a bare Unit (--unit)
+
+Options:
+      --length <LEN>
+          Target length (300mm, 30cm, 11.8in)
+
+      --unit <LEN>
+          Nominal Unit length (without IN; with IN: overrides the cell pitch)
+
+      --cells <N>
+          Cells per Unit (without IN)
+          
+          [default: 1]
+
+      --corners <N>
+          Corner units on the path (without IN)
+          
+          [default: 0]
+
+      --corner-cells <N>
+          Cells one Corner unit takes along the path (without IN)
+          
+          [default: 0]
+
+      --policy <POLICY>
+          How Units fill the length
+
+          Possible values:
+          - stretch: Stretch or squeeze every Unit within --tolerance
+          - spacer:  Keep nominal Units; leave the remainder as a spacer
+          - exact:   Only counts that fill the length exactly
+          
+          [default: stretch]
+
+      --tolerance <PCT>
+          Largest accepted stretch, percent
+          
+          [default: 5]
+
+      --exclude <LEN>
+          A length the knotwork must not cover (a buckle, holes); repeatable
+
+  -h, --help
+          Print help (see a summary with '-h')
+
+Global options:
+      --json
+          Print one JSON envelope on stdout instead of human output
+
+  -q, --quiet
+          Errors only on stderr
+
+  -v, --verbose...
+          More detail on stderr (-v info with timings, -vv debug)
+
+      --color <WHEN>
+          Colour human output on stderr (NO_COLOR is honoured)
+
+          Possible values:
+          - auto:   When stderr is a terminal and NO_COLOR is unset
+          - always: Always
+          - never:  Never
+          
+          [default: auto]
+
+      --presets-dir <DIR>
+          Directory of user preset files (*.style.json, *.material.json, *.profile.json)
+          
+          [env: KNOTWORK_PRESETS]
+
+      --pack <DIR>
+          Pattern pack folder whose Zoomorph glyphs (heads/*.json) Designs may use (repeatable; later packs shadow earlier ones)

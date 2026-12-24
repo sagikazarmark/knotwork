@@ -1,0 +1,10 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 97c190c3a6ab54f5246a62b070c5f96741a1eec9720e1c8cddc9832f4ba7586e # shrinks to d = Design { source: Grid(GridSource { cols: 1, rows: Half(4), border: Closed, breaks: {Pivot { x: 1, y: 2 }: Horizontal}, masks: {}, stitch: None }), global_flip: false, weave: Plain, flips: {}, terminations: [], strand_overrides: {} }, pick = Index(0), to = 1
+cc 87eae13e5b4f516ec136e0457665d1d0a1761a2849a767a0229a5bc728be761c # shrinks to d = Design { source: Grid(GridSource { cols: 1, rows: Half(4), border: Closed, breaks: {Pivot { x: 1, y: 2 }: Vertical}, masks: {}, stitch: None }), global_flip: false, weave: Plain, flips: {}, terminations: [], strand_overrides: {} }, pick = Index(0), to = 0
+cc f7d183028f0b4aa608c40a18bde1898b90224f0ec7a29aefffbd002d6ddb0e80 # shrinks to d = Design { source: Grid(GridSource { cols: 1, rows: Half(6), border: Closed, breaks: {Pivot { x: 1, y: 2 }: Horizontal, Pivot { x: 1, y: 4 }: Horizontal}, masks: {}, stitch: None }), global_flip: false, weave: Plain, flips: {}, terminations: [], strand_overrides: {} }, pick = Index(0), to = 2
+cc 3a6ba585331cc4e2d095df26e8e75765ba438d3841cd1e738be79a7eeba9d82d # shrinks to d = Design { source: Grid(GridSource { cols: 6, rows: Half(2), border: Closed, breaks: {Pivot { x: 2, y: 1 }: Horizontal, Pivot { x: 4, y: 1 }: Horizontal, Pivot { x: 6, y: 1 }: Horizontal, Pivot { x: 8, y: 1 }: Vertical}, masks: {}, stitch: None }), global_flip: false, weave: Plain, flips: {}, terminations: [], strand_overrides: {} }, pick = Index(11068046444225730970), to = 1

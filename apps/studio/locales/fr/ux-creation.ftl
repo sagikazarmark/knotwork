@@ -1,0 +1,64 @@
+# DRAFT — machine-assisted, awaiting native review
+# Premiers pas, validation de la création et suppression des packs de motifs.
+creation-required = Saisissez une valeur pour { $field }.
+creation-number = { $field } : saisissez un nombre fini.
+creation-whole = { $field } : saisissez un nombre entier ; les fractions ne sont pas prises en charge ici.
+creation-half = { $field } : saisissez un nombre entier ou un demi-pas, par exemple 2,5.
+creation-range = { $field } : saisissez une valeur de { $min } à { $max }.
+creation-whole-hint = Nombres entiers de { $min } à { $max }.
+creation-half-hint = De { $min } à { $max }, par pas de 0,5 couronne.
+creation-corners-divide = Le nombre d'angles doit diviser exactement le nombre de secteurs. Pour 12 secteurs, choisissez 3, 4, 6 ou 12 angles.
+
+creation-mirror-lr = Miroir gauche ↔ droite
+creation-mirror-tb = Miroir haut ↔ bas
+creation-half-turn = Demi-tour (180°)
+creation-quarter-turn = Quart de tour (90°)
+creation-symmetry-note = La symétrie répète vos prochaines modifications de ruptures aux pivots correspondants. Elle ne réorganise pas les ruptures existantes.
+creation-quarter-square = Le quart de tour nécessite une grille carrée : le nombre de colonnes et de lignes doit être identique.
+creation-mirror-weave = Les ruptures en miroir produisent l'entrelacs retourné, plutôt qu'un miroir du dessus/dessous. Tout inverser échange dessus et dessous à chaque croisement.
+
+creation-pack-remove-title = Confirmer la suppression du pack de motifs
+creation-pack-remove-note = Supprimer « { $name } » des packs de motifs installés ? Ses modèles et préréglages quitteront le catalogue. Les documents existants resteront intacts. Pour le rétablir, importez à nouveau le pack de motifs.
+creation-pack-remove-confirm = Supprimer « { $name } »
+
+creation-help-first = Votre première modification
+creation-help-start = Choisissez Nouveau document, gardez Grille sélectionnée et créez une petite grille, par exemple de 4 colonnes × 4 lignes. Elle commence comme une tresse : un entrelacs continu sans ruptures.
+creation-help-break = Dans l'éditeur, choisissez l'outil Rupture. Cliquez sur un pivot (le milieu d'une arête de case) pour parcourir Aucune → Horizontale → Verticale → Aucune. Une rupture change la façon dont les brins tournent à cet endroit.
+creation-help-observe = Essayez Feuille de construction dans Vue pour voir les points et les ruptures, puis Fini pour voir les rubans. Observez le nombre de brins : une rupture peut réunir deux brins ou en diviser un.
+creation-help-undo = Choisissez Annuler pour revenir à l'état précédant votre dernière modification ; Rétablir l'applique de nouveau. Essayez un autre pivot et comparez le résultat.
+creation-help-save = Choisissez Enregistrer pour conserver le document, y compris son dessin et son style. Exporter crée un artefact pour un usage choisi ; cela ne remplace pas votre document modifiable.
+creation-help-shortcuts = Raccourcis clavier
+creation-help-key-scope = Utilisez Ctrl sous Windows/Linux ou ⌘ sous macOS. Les raccourcis d'édition fonctionnent lorsque le canevas a le focus ; saisir du texte dans un champ modifie ce champ.
+creation-help-fit = Ajuster le dessin au canevas
+creation-help-canvas-keys = Sur un canevas de grille : B sélectionne Rupture ; les flèches déplacent le curseur entre les pivots ; Entrée fait défiler les ruptures ; Maj+Entrée les parcourt en sens inverse. H définit Horizontale, V définit Verticale et N efface la rupture. Maintenez Espace et faites glisser pour déplacer la vue. Les touches 1–4 sélectionnent Fini, Squelette, Feuille de construction et Rayons X.
+creation-help-glossary = Glossaire du domaine
+creation-term-document = Document
+creation-term-document-note = Ce que vous enregistrez et ouvrez : un dessin avec ses réglages de style, de vue et de fabrication, stocké en JSON .knot.
+creation-term-design = Dessin
+creation-term-design-note = Votre description modifiable : une source et des valeurs propres à chaque élément.
+creation-term-source = Source
+creation-term-source-note = La méthode de création et ses paramètres, comme une grille avec ruptures et masques ou une disposition polaire de couronnes et de secteurs.
+creation-term-scaffold = Armature
+creation-term-scaffold-note = Le graphe planaire dérivé de la source, avec un état d'arête sur chaque arête. Les algorithmes utilisent ce graphe pour en déduire le nœud.
+creation-term-knot = Nœud
+creation-term-knot-note = La topologie dérivée de l'armature : brins, croisements avec dessus/dessous, régions et validité.
+creation-term-pivot = Pivot
+creation-term-pivot-note = Un site de croisement sur une grille : le milieu d'une arête de case, où vous pouvez placer une rupture.
+creation-term-break = Rupture
+creation-term-break-note = Aucune, Horizontale ou Verticale sur un pivot. La grille la traduit en un état d'arête qui modifie le parcours du brin.
+creation-term-mask = Masque
+creation-term-mask-note = Des cases de grille désactivées pour qu'aucun brin n'y pénètre.
+creation-term-strand = Brin
+creation-term-strand-note = Une courbe connexe du nœud, fermée ou se terminant par des terminaisons.
+creation-term-crossing = Croisement
+creation-term-crossing-note = L'endroit où deux passages se rencontrent : l'un dessus, l'autre dessous.
+creation-term-style = Style
+creation-term-style-note = L'apparence sans changer la topologie : famille de courbes, largeur, écart, rebroussement et couleurs.
+creation-term-view = Vue
+creation-term-view-note = Une façon d'afficher la scène, comme Fini, Squelette ou Feuille de construction.
+creation-term-artifact = Artefact
+creation-term-artifact-note = Des octets exportés d'une scène pour un usage et un profil, comme SVG ou PNG, avec un rapport de validation.
+creation-help-learning = Apprendre en essayant
+creation-help-learning-note = Apprentissage propose des leçons et des exercices guidés. Ouvrez une leçon, faites votre prédiction, puis révélez le résultat et lisez l'explication. L'inspecteur Apprentissage contient la leçon ou l'exercice actif.
+creation-help-playback = Pour un document de grille, ouvrez Lecture depuis le menu Outils ou l'inspecteur Apprentissage. La lecture de construction montre huit étapes, des points de construction au dessin fini. Utilisez Étape précédente et Étape suivante pour étudier chaque étape ; Montrer les maths ajoute des explications.
+creation-help-playback-keys = Lorsque la zone de lecture a le focus, les flèches changent d'étape, Début et Fin passent à la première et à la dernière étape, Espace ou K lancent ou suspendent la lecture, et Échap la ferme. Avec les mouvements réduits, utilisez Étape précédente et Étape suivante plutôt que la lecture automatique.
