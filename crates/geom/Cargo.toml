@@ -21,9 +21,9 @@ std = ["knotwork-core/std", "kurbo/std"]
 knotwork-core = { workspace = true }
 
 # 9.2 changed intersection rounding, altering stencil cut paths.
-i_overlay = { version = "=9.1.0", default-features = false }
+i_overlay = { version = "=9.4.0", default-features = false }
 # 0.13.2 changes Bézier offsets in the geometry and SVG fixtures.
-kurbo = { version = "=0.13.1", default-features = false, features = ["libm"] }
+kurbo = { version = "=0.13.2", default-features = false, features = ["libm"] }
 libm = { workspace = true }
 serde = { workspace = true, features = ["alloc"], optional = true }
 
