@@ -1,8 +1,7 @@
 [package]
 name = "knotwork-cli"
-description = "The `knotwork` command-line tool: render, convert, generate, analyse and share Celtic knotwork"
-readme = "README.md"
 version.workspace = true
+description = "The `knotwork` command-line tool: render, convert, generate, analyse and share Celtic knotwork"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -13,31 +12,32 @@ keywords = ["celtic", "knotwork", "interlace", "cli", "svg"]
 categories = ["command-line-utilities", "graphics"]
 publish = false
 
-[[bin]]
-name = "knotwork"
-path = "src/main.rs"
-
 [dependencies]
 knotwork-core = { workspace = true, features = ["std"] }
-knotwork-geom = { workspace = true, features = ["std"] }
-knotwork-render = { workspace = true, features = ["std", "raster", "anim"] }
 knotwork-fab = { workspace = true, features = ["std", "pdf", "dxf", "mesh", "png", "raster", "serde"] }
-knotwork-format = { workspace = true, features = ["std", "schemars", "embed", "import", "archive"] }
-knotwork-presets = { workspace = true }
 knotwork-fonts = { workspace = true }
-clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions", "env", "string"] }
-serde_json = { version = "1", features = ["preserve_order"] }
+knotwork-format = { workspace = true, features = ["std", "schemars", "embed", "import", "archive"] }
+knotwork-geom = { workspace = true, features = ["std"] }
+knotwork-presets = { workspace = true }
+knotwork-render = { workspace = true, features = ["std", "raster", "anim"] }
+
+clap = { workspace = true, features = ["suggestions", "string"] }
 notify = "9"
 rayon = "1.10"
+serde_json = { workspace = true, features = ["preserve_order"] }
 
 [dev-dependencies]
 assert_cmd = "2"
+insta = { workspace = true }
+png = { workspace = true }
 predicates = { version = "3", default-features = false }
-insta = "1"
-sha2 = "0.11"
-tempfile = "3"
-roxmltree = "0.21"
-png = "0.18"
+roxmltree = { workspace = true, default-features = true }
+sha2 = { workspace = true, default-features = true }
+tempfile = { workspace = true }
+
+[[bin]]
+name = "knotwork"
+path = "src/main.rs"
 
 [lints]
 workspace = true

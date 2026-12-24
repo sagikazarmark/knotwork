@@ -1,8 +1,7 @@
 [package]
 name = "knotwork-render"
-description = "Celtic knotwork rendering: Scene to SVG, display lists and raster images"
-readme = "README.md"
 version.workspace = true
+description = "Celtic knotwork rendering: Scene to SVG, display lists and raster images"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -14,27 +13,28 @@ categories.workspace = true
 
 [features]
 default = ["std"]
-std = ["knotwork-geom/std", "knotwork-core/std"]
-raster = ["std", "dep:resvg", "dep:png"]
 # Animation frames and their GIF / APNG encoders.
 anim = ["raster", "dep:gif", "dep:color_quant"]
+raster = ["std", "dep:resvg", "dep:png"]
+std = ["knotwork-geom/std", "knotwork-core/std"]
 
 [dependencies]
 knotwork-core = { workspace = true }
 knotwork-geom = { workspace = true }
-libm = "0.2"
-hashbrown = { version = "0.17", default-features = false, features = ["default-hasher"] }
-resvg = { version = "0.51", default-features = false, optional = true }
-png = { version = "0.18", optional = true }
-gif = { version = "0.14", default-features = false, features = ["std"], optional = true }
+
 color_quant = { version = "2", optional = true }
+gif = { workspace = true, optional = true }
+hashbrown = { version = "0.17", default-features = false, features = ["default-hasher"] }
+libm = { workspace = true }
+png = { workspace = true, optional = true }
+resvg = { version = "0.51", default-features = false, optional = true }
 
 [dev-dependencies]
-insta = "1"
-gif = { version = "0.14", default-features = false, features = ["std"] }
-roxmltree = "0.21"
-png = "0.18"
+gif = { workspace = true }
+insta = { workspace = true }
+png = { workspace = true }
 psd = "0.3"
+roxmltree = { workspace = true, default-features = true }
 
 [[example]]
 name = "render"
@@ -54,3 +54,9 @@ required-features = ["raster"]
 
 [lints]
 workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[package.metadata.release]
+release = true

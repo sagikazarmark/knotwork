@@ -1,13 +1,86 @@
 # knotwork-fab
 
-Fabrication for [Knotwork](https://github.com/sagikazarmark/knotwork), an open-source
-toolkit for designing, rendering, analysing and fabricating Celtic knotwork. A
-declared **Purpose** (Screen, Print, Transfer sheet, Cut stencil, Laser, Plotter,
-CNC, Solid, Chart), a **Profile** (the conventions of a machine or program) and a
-**Material** (physical limits) turn a **Scene** into an **Artifact** — bytes plus the
-**Validation report** they were checked with. Validation reports, never silently
-rescales: an export blocked by errors says why and offers fixes, and `force`
-writes it anyway.
+[![Rust version](https://img.shields.io/badge/rust-1.92-blue?style=flat-square)](https://github.com/sagikazarmark/knotwork/blob/main/Cargo.toml)
+
+**Check knotwork against material and machine limits, then export print sheets, cut paths, charts or 3D models.**
+
+Part of [Knotwork](https://github.com/sagikazarmark/knotwork). If a design
+doesn't fit, validation tells you why and suggests fixes. The print writer
+keeps your chosen scale.
+
+## Quick start
+
+Until the first release, clone `knotwork` beside your Rust project and add
+these path dependencies to your project's `Cargo.toml`. This example uses the
+default `pdf` feature.
+
+```toml
+[dependencies]
+knotwork-core = { path = "../knotwork/crates/core" }
+knotwork-fab = { path = "../knotwork/crates/fab" }
+knotwork-geom = { path = "../knotwork/crates/geom" }
+```
+
+In `src/main.rs`, lay out a 40 × 30 grid at the default 10 mm cell pitch:
+
+```rust
+use knotwork_core::{Design, GridSource};
+use knotwork_fab::{print_pdf, validate_print, Labels, PrintSpec, TilingSpec};
+use knotwork_geom::{layout, LayoutOptions, Purpose, Style};
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let design = Design::grid(GridSource::new(40, 30));
+    let knot = design.weave()?;
+    let style = Style::default();
+    let scene = layout(&knot, &design, &style, Purpose::Print, &LayoutOptions::default())?;
+
+    // The full-size design doesn't fit on one A4 sheet.
+    let report = validate_print(&scene, &style, &PrintSpec::default());
+    assert!(!report.ok());
+
+    let spec = PrintSpec { tiling: TilingSpec::on(), ..PrintSpec::default() };
+    let pdf = print_pdf(&scene, &style, &spec, &Labels::default())?;
+    assert_eq!(pdf.pages, Some(7));
+    assert!(pdf.bytes.starts_with(b"%PDF"));
+    if let Some(path) = std::env::args_os().nth(1) {
+        std::fs::write(path, pdf.bytes)?;
+    }
+    Ok(())
+}
+```
+
+Run `cargo run -- poster.pdf`. The first page is a map, followed by six A4
+tiles in three columns and two rows. Print at 100% and check the scale bar.
+
+## Examples
+
+From the Knotwork repository root, generate sample print and transfer sheets
+in the `knotwork` subdirectory of your system's temporary directory:
+
+```bash
+cargo run --locked -p knotwork-fab --example print
+```
+
+## Documentation
+
+- [Print and transfer example](https://github.com/sagikazarmark/knotwork/blob/main/crates/fab/examples/print.rs)
+- [Fabrication specification](https://github.com/sagikazarmark/knotwork/blob/main/docs/spec/04-fab.md)
+- [Glossary](https://github.com/sagikazarmark/knotwork/blob/main/CONTEXT.md)
+
+## Feature flags
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `std` | ✅ | Enable standard library support across the rendering pipeline |
+| `pdf` | ✅ | Write print and transfer sheets, worksheets and charts through `krilla`; enables `std` |
+| `dxf` | ✅ | Write flat R13 or layered 2000 DXF for lasers, stencils and CNC; enables `std` |
+| `mesh` | ✅ | Write 3MF, STL, OBJ and Blender scripts |
+| `png` | ✅ | Encode CNC heightmaps as greyscale PNG images |
+| `raster` | | Produce 1-bit thermal-transfer PNGs; enables `std` and `knotwork-render/raster` |
+| `serde` | | Serialize and deserialize validation reports, paper, format and purpose types |
+
+With default features disabled, paper presets, tiling, page planning, mesh
+construction and validation work with `no_std` and `alloc`.
 
 ## Place in the pipeline
 
@@ -16,10 +89,13 @@ Source ──▶ Scaffold ──▶ Knot ──▶ Scene ──▶ Artifact + Va
        knotwork-core           knotwork-geom      knotwork-fab (via knotwork-render)
 ```
 
-knotwork-fab depends on `knotwork-geom` and `knotwork-render` only — never on `knotwork-format` —
-so embedding a Document in an Artifact is the caller's job.
+Choose a `Purpose`, a `Profile` for the target machine or program and a
+`Material` for its physical limits. `export` checks the scene and returns an
+`Artifact` with the bytes and validation report. Errors block export unless
+you set `force`. The caller supplies any embedded document bytes;
+`knotwork-format` is not a runtime dependency.
 
-## Status (0.1)
+## Fabrication options
 
 The **Print** and **Transfer sheet** Purposes are implemented: true-scale PDF
 through [`krilla`](https://crates.io/crates/krilla) (no fit-to-page, ever), poster
@@ -87,54 +163,29 @@ hatch or cross-hatch lines (`LaserSpec::shading`); `nest` packs parts on a sheet
 Fabrication SVG for the Cut stencil, Laser and Plotter Purposes and
 Chart are described in the crate docs.
 
-## Quick start
-
-```rust
-use knotwork_core::{Design, GridSource};
-use knotwork_geom::{layout, LayoutOptions, Purpose, Style};
-use knotwork_fab::{print_pdf, validate_print, Labels, PrintSpec, TilingSpec};
-
-let design = Design::grid(GridSource::new(40, 30));
-let knot = design.weave().unwrap();
-let style = Style::default(); // 10 mm cells: about 40 × 30 cm
-let scene = layout(&knot, &design, &style, Purpose::Print, &LayoutOptions::default()).unwrap();
-
-// On one A4 sheet it does not fit, and the report says so (C05) instead of shrinking it.
-let report = validate_print(&scene, &style, &PrintSpec::default());
-assert!(!report.ok());
-
-// Tiled: a page map plus 3 × 2 A4 tiles at true scale.
-let spec = PrintSpec { tiling: TilingSpec::on(), ..PrintSpec::default() };
-let pdf = print_pdf(&scene, &style, &spec, &Labels::default()).unwrap();
-assert_eq!(pdf.pages, Some(7));
-assert!(pdf.bytes.starts_with(b"%PDF"));
-```
-
 `transfer_pdf` draws a Transfer sheet: Ribbon edges and/or Centrelines at a fixed
 line weight (0.25, 0.35 or 0.5 mm), no fills, optional stop-cut ticks. Edge lines
 need a True-geometry Scene (`LayoutOptions { mode: Some(GeometryMode::True), .. }`).
 Without the `pdf` feature everything but the PDF writer remains: paper presets
 (`shipped_papers`), `tile`, `plan_print`, `page_marks` and the validators.
 
-## Features
+## Limitations
 
-| feature | default | what |
-|---|---|---|
-| `std` | yes | standard library |
-| `pdf` | yes | `print_pdf` and `transfer_pdf` through `krilla`; implies `std` |
-| `dxf` | yes | the DXF writer (R13 flat, 2000 layered; laser, stencil, CNC) |
-| `mesh` | yes | 3MF, STL, OBJ and the Blender script for Solids |
-| `png` | yes | the CNC heightmap PNG writer (`miniz_oxide`) |
-| `serde` | no | `Serialize`/`Deserialize` for the Validation report, `Paper`, `Format` and `Purpose` |
-
-Without default features the paper presets, tiling, page planning and validation
-are `no_std + alloc`.
-
-## Specification
-
-[`docs/spec/04-fab.md`](https://github.com/sagikazarmark/knotwork/blob/main/docs/spec/04-fab.md);
-terms from [`CONTEXT.md`](https://github.com/sagikazarmark/knotwork/blob/main/CONTEXT.md).
+Validation checks the supplied limits. Test the chosen profile on a sample
+of your material before cutting. CNC exports are inputs for CAM software,
+not machine G-code.
 
 ## License
 
-MIT OR Apache-2.0
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.

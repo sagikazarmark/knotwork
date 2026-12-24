@@ -1,9 +1,7 @@
 [package]
 name = "knotwork-platform"
-publish = false
-description = "Celtic knotwork platform shims: document store, autosave, recent files, clipboard, print, share and prefs for native and web"
-readme = "README.md"
 version.workspace = true
+description = "Native and web storage, clipboard, printing, sharing and preferences for Knotwork Studio"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -12,60 +10,63 @@ homepage.workspace = true
 authors.workspace = true
 keywords.workspace = true
 categories.workspace = true
+publish = false
 
 [dependencies]
 knotwork-format = { workspace = true, features = ["std", "embed"] }
+
 async-trait = "0.1.89"
 qrcode = { version = "0.15", default-features = false }
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde = { workspace = true, default-features = true }
+serde_json = { workspace = true }
 tracing = { version = "0.1.41", default-features = false, features = ["std"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+arboard = { version = "3.7", default-features = false, features = ["image-data"] }
+directories = "6"
+open = "5.3"
+png = { workspace = true }
 # Default features = XDG desktop portal + Wayland on Linux: no GTK headers needed.
 rfd = "0.18"
-directories = "6"
-arboard = { version = "3.7", default-features = false, features = ["image-data"] }
-png = "0.18"
-open = "5.3"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3.77"
 rfd = { version = "0.18", default-features = false }
 wasm-bindgen = "0.2.100"
 wasm-bindgen-futures = "0.4.50"
-js-sys = "0.3.77"
 web-sys = { version = "0.3.77", features = [
-  "Blob",
-  "BlobPropertyBag",
-  "DataTransfer",
-  "Document",
-  "DomException",
-  "Element",
-  "File",
-  "FileList",
-  "HtmlAnchorElement",
-  "HtmlElement",
-  "HtmlIFrameElement",
-  "IdbDatabase",
-  "IdbFactory",
-  "IdbObjectStore",
-  "IdbOpenDbRequest",
-  "IdbRequest",
-  "IdbTransaction",
-  "IdbTransactionMode",
-  "IdbVersionChangeEvent",
-  "Location",
-  "Navigator",
-  "Node",
-  "Storage",
-  "Url",
-  "Window",
+    "Blob",
+    "BlobPropertyBag",
+    "DataTransfer",
+    "Document",
+    "DomException",
+    "Element",
+    "File",
+    "FileList",
+    "HtmlAnchorElement",
+    "HtmlElement",
+    "HtmlIFrameElement",
+    "IdbDatabase",
+    "IdbFactory",
+    "IdbObjectStore",
+    "IdbOpenDbRequest",
+    "IdbRequest",
+    "IdbTransaction",
+    "IdbTransactionMode",
+    "IdbVersionChangeEvent",
+    "Location",
+    "Navigator",
+    "Node",
+    "Storage",
+    "Url",
+    "Window",
 ] }
 
 [dev-dependencies]
-pollster = "1"
 knotwork-core = { workspace = true, features = ["std"] }
 knotwork-geom = { workspace = true, features = ["std"] }
+
+pollster = { workspace = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 tempfile = "3.20"

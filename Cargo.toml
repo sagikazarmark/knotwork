@@ -1,18 +1,6 @@
 [workspace]
 resolver = "3"
-members = [
-  "crates/core",
-  "crates/geom",
-  "crates/render",
-  "crates/fab",
-  "crates/format",
-  "crates/presets",
-  "crates/fonts",
-  "crates/cli",
-  "crates/platform",
-  "apps/studio",
-  "apps/server",
-]
+members = ["crates/*", "apps/*"]
 
 [workspace.package]
 version = "0.0.0"
@@ -26,28 +14,40 @@ keywords = ["celtic", "knotwork", "interlace", "generative", "fabrication"]
 categories = ["graphics", "mathematics", "rendering"]
 
 [workspace.dependencies]
-knotwork-core = { version = "0.0.0", path = "crates/core", default-features = false }
-knotwork-geom = { version = "0.0.0", path = "crates/geom", default-features = false }
-knotwork-render = { version = "0.0.0", path = "crates/render", default-features = false }
-knotwork-fab = { version = "0.0.0", path = "crates/fab", default-features = false }
-knotwork-format = { version = "0.0.0", path = "crates/format", default-features = false }
-knotwork-presets = { version = "0.0.0", path = "crates/presets" }
-knotwork-fonts = { version = "0.0.0", path = "crates/fonts" }
+knotwork-core = { path = "crates/core", version = "0.0.0", default-features = false }
+knotwork-fab = { path = "crates/fab", version = "0.0.0", default-features = false }
+knotwork-fonts = { path = "crates/fonts", version = "0.0.0" }
+knotwork-format = { path = "crates/format", version = "0.0.0", default-features = false }
+knotwork-geom = { path = "crates/geom", version = "0.0.0", default-features = false }
+knotwork-platform = { path = "crates/platform" }
+knotwork-presets = { path = "crates/presets", version = "0.0.0" }
+knotwork-render = { path = "crates/render", version = "0.0.0", default-features = false }
 
-[workspace.metadata.release]
-shared-version = true
-allow-branch = ["main"]
-pre-release-commit-message = "chore: release v{{version}}"
-tag-message = "Release {{version}}"
-tag-name = "v{{version}}"
-
-[workspace.lints.rust]
-unsafe_code = "forbid"
-
-[workspace.lints.clippy]
-needless_range_loop = "allow"
-type_complexity = "allow"
-too_many_arguments = "allow"
+base64 = { version = "0.23", default-features = false }
+clap = { version = "4.5", default-features = false, features = [
+    "std",
+    "derive",
+    "help",
+    "usage",
+    "error-context",
+    "env",
+] }
+crc32fast = { version = "1.4", default-features = false }
+gif = { version = "0.14", default-features = false, features = ["std"] }
+insta = "1"
+libm = "0.2"
+miniz_oxide = { version = "0.9", default-features = false }
+png = "0.18"
+pollster = "1"
+proptest = "1"
+roxmltree = { version = "0.21", default-features = false }
+serde = { version = "1", default-features = false, features = ["derive"] }
+serde_json = "1"
+sha2 = { version = "0.11", default-features = false }
+# Match krilla's font parser so the PDF writer and embedded fonts share one copy.
+skrifa = "0.42"
+tempfile = "3"
+tokio = { version = "1", default-features = false }
 
 # The profile `dx build --platform web --release` builds the web app with
 # (dx names it `wasm-release`; defining it here replaces dx's ad-hoc one).
@@ -65,3 +65,29 @@ opt-level = "s"
 lto = true
 codegen-units = 1
 panic = "abort"
+
+[workspace.lints.rust]
+# Public libraries enable missing_docs in lib.rs, leaving private targets out of scope.
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+# Stage pedantic by crate: the five libraries alone report over 2,400 warnings.
+# Geometry algorithms index parallel arrays and pass explicit coordinate sets.
+needless_range_loop = "allow"
+too_many_arguments = "allow"
+# Keep compound geometry results and editor callbacks local to their callers.
+type_complexity = "allow"
+
+[workspace.lints.rustdoc]
+broken_intra_doc_links = "deny"
+
+# Only the five publishable libraries opt into the shared release.
+[workspace.metadata.release]
+release = false
+shared-version = true
+consolidate-commits = true
+allow-branch = ["main"]
+pre-release-commit-message = "chore: release v{{version}}"
+tag-message = "Release {{version}}"
+tag-name = "v{{version}}"

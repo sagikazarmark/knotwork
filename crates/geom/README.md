@@ -1,54 +1,80 @@
 # knotwork-geom
 
-The geometry of [Knotwork](https://github.com/sagikazarmark/knotwork), an open-source
-toolkit for designing, rendering, analysing and fabricating Celtic knotwork. It
-turns a **Knot** (from `knotwork-core`) and a **Style** into a **Scene**: **Centrelines**
-from a **Curve family** (Tangent Bézier after Kaplan & Cohen, or Bain's Arc-line),
-**Ribbons** of a given **Width**, **Cusps** where a Strand turns back at a Wall, the
-under-**Gap** at every Crossing, Region polygons and Construction-sheet data — all
-as paths in millimetres with roles, layers and provenance. The Scene is a pure
-function of its Knot, Design, Style, Purpose and explicit LayoutOptions inputs;
-rendering and fabrication only read it.
+[![Rust version](https://img.shields.io/badge/rust-1.92-blue?style=flat-square)](https://github.com/sagikazarmark/knotwork/blob/main/Cargo.toml)
 
-## Place in the pipeline
+**Turn a woven knot into ribbon outlines, centrelines and cut paths in millimetres.**
 
-```text
-Source ──▶ Scaffold ──▶ Knot ──▶ Scene ──▶ Artifact
-       knotwork-core              knotwork-geom   knotwork-render / knotwork-fab
-```
-
-The **Purpose** (Screen, Print, Transfer sheet, Cut stencil, …) picks the geometry
-mode (ADR 0003). **Painted** — for opaque on-screen and printed output — keeps every
-Ribbon whole and lists the over segments a renderer redraws with a background halo.
-**True** — for every cutter, and whenever transparency or Region fills are on — trims
-each under Ribbon at the Gap and emits closed polygons with provenance, ready for
-a machine. `mode_for` makes the choice; `LayoutOptions::mode` overrides it.
+Part of [Knotwork](https://github.com/sagikazarmark/knotwork). Combine a knot
+from `knotwork-core` with a style and an output purpose. The resulting `Scene`
+contains the curves, cusps, crossing gaps and regions used by `knotwork-render`
+and `knotwork-fab`.
 
 ## Quick start
+
+Until the first release, clone `knotwork` beside your Rust project and add
+these path dependencies to your project's `Cargo.toml`:
+
+```toml
+[dependencies]
+knotwork-core = { path = "../knotwork/crates/core" }
+knotwork-geom = { path = "../knotwork/crates/geom" }
+```
+
+In `src/main.rs`, compare the screen and cut geometry for a 2 × 3 plait:
 
 ```rust
 use knotwork_core::{Design, GridSource};
 use knotwork_geom::{layout, GeometryMode, LayoutOptions, Purpose, Quantity, Role, Style};
 
-let design = Design::grid(GridSource::new(2, 3));
-let knot = design.weave().unwrap();
+fn main() -> Result<(), knotwork_geom::Error> {
+    let design = Design::grid(GridSource::new(2, 3));
+    let knot = design.weave().expect("valid 2 × 3 plait");
+    let style = Style { width: Quantity::cell(0.25), ..Style::default() };
+    let scene = layout(&knot, &design, &style, Purpose::Screen, &LayoutOptions::default())?;
+    assert_eq!(scene.mode, GeometryMode::Painted);
+    assert_eq!(scene.crossings.len(), 7);
+    assert_eq!(scene.width_mm, 2.5);
+    assert!(scene.warnings.is_empty());
+    let centrelines = scene.items.iter().filter(|i| i.role == Role::Centreline).count();
+    assert_eq!(centrelines, 1);
+    println!("Ribbon width: {} mm", scene.width_mm);
 
-// Width 0.25 cell on the default 10 mm cell; everything else default.
-let style = Style { width: Quantity::cell(0.25), ..Style::default() };
-let scene = layout(&knot, &design, &style, Purpose::Screen, &LayoutOptions::default()).unwrap();
-assert_eq!(scene.mode, GeometryMode::Painted);
-assert_eq!(scene.crossings.len(), 7);
-assert_eq!(scene.width_mm, 2.5);
-assert!(scene.warnings.is_empty()); // below the touching-width threshold (≈ 0.293 cell)
-let centrelines = scene.items.iter().filter(|i| i.role == Role::Centreline).count();
-assert_eq!(centrelines, 1); // one per Strand
-
-// Cut-ready geometry: the under Ribbons are trimmed into closed bodies.
-let opts = LayoutOptions { mode: Some(GeometryMode::True), ..LayoutOptions::default() };
-let cut = layout(&knot, &design, &style, Purpose::Screen, &opts).unwrap();
-assert!(cut.items.iter().any(|i| i.role == Role::RibbonBody));
+    let opts = LayoutOptions { mode: Some(GeometryMode::True), ..LayoutOptions::default() };
+    let cut = layout(&knot, &design, &style, Purpose::Screen, &opts)?;
+    assert!(cut.items.iter().any(|i| i.role == Role::RibbonBody));
+    Ok(())
+}
 ```
 
+Run `cargo run`. It prints `Ribbon width: 2.5 mm`, a quarter of the default
+10 mm cell pitch, and checks that the second layout contains closed ribbon bodies.
+
+## Documentation
+
+- [Geometry specification](https://github.com/sagikazarmark/knotwork/blob/main/docs/spec/02-geom.md)
+- [Glossary](https://github.com/sagikazarmark/knotwork/blob/main/CONTEXT.md)
+
+## Feature flags
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `std` | ✅ | Enable standard library support in `knotwork-core` and `kurbo` |
+| `layout-profile` | | Collect layout timing diagnostics; enables `std` |
+| `serde` | | Serialize scenes and serialize or deserialize styles; enables `knotwork-core/serde` and `kurbo/serde` |
+
+Disable default features for `no_std` with `alloc`.
+
+## Place in the pipeline
+
+`mode_for` chooses the geometry for your purpose and style. Override it with
+`LayoutOptions::mode` when you need to inspect a different representation.
+
+- `GeometryMode::Painted` keeps ribbons whole for opaque screen or print
+  output. A renderer redraws overpasses with a background-coloured halo.
+- `GeometryMode::True` trims each underpass at the gap and emits closed polygons
+  for cutters, transparency and region fills.
+
+Curve families include Tangent Bézier after Kaplan & Cohen and Bain's Arc-line.
 Quantities carry units — `Quantity::mm`, `Quantity::inches`, `Quantity::cell` (a ratio
 of the cell pitch), `Quantity::width` (a ratio of the Width), `Quantity::stitches` —
 and resolve to millimetres through `resolve` and a `UnitContext`. The Scene and
@@ -113,7 +139,7 @@ these checks; unrounded Scene float bytes can change as noted above.
 
 Native diagnostic reproduction (one build job, no debug information):
 
-```sh
+```bash
 CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_DEBUG=0 cargo run --release -p knotwork-geom --features layout-profile --example edit_perf -- 199 200 18 paired browser-walk
 ```
 
@@ -137,7 +163,7 @@ It reports Source/weave time separately from the geometry constructor, per-phase
 step count/total/maximum, finish and retired Scene disposal. Every stepped Scene
 is compared exactly with a fresh layout outside the timed event.
 
-```sh
+```bash
 CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_DEBUG=0 cargo run --release -p knotwork-geom --example resize_perf -- 199 200 200
 # Same sequence with deformation or open-border run-offs:
 CARGO_BUILD_JOBS=1 CARGO_PROFILE_RELEASE_DEBUG=0 cargo run --release -p knotwork-geom --example resize_perf -- 20 20 200 warp
@@ -198,18 +224,17 @@ assert_eq!(islands.unbridged_island_count(), 5); // every enclosed Region…
 assert_eq!(islands.island_count(), 0); // …is held by Bridges
 ```
 
-## Features
-
-| feature | default | what |
-|---|---|---|
-| `std` | yes | standard library; without it the crate is `no_std + alloc` |
-| `serde` | no | `Serialize` for the Scene (debugging, goldens) and `Serialize`/`Deserialize` for the Style types |
-
-## Specification
-
-[`docs/spec/02-geom.md`](https://github.com/sagikazarmark/knotwork/blob/main/docs/spec/02-geom.md);
-terms from [`CONTEXT.md`](https://github.com/sagikazarmark/knotwork/blob/main/CONTEXT.md).
-
 ## License
 
-MIT OR Apache-2.0
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.
