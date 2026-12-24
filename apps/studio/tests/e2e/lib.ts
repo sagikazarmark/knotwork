@@ -339,13 +339,19 @@ export const setInput = (sel: string, value: string | number) => `(() => {
 /** Enter commits both dimensions in current and preserved benchmark builds.
  * Stage only input events so older builds cannot commit on change first. */
 export async function resizeGrid(c: Cdp, cols: number, rows = cols, beforeCommit?: () => Promise<void>) {
+  // The inspector focuses its first control on the next frame. Let that
+  // finish so Enter commits the dimensions instead of toggling the summary.
+  await c.waitFor(`new Promise(resolve => requestAnimationFrame(() => {
+    const field = document.getElementById('rows');
+    field?.focus();
+    resolve(field && document.activeElement === field);
+  }))`, 5000);
   await c.ev(`(() => {
     for (const [id, value] of [['cols', ${cols}], ['rows', ${rows}]]) {
       const field = document.getElementById(id);
       field.value = String(value);
       field.dispatchEvent(new Event('input', { bubbles: true }));
     }
-    document.getElementById('rows').focus();
   })()`);
   await beforeCommit?.();
   await c.key("Enter", "Enter", 13, 0, "\r");

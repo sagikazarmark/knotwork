@@ -206,7 +206,10 @@ for (const rate of [4, 1]) {
     const r: Toggle = await c.ev(`window.__m`);
     r.deriveTimings = await deriveTimings();
     validate(`CPU ×${rate} resize ${n}×${rows}`, [r], 1);
-    await c.waitFor(`document.querySelector('#cols').value === '${n}' && document.querySelector('#rows').value === '${rows}'`);
+    // The form can show a pending draft even if Enter missed the field.
+    const summary = await c.ev(`document.querySelector('#canvas-summary')?.textContent`);
+    if (!summary?.startsWith(`${n} by ${rows} Grid;`))
+      throw new Error(`expected a committed ${n}×${rows} Grid, got: ${summary}`);
     return r;
   };
   const toggles = async (n: number, quiet: number) => {
