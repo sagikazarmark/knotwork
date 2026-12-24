@@ -157,6 +157,7 @@ export class Cdp {
         "--disable-features=Translate,OptimizationHints,MediaRouter",
         `--window-size=${opts.width ?? 1400},${opts.height ?? 900}`,
         "--lang=en-GB",
+        ...(process.env.E2E_NO_SANDBOX === "1" ? ["--no-sandbox"] : []),
         ...(opts.extra ?? []),
         "about:blank",
       ],

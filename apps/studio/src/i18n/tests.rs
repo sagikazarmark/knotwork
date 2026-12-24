@@ -147,7 +147,7 @@ fn literal_after(src: &str, at: usize) -> Option<&str> {
 fn ids_used_in_source() -> BTreeMap<String, String> {
     let mut used = BTreeMap::new();
     for (file, src) in source_files() {
-        if file.ends_with("i18n/tests.rs") {
+        if Path::new(&file).ends_with("i18n/tests.rs") {
             continue;
         }
         for pat in ["t!(", "t(", "tf(", "Msg::new("] {
