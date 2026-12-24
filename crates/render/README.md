@@ -1,50 +1,89 @@
 # knotwork-render
 
-The renderer of [Knotwork](https://github.com/sagikazarmark/knotwork), an open-source
-toolkit for designing, rendering, analysing and fabricating Celtic knotwork. It
-draws a **Scene** (from `knotwork-geom`) in a **View** — **Finished**, **Skeleton**
-(Centrelines only), **Construction sheet** (Dots, Breaks and bands) or **X-ray**
-(under Passes visible) — with the **Style**'s colouring, palette and outline, as an
-SVG in millimetres, as a display list an editor maps to DOM elements, or as a PNG.
-Painted Scenes are drawn with the halo technique (all Ribbons, then every over
-segment redrawn on a background-coloured halo); True Scenes as trimmed bodies.
+[![Rust version](https://img.shields.io/badge/rust-1.92-blue?style=flat-square)](https://github.com/sagikazarmark/knotwork/blob/main/Cargo.toml)
 
-## Place in the pipeline
+**Render Celtic knotwork as SVG, an editor display list or a raster image.**
 
-```text
-Source ──▶ Scaffold ──▶ Knot ──▶ Scene ──▶ Artifact (SVG, PNG)
-       knotwork-core           knotwork-geom      knotwork-render
-```
-
-One builder, `display_list`, resolves the View, draw mode, colours and draw order
-into a flat list of already-formatted paths; `write_svg` serialises it and an
-editor renders the same items, so both share every coordinate byte. Output is
-deterministic: absolute coordinates at 3 decimals, no `transform`, stable ids
-(`strand-N`, `crossing-N`), layers in a fixed order, the root start tag on its own
-line so `knotwork-format` can embed the Document after it.
+Part of [Knotwork](https://github.com/sagikazarmark/knotwork). Draw a scene
+from `knotwork-geom` as a finished design, a skeleton of strand centrelines,
+a construction sheet or an X-ray view that reveals the underpasses.
 
 ## Quick start
+
+Until the first release, clone `knotwork` beside your Rust project and add
+these path dependencies to your project's `Cargo.toml`:
+
+```toml
+[dependencies]
+knotwork-core = { path = "../knotwork/crates/core" }
+knotwork-geom = { path = "../knotwork/crates/geom" }
+knotwork-render = { path = "../knotwork/crates/render" }
+```
+
+In `src/main.rs`, draw a 2 × 3 plait and compare the two ways to render its skeleton:
 
 ```rust
 use knotwork_core::{Design, GridSource};
 use knotwork_geom::{layout, LayoutOptions, Purpose, Style};
 use knotwork_render::{display_list, to_svg, write_svg, SvgOptions, UnderGap, View};
 
-let design = Design::grid(GridSource::new(2, 3));
-let knot = design.weave().unwrap();
-let style = Style::default();
-let scene = layout(&knot, &design, &style, Purpose::Screen, &LayoutOptions::default()).unwrap();
+fn main() -> Result<(), knotwork_render::Error> {
+    let design = Design::grid(GridSource::new(2, 3));
+    let knot = design.weave().expect("valid 2 × 3 plait");
+    let style = Style::default();
+    let scene = layout(&knot, &design, &style, Purpose::Screen, &LayoutOptions::default())
+        .expect("default screen layout");
+    let opts = SvgOptions::default();
+    let svg = to_svg(&scene, &View::finished(), &style, &opts)?;
+    assert!(svg.contains(r#"id="crossing-6""#));
+    println!("{svg}");
 
-// A finished SVG, 1 user unit = 1 mm, with stable ids for styling and hit-testing.
-let opts = SvgOptions::default();
-let svg = to_svg(&scene, &View::finished(), &style, &opts).unwrap();
-assert!(svg.contains(r#"id="crossing-6""#));
-
-// The editor path: the display list that `to_svg` serialises.
-let view = View::skeleton(UnderGap::None); // one continuous path per Strand
-let list = display_list(&scene, &view, &style, &opts).unwrap();
-assert_eq!(write_svg(&list, &opts), to_svg(&scene, &view, &style, &opts).unwrap());
+    // One continuous path per strand.
+    let view = View::skeleton(UnderGap::None);
+    let list = display_list(&scene, &view, &style, &opts)?;
+    assert_eq!(write_svg(&list, &opts), to_svg(&scene, &view, &style, &opts)?);
+    Ok(())
+}
 ```
+
+Run `cargo run > plait.svg` and open the file in a browser. You'll see a single
+strand with seven crossings. One SVG user unit represents one millimetre.
+
+## Examples
+
+From the Knotwork repository root, render several designs as both SVG and PNG
+in the `knotwork` subdirectory of your system's temporary directory:
+
+```bash
+cargo run --locked -p knotwork-render --features raster --example render
+```
+
+## Documentation
+
+- [Rendering example](https://github.com/sagikazarmark/knotwork/blob/main/crates/render/examples/render.rs)
+- [Rendering specification](https://github.com/sagikazarmark/knotwork/blob/main/docs/spec/03-render.md)
+- [Glossary](https://github.com/sagikazarmark/knotwork/blob/main/CONTEXT.md)
+
+## Feature flags
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `std` | ✅ | Enable standard library support in the renderer and its dependencies |
+| `raster` | | Rasterize SVG and write PNG images through `resvg`; enables `std` |
+| `anim` | | Generate animation frames and encode GIF or APNG; enables `raster` |
+
+With default features disabled, SVG and display lists work with `no_std` and `alloc`.
+
+## Place in the pipeline
+
+`display_list` resolves the view, draw mode, colours and draw order into
+formatted paths. `write_svg` serialises the same paths an editor displays.
+Painted scenes redraw each overpass on a background-coloured halo. True
+scenes use trimmed ribbon bodies.
+
+SVG output uses absolute coordinates at three decimals, no `transform`, stable
+IDs (`strand-N`, `crossing-N`) and a fixed layer order. The root start tag
+occupies its own line so `knotwork-format` can embed the document after it.
 
 With the `raster` feature, `to_png(&scene, &view, &style, &opts, &RasterOptions { dpi:
 300.0, ..Default::default() })` rasterises the crate's own SVG with `resvg` (pixel
@@ -54,18 +93,17 @@ SVG string. `hit_test` maps a point to a Strand, Crossing or Pivot;
 `registration_marks`, `scale_bar` and `stroke_text` are the print helpers
 `knotwork-fab` composes.
 
-## Features
-
-| feature | default | what |
-|---|---|---|
-| `std` | yes | standard library; without it the crate is `no_std + alloc` |
-| `raster` | no | PNG output through `resvg` (`to_png`, `svg_to_png`, `png_size`); implies `std` |
-
-## Specification
-
-[`docs/spec/03-render.md`](https://github.com/sagikazarmark/knotwork/blob/main/docs/spec/03-render.md);
-terms from [`CONTEXT.md`](https://github.com/sagikazarmark/knotwork/blob/main/CONTEXT.md).
-
 ## License
 
-MIT OR Apache-2.0
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.

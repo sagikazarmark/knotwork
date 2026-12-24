@@ -1,8 +1,7 @@
 [package]
 name = "knotwork-fab"
-description = "Celtic knotwork fabrication: print, stencil, laser, plotter, CNC, 3D and chart exports with material validation"
-readme = "README.md"
 version.workspace = true
+description = "Celtic knotwork fabrication: print, stencil, laser, plotter, CNC, 3D and chart exports with material validation"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -14,15 +13,14 @@ categories.workspace = true
 
 [features]
 default = ["std", "pdf", "dxf", "mesh", "png"]
-std = ["knotwork-core/std", "knotwork-geom/std", "knotwork-render/std", "crc32fast?/std"]
-# Print and Transfer-sheet PDF emission through krilla.
-pdf = ["std", "dep:krilla", "dep:skrifa"]
 # DXF emission (R13 flat and 2000 layered), a small built-in writer.
 dxf = ["std"]
 # Solid mesh writers: 3MF (a stored ZIP written here; CRC-32 through crc32fast),
 # binary STL, OBJ and the Blender hand-off script. The mesh itself and
 # its checks need no feature.
 mesh = ["dep:crc32fast"]
+# Print and Transfer-sheet PDF emission through krilla.
+pdf = ["std", "dep:krilla", "dep:skrifa"]
 # The CNC heightmap PNG writer (16- or 8-bit greyscale, pHYs), zlib
 # through miniz_oxide, chunk CRCs through crc32fast. The heightmap raster
 # itself needs no feature.
@@ -31,29 +29,32 @@ png = ["dep:miniz_oxide", "dep:crc32fast"]
 # PNG.
 raster = ["std", "knotwork-render/raster"]
 serde = ["dep:serde", "knotwork-core/serde", "knotwork-geom/serde"]
+std = ["knotwork-core/std", "knotwork-geom/std", "knotwork-render/std", "crc32fast?/std"]
 
 [dependencies]
 knotwork-core = { workspace = true }
 knotwork-geom = { workspace = true }
 knotwork-render = { workspace = true }
-libm = "0.2"
-miniz_oxide = { version = "0.9", default-features = false, features = ["with-alloc"], optional = true }
-crc32fast = { version = "1.4", default-features = false, optional = true }
+
+crc32fast = { workspace = true, optional = true }
 krilla = { version = "0.8.2", default-features = false, optional = true }
-# Text metrics of embedded typefaces; krilla's own font parser, so one copy.
-skrifa = { version = "0.42", optional = true }
-serde = { version = "1", default-features = false, features = ["derive", "alloc"], optional = true }
+libm = { workspace = true }
+miniz_oxide = { workspace = true, features = ["with-alloc"], optional = true }
+serde = { workspace = true, features = ["alloc"], optional = true }
+skrifa = { workspace = true, optional = true }
 
 [dev-dependencies]
 knotwork-core = { workspace = true, features = ["std"] }
+# Path only: the embedded test font is private and must not enter the published manifest.
 knotwork-fonts = { path = "../fonts" }
-miniz_oxide = "0.9"
 knotwork-format = { workspace = true }
+
 lopdf = { version = "0.48", default-features = false }
-serde_json = { version = "1", features = ["preserve_order"] }
-proptest = "1"
-roxmltree = "0.21"
-png = "0.18"
+miniz_oxide = { workspace = true, default-features = true }
+png = { workspace = true }
+proptest = { workspace = true }
+roxmltree = { workspace = true, default-features = true }
+serde_json = { workspace = true, features = ["preserve_order"] }
 
 [[example]]
 name = "print"
@@ -69,3 +70,9 @@ required-features = ["mesh"]
 
 [lints]
 workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[package.metadata.release]
+release = true

@@ -1,30 +1,45 @@
 # knotwork-cli
 
-The `knotwork` command-line tool of [Knotwork](../../README.md):
-render, convert, generate, analyse and share Celtic knotwork. A thin wrapper over
-the Knotwork crates — every step of the pipeline (Source → Scaffold → Knot → Scene →
-Artifact) is one call into `knotwork-core`, `knotwork-geom`, `knotwork-render`, `knotwork-fab` or
-`knotwork-format`; the binary holds no topology, geometry or validation code.
+**Generate, analyse, render and share Celtic knotwork from the command line.**
 
-Full reference: [`docs/reference/cli.md`](../../docs/reference/cli.md)
-(every command, flag, exit code and JSON envelope). Specification:
-[`docs/spec/06-platform-cli.md`](../../docs/spec/06-platform-cli.md).
+The `knotwork` command uses the same [Knotwork](../../README.md) libraries as
+Studio for topology, geometry, rendering, validation and file conversion.
 
-## Install
-
-```text
-cargo install --locked --path crates/cli   # from the repository root
-```
+[Command-line reference](../../docs/reference/cli.md) · [Specification](../../docs/spec/06-platform-cli.md)
 
 ## Quick start
 
-```text
+With Rust 1.92 or newer, install the CLI from the repository root:
+
+```bash
+cargo install --locked --path crates/cli
+```
+
+Generate a reproducible grid, inspect its weave and export the result:
+
+```bash
 knotwork random --seed 42 --grid 12x8 -o r.knot     # a reproducible random Grid Design
 knotwork analyze r.knot                             # Strands, Crossings, Regions, Validity
 knotwork render r.knot -o r.svg                     # finished SVG in mm, Document embedded
 knotwork render r.knot --format pdf --size 600mm --tile -o poster.pdf
 knotwork compact encode r.knot --url                # https://studio.knotwork.cc/#k=K10C08…
 ```
+
+Open `r.svg` in a browser to see the finished design. Print `poster.pdf` at
+100% to assemble the tiles at their intended size.
+
+## Examples
+
+```bash
+knotwork render r.knot --format png --size 512px -o preview.png
+knotwork render r.knot --view skeleton --under-gap none -o paths.svg
+knotwork random --seed 42 --grid 12x8 --density 0.3 -o - | knotwork render - --format png -o - > r.png
+knotwork analyze r.knot --json
+knotwork compact decode K10203000093 -o plait.knot
+knotwork schema document > knot.schema.json
+```
+
+For imports, see the [command-line reference](../../docs/reference/cli.md).
 
 ## Commands
 
@@ -61,21 +76,6 @@ usage error; cell counts go through `knotwork random --grid CxR`.
 
 **Embedding.** svg and png outputs embed the Document by default
 (`--no-embed` for minimal files), so `knotwork convert out.svg back.knot` recovers it.
-
-## Examples
-
-```text
-knotwork render plait.knot -o plait.svg                       # finished SVG in mm
-knotwork render plait.knot --format png --size 512px -o p.png # 512 px longest side at 300 dpi
-knotwork render panel.knot --format pdf --size 600mm --tile -o poster.pdf
-knotwork render d.knot --view skeleton --under-gap none -o d.svg   # one path per Strand
-knotwork random --seed 42 --grid 12x8 --density 0.3 -o - | knotwork render - --format png -o - > r.png
-knotwork analyze d.knot --json
-knotwork compact encode d.knot --url
-knotwork compact decode K10203000093 -o plait.knot
-knotwork import --from ckm-url 'https://…#cols=4&rows=4&k=…' -o d.knot
-knotwork schema document > knot.schema.json
-```
 
 ## Exit codes and JSON
 
@@ -120,4 +120,15 @@ no timestamps.
 
 ## License
 
-MIT OR Apache-2.0
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.

@@ -1,9 +1,7 @@
 [package]
 name = "knotwork-fonts"
-publish = false
-description = "The typeface Knotwork embeds in PDFs for reading (Atkinson Hyperlegible Next, OFL-1.1): one pinned file, its licence notice, and its character coverage"
-readme = "README.md"
 version.workspace = true
+description = "Atkinson Hyperlegible Next for Knotwork PDFs, with its licence notice and character coverage"
 edition.workspace = true
 rust-version.workspace = true
 # The wrapper code is the workspace's; the font bytes are the font's (OFL-1.1,
@@ -14,14 +12,15 @@ homepage.workspace = true
 authors.workspace = true
 keywords = ["celtic", "knotwork", "font", "pdf", "accessibility"]
 categories = ["graphics", "accessibility"]
+publish = false
+# Ship the pinned typeface and its OFL notice together with the wrapper.
 include = ["src/**", "fonts/**", "README.md", "Cargo.toml"]
 
 [dependencies]
-# Pinned to krilla's major (knotwork-fab's PDF writer), so one copy of skrifa is linked.
-skrifa = "0.42"
+skrifa = { workspace = true }
 
 [dev-dependencies]
-sha2 = "0.11"
+sha2 = { workspace = true, default-features = true }
 
 [lints]
 workspace = true

@@ -1,8 +1,7 @@
 [package]
 name = "knotwork-core"
-description = "Celtic knotwork model: Sources, Scaffold (planar graph), Knot topology, symmetry, generation and repair (no_std)"
-readme = "README.md"
 version.workspace = true
+description = "Celtic knotwork topology, symmetry, generation and repair (no_std)"
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
@@ -14,18 +13,18 @@ categories = ["graphics", "mathematics", "no-std"]
 
 [features]
 default = ["std"]
-std = []
 serde = ["dep:serde"]
+std = []
 
 [dependencies]
-libm = "0.2"
-rand_core = { version = "0.9", default-features = false }
+libm = { workspace = true }
 rand_chacha = { version = "0.9", default-features = false }
-serde = { version = "1", default-features = false, features = ["derive", "alloc"], optional = true }
+rand_core = { version = "0.9", default-features = false }
+serde = { workspace = true, features = ["alloc"], optional = true }
 
 [dev-dependencies]
-proptest = "1"
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
+proptest = { workspace = true }
 
 [[bench]]
 name = "weave"
@@ -33,3 +32,9 @@ harness = false
 
 [lints]
 workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
+
+[package.metadata.release]
+release = true

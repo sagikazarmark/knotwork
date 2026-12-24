@@ -1,54 +1,59 @@
 # knotwork-format
 
-Persistence for [Knotwork](https://github.com/sagikazarmark/knotwork), an open-source
-toolkit for designing, rendering, analysing and fabricating Celtic knotwork. The
-**Document** — one **Design** plus its **Style**, View and Fabrication settings — is
-saved as versioned, human-readable `.knot` JSON with a deterministic writer, a
-JSON Schema and a migration registry. The crate also derives the **Compact code**
-(a short, checksummed, lossy text form of a Grid Design for links and QR codes), embeds the Document in the SVG and PNG files Knotwork exports so
-they reopen as editable Designs, reads and writes **Preset** files, and imports
-Designs from other tools with an honest report of what was lost. No file I/O:
-everything takes and returns bytes.
+[![Rust version](https://img.shields.io/badge/rust-1.92-blue?style=flat-square)](https://github.com/sagikazarmark/knotwork/blob/main/Cargo.toml)
 
-## Place in the pipeline
+**Save editable knotwork as `.knot` JSON, embed it in images or share a grid as a Compact code.**
 
-```text
-Source ──▶ Scaffold ──▶ Knot ──▶ Scene ──▶ Artifact
-└─ Design ─┘                                  │
-     ▲   knotwork-format: .knot Document ◀────────┘ (embedded in SVG/PNG)
-```
-
-`parse` runs bytes → sniff → limits → migrate → DTO → Document; `write` runs
-Document → DTO (sorted) → JSON value → canonical emitter. The DTOs in `dto` are the
-file contract; a private conversion layer is the only place they meet
-`knotwork_core::Design` and `knotwork_geom::Style`.
+Part of [Knotwork](https://github.com/sagikazarmark/knotwork). A `Document`
+keeps the design, style, view and fabrication settings together. The library
+reads and writes bytes, so you control file and network access. Compact codes
+are lossy: keep the document to preserve styling and edits.
 
 ## Quick start
+
+Until the first release, clone `knotwork` beside your Rust project and add
+these path dependencies to your project's `Cargo.toml`:
+
+```toml
+[dependencies]
+knotwork-core = { path = "../knotwork/crates/core" }
+knotwork-format = { path = "../knotwork/crates/format" }
+knotwork-geom = { path = "../knotwork/crates/geom" }
+```
+
+In `src/main.rs`, round-trip a document and encode its grid:
 
 ```rust
 use knotwork_core::{Design, GridSource};
 use knotwork_format::{compact, parse, write, Document, Layout};
 use knotwork_geom::Style;
 
-let doc = Document::new(Design::grid(GridSource::new(2, 3)), Style::default());
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let doc = Document::new(Design::grid(GridSource::new(2, 3)), Style::default());
+    let bytes = write(&doc, Layout::Pretty)?;
+    let parsed = parse(&bytes)?;
+    assert_eq!(parsed.document, doc);
+    assert!(parsed.notices.is_empty());
+    assert_eq!(write(&parsed.document, Layout::Pretty)?, bytes);
 
-// Deterministic, diff-friendly bytes; parse(write(d)) == d and write is idempotent.
-let bytes = write(&doc, Layout::Pretty).unwrap();
-let parsed = parse(&bytes).unwrap();
-assert_eq!(parsed.document, doc);
-assert!(parsed.notices.is_empty());
-assert_eq!(write(&parsed.document, Layout::Pretty).unwrap(), bytes);
-
-// The Compact code and its share link.
-let code = compact::encode(&doc.design.compact_model().unwrap()).unwrap();
-assert_eq!(code, "K10203000093");
-assert_eq!(compact::url(&code, compact::DEFAULT_SHARE_BASE), "https://studio.knotwork.cc/#k=K10203000093");
-let model = compact::decode("k1-0203-0000-93").unwrap(); // case and hyphens are forgiven
-assert_eq!(Design::from_compact(&model).unwrap(), doc.design);
+    let grid = doc.design.compact_model().ok_or("expected a grid with whole rows")?;
+    let code = compact::encode(&grid)?;
+    assert_eq!(code, "K10203000093");
+    println!("{}", compact::url(&code, compact::DEFAULT_SHARE_BASE));
+    let model = compact::decode("k1-0203-0000-93")?;
+    assert_eq!(Design::from_compact(&model).expect("valid plait"), doc.design);
+    Ok(())
+}
 ```
 
-Embedding a Document in an SVG (feature `embed`, on by default) and getting it
-back, with a check that the drawing was not edited since:
+Run `cargo run`. It prints `https://studio.knotwork.cc/#k=K10203000093`.
+Compact codes accept whole-row grids up to 64 × 64 cells. Check
+`Design::compact_losses` before sharing a more complex design.
+
+## Examples
+
+With the default `embed` feature, insert a document into SVG and check that
+the drawing still matches the embedded geometry when you read it back:
 
 ```rust
 use knotwork_core::{Design, GridSource};
@@ -66,23 +71,31 @@ assert!(found.checks.doc_ok);
 assert_eq!(found.checks.geometry, Match::Same);
 ```
 
-The `.knot` file shape, units, Breaks, Masks, Free graphs, Terminations, Style,
-the unknown-field policy, versioning, the Compact code layout, the embedding
-carriers and Preset files are documented in the
-[format reference](https://github.com/sagikazarmark/knotwork/blob/main/docs/reference/format.md);
-the generated JSON Schema is
-[`docs/reference/knot-1.schema.json`](https://github.com/sagikazarmark/knotwork/blob/main/docs/reference/knot-1.schema.json)
-(`schema::schema()` with feature `schemars`, or `knotwork schema document`).
+## Documentation
 
-## Features
+- [File format, Compact codes, embedding and presets](https://github.com/sagikazarmark/knotwork/blob/main/docs/reference/format.md)
+- [Generated JSON Schema](https://github.com/sagikazarmark/knotwork/blob/main/docs/reference/knot-1.schema.json) (`schema::schema()` with `schemars`, or `knotwork schema document`)
+- [Format specification](https://github.com/sagikazarmark/knotwork/blob/main/docs/spec/05-format.md) · [Glossary](https://github.com/sagikazarmark/knotwork/blob/main/CONTEXT.md)
 
-| feature | default | what |
-|---|---|---|
-| `std` | yes | standard library; without it the crate is `no_std + alloc` |
-| `embed` | yes | `embed`: payloads in SVG (`<metadata>` + comment) and PNG (`tEXt`) |
-| `import` | yes | `import` / `export`: celtic-knot-maker links, ASCII maps, TikZ `celtic` (both ways), font-tile text (KNOTS Zoo, ClanBadge), Knotter files |
-| `archive` | yes | `pack::archive`: `.knotpack` files — a deterministic ZIP writer and a defensive reader (zip-slip, symlinks, bombs refused); the `content_sha256` seal itself is always available |
-| `schemars` | no | `schema`: JSON Schema (schemars 1.x, draft 2020-12) and a built-in validator; implies `std` |
+## Feature flags
+
+| Feature | Default | Description |
+|---|:---:|---|
+| `std` | ✅ | Enable standard library support in the model, geometry and parsers |
+| `embed` | ✅ | Store documents in SVG metadata and comments or PNG `tEXt` chunks |
+| `import` | ✅ | Exchange ASCII maps and TikZ `celtic` text; read Knotter files, SVG outlines, font tiles and celtic-knot-maker links |
+| `archive` | ✅ | Read and write `.knotpack` ZIP archives with `pack::archive` |
+| `schemars` | | Generate JSON Schema (draft 2020-12) and validate documents; enables `std` |
+
+With default features disabled, `.knot` parsing, writing, migrations, Compact
+codes and the `content_sha256` pack seal work with `no_std` and `alloc`.
+
+## Place in the pipeline
+
+`parse` checks the input and size limits, migrates older versions and converts
+the file types in `dto` to a `Document`. `write` converts the document back to
+file types and emits JSON in deterministic key order. Importers report what
+they could not preserve.
 
 ## Unknown data
 
@@ -99,7 +112,7 @@ tools and will never be claimed by the format.
 
 `docs/spec/fixtures/1.0.0/` and `presets/*.style.json` are generated from code:
 
-```text
+```bash
 cargo run -p knotwork-format --example gen_fixtures
 ```
 
@@ -107,11 +120,23 @@ cargo run -p knotwork-format --example gen_fixtures
 Compact code, its S1 summary and the schema; `docs/spec/fixtures/0.9.0/` holds the
 synthetic migration fixture.
 
-## Specification
+## Security considerations
 
-[`docs/spec/05-format.md`](https://github.com/sagikazarmark/knotwork/blob/main/docs/spec/05-format.md);
-terms from [`CONTEXT.md`](https://github.com/sagikazarmark/knotwork/blob/main/CONTEXT.md).
+`parse` limits input to 16 MiB. The archive reader rejects path traversal,
+symlinks and oversized expansions. Checksums detect corruption or edits;
+they don't establish who created a document or pack.
 
 ## License
 
-MIT OR Apache-2.0
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.

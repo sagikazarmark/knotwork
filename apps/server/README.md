@@ -1,6 +1,7 @@
 # knotwork-server
 
-The **optional** server add-on of [Knotwork](../../README.md) ([ADR 0007](../../docs/adr/0007-no-public-gallery-local-first.md)).
+**Host a [Knotwork](../../README.md) render API, store designs privately and share individual documents.**
+
 Knotwork is local-first: the CLI, the libraries and the web app do
 everything without a server, and loading a file in the web app never transmits
 it. This server adds three things for people who want them, and nothing else:
@@ -12,9 +13,9 @@ it. This server adds three things for people who want them, and nothing else:
    its owner can let expire or revoke.
 
 There is **no public gallery, no index, no browse or search endpoint, no
-accounts, comments, collections, fork or remix** — by design, not as a missing
-feature. Nothing on the server lists one owner's Documents to anyone else, and
-nothing lists share links at all.
+accounts, comments, collections, fork or remix** ([ADR 0007](../../docs/adr/0007-no-public-gallery-local-first.md)).
+Only owners can list their documents and the share records for each one.
+The render API itself requires no token.
 
 The server is not published to crates.io. Build it from this repository or
 with the [Containerfile](Containerfile).
@@ -45,14 +46,33 @@ with the [Containerfile](Containerfile).
 - **Operator:** whoever runs the server can read its data directory. Run it
   yourself if that should be you.
 
-## Run
+## Quick start
 
-```text
-cargo run --release -p knotwork-server                      # render API on 127.0.0.1:8080
+With Rust 1.92 or newer, start the render API from the repository root:
 
-# private storage and share links
-cargo run -p knotwork-server -- token new alice             # prints the token once and a tokens-file line
-echo 'alice 6170…4308' >> tokens                        # the line: owner + SHA-256 of the token
+```bash
+cargo run --release -p knotwork-server
+```
+
+In another terminal, render a 2 × 3 plait. Open `plait.svg` in a browser to
+see a single strand with seven crossings.
+
+```bash
+curl -f 'http://127.0.0.1:8080/v1/compact/K10203000093.svg' -o plait.svg
+```
+
+### Private storage and share links
+
+Stop the server with Ctrl-C. From the repository root, issue an API token:
+
+```bash
+cargo run -p knotwork-server -- token new alice
+```
+
+Save the token now: it's displayed only once. Copy the printed owner and
+SHA-256 hash line into `./tokens`, then start the server with your public URL:
+
+```bash
 cargo run --release -p knotwork-server -- \
   --data-dir ./knotwork-data --tokens-file ./tokens \
   --public-url https://knotwork.example.org --web-app-url https://studio.knotwork.cc/
@@ -66,7 +86,7 @@ connections and lets requests in flight finish (`--shutdown-grace`, 20 s).
 
 ### Container
 
-```text
+```bash
 docker build -f apps/server/Containerfile -t knotwork-server .
 docker run --rm -p 8080:8080 -v knotwork-data:/data \
   -v "$PWD/tokens:/etc/knotwork-server/tokens:ro" \
@@ -151,7 +171,7 @@ CLI), `under_gap`, `paper`, `force`. SVG and PNG drawings match
 with library defaults. Purpose defaults as in the CLI: implied by
 `profile`, else `print` for pdf, `laser` for dxf, `solid` for meshes.
 
-```text
+```bash
 curl --data-binary @plait.knot 'http://localhost:8080/v1/render?embed=false' -o plait.svg
 curl --data-binary @plait.knot 'http://localhost:8080/v1/render?format=png&size=512px' -o plait.png
 curl --data-binary @plait.knot 'http://localhost:8080/v1/render?format=pdf&paper=A4' -o plait.pdf
@@ -163,7 +183,7 @@ curl --data 'K10203000093' 'http://localhost:8080/v1/render?view=construction' -
 `input` being `"-"`; `pd_code=true` (`dialect=knottheory|snappy|sage|raw`)
 and `symmetry=true` add the same members as `--pd-code` and `--symmetry`.
 
-```text
+```bash
 curl --data-binary @plait.knot 'http://localhost:8080/v1/analyze?symmetry=true'
 ```
 
@@ -171,14 +191,14 @@ curl --data-binary @plait.knot 'http://localhost:8080/v1/analyze?symmetry=true'
 the report has errors: check `ok`). Query: `purpose`, `profile`, `material`,
 `format`, `cell`, `paper`.
 
-```text
+```bash
 curl --data-binary @stencil.knot 'http://localhost:8080/v1/validate?purpose=cut_stencil&material=pet_190'
 ```
 
 `GET /v1/compact/{code}.svg` and `.png` → a stateless preview of a Compact
 code (query `view`, `size`, `cell`, `dpi`, `embed`; cacheable for a day).
 
-```text
+```bash
 curl 'http://localhost:8080/v1/compact/K10203000093.svg' -o plait.svg
 ```
 
@@ -189,7 +209,7 @@ curl 'http://localhost:8080/v1/compact/K10203000093.svg' -o plait.svg
 Document ids are `[a-z0-9][a-z0-9_-]{0,127}`, per owner: two owners' `plait`
 are different Documents and neither can see the other's.
 
-```text
+```bash
 T='Authorization: Bearer knot_…'
 curl -X PUT -H "$T" --data-binary @plait.knot http://localhost:8080/v1/docs/plait   # 201 created, 200 replaced
 curl -H "$T" http://localhost:8080/v1/docs/plait -o plait.knot                      # the stored file (ETag; If-None-Match → 304)
@@ -204,11 +224,14 @@ find.
 
 ### Share links
 
-```text
+Set `id` to the share ID returned by the first request before revoking a
+single link. The last command revokes all links for `plait`.
+
+```bash
 curl -X POST -H "$T" http://localhost:8080/v1/docs/plait/share                      # 201 { id, token, url, expires_at, … }
 curl -X POST -H "$T" --data '{"expires_in": 86400}' http://localhost:8080/v1/docs/plait/share
 curl -H "$T" http://localhost:8080/v1/docs/plait/share                              # { shares: [{ id, created_at, expires_at }] }
-curl -X DELETE -H "$T" http://localhost:8080/v1/docs/plait/share/<id>               # revoke one (204)
+curl -X DELETE -H "$T" "http://localhost:8080/v1/docs/plait/share/${id:?set the share ID}"  # revoke one (204)
 curl -X DELETE -H "$T" http://localhost:8080/v1/docs/plait/share                    # revoke all ({ revoked: n })
 ```
 
@@ -240,7 +263,7 @@ implement the `knotwork_server::Store` trait (`MemStore` is the in-memory one).
 
 ## Tests
 
-```text
+```bash
 cargo test -p knotwork-server                                         # endpoints, auth, isolation, links, limits
 KNOTWORK_BIN=target/debug/knotwork cargo test -p knotwork-server              # plus live CLI parity over every fixture
 ```

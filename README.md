@@ -1,20 +1,80 @@
 # <img src="logo.svg" width="42" height="42" align="center" alt=""> Knotwork
 
-**Design Celtic knotwork for paper, wood, leather and cloth.** Turn a crossing
-with a click. Knotwork follows each strand through the weave, draws the over-and-under
-gaps and makes a pattern you can print at actual size.
+[![CI](https://img.shields.io/github/actions/workflow/status/sagikazarmark/knotwork/ci.yaml?style=flat-square&label=CI)](https://github.com/sagikazarmark/knotwork/actions/workflows/ci.yaml)
+[![Rust version](https://img.shields.io/badge/rust-1.92-blue?style=flat-square)](Cargo.toml)
 
-## [Open Knotwork Studio →](https://studio.knotwork.cc/)
+**Design Celtic knotwork for paper, wood, leather and cloth.**
 
-[Make your first knot in two minutes](docs/first-knot.md) · [Browse patterns](#five-editable-patterns) · [Sample PDF](site/first-knot.pdf) · [knotwork.cc](https://knotwork.cc/)
+Turn a crossing with a click. Knotwork Studio follows each strand through the
+weave, draws the over-and-under gaps and makes a pattern you can print at actual
+size. Your work stays in your browser. You don't need an account.
+
+Knotwork is preparing its first public web release. You can already
+[run Studio locally](#quick-start) or use the Rust libraries from a checkout.
+
+[Open Knotwork Studio](https://studio.knotwork.cc/) · [Examples](#examples) · [First knot tutorial](docs/first-knot.md) · [Documentation](#documentation)
 
 [![Tidepool open in Knotwork Studio, with six coloured strands and the ribbon width, gap and palette controls visible](site/images/studio.png)](https://studio.knotwork.cc/#example=tidepool)
 
-*Try it:* [Open Tidepool](https://studio.knotwork.cc/#example=tidepool),
-choose **Style** and move **Width**. Watch the white space change between
-the six loops. **Undo** takes you back to the original.
+## Features
 
-## Five editable patterns
+- 🪢 **Edit the weave** — Turn crossings, join strands and repeat a motif around a border.
+- 🎨 **Style each strand** — Change ribbon widths, colours, outlines and gaps, then export SVG or PNG.
+- 📐 **Print at actual size** — Set the artwork size in millimetres and tile large patterns across several sheets.
+- ✂️ **Make a stencil** — Choose a material and tool, inspect narrow bridges and loose islands, then preview a correction before exporting SVG or DXF.
+- 🔗 **Share a pattern** — Send a Compact link or QR code for compatible grids. Save a `.knot` file to keep the full design, style and settings.
+- 🦀 **Automate exports** — Generate, analyse and render designs with the command-line tool or Rust libraries.
+
+## Crates
+
+The crates.io names are reserved. Use [local path dependencies](DEVELOPMENT.md#quick-start-library)
+until the first release.
+
+| Crate | Description | Version | Documentation |
+|---|---|---|---|
+| [`knotwork-core`](crates/core/) | Build a design and trace its strands and crossings | *Unreleased* | [Quick start](crates/core/README.md#quick-start) |
+| [`knotwork-geom`](crates/geom/) | Lay out ribbons, gaps and cut paths in millimetres | *Unreleased* | [Quick start](crates/geom/README.md#quick-start) |
+| [`knotwork-render`](crates/render/) | Draw a scene as SVG, a display list or a raster image | *Unreleased* | [Quick start](crates/render/README.md#quick-start) |
+| [`knotwork-fab`](crates/fab/) | Check material limits and export print sheets, cut files or solids | *Unreleased* | [Quick start](crates/fab/README.md#quick-start) |
+| [`knotwork-format`](crates/format/) | Read and write `.knot` files, share codes and pattern packs | *Unreleased* | [Quick start](crates/format/README.md#quick-start) |
+
+## Quick start
+
+### In the browser
+
+1. [Open Tidepool](https://studio.knotwork.cc/#example=tidepool). To run Studio
+   locally, use [devenv](https://devenv.sh/) from the repository root:
+
+   ```bash
+   devenv up studio:serve
+   ```
+
+   Open the URL printed by the server and choose **Open…** to load
+   [`site/patterns/tidepool.knot`](site/patterns/tidepool.knot).
+2. Choose **Style** and move **Width**. Watch the white space change between
+   the six loops. **Undo** takes you back to the original.
+3. Choose **Export → Print** to preview the pattern on paper. Download the PDF
+   and print at **100%**. The scale bar should measure 100 mm.
+
+[Make your first knot from scratch](docs/first-knot.md) · [Sample PDF](site/first-knot.pdf)
+
+[![Print proof showing an 80 mm square design on one A4 sheet with a 100 mm scale bar](site/images/print.png)](docs/first-knot.md#3-fit-the-artwork)
+
+### From the command line
+
+With Rust 1.92 or newer, run this from the repository root:
+
+```bash
+cargo run --locked -p knotwork-cli -- render site/patterns/tidepool.knot -o tidepool.svg
+```
+
+Open `tidepool.svg` in a browser to see the six-loop medallion. The SVG also
+contains the editable document. See the [CLI guide](crates/cli/README.md)
+to install `knotwork` and render other formats.
+
+## Examples
+
+### Five editable patterns
 
 Each picture opens a fresh copy. To work from a file instead, download the
 `.knot` document and choose **Open…** in Knotwork Studio. All five patterns are CC0.
@@ -30,40 +90,60 @@ Each picture opens a fresh copy. To work from a file instead, download the
 **Vine border** · Fit the braid to a box lid or bookmark, then print a transfer
 sheet. [Edit](https://studio.knotwork.cc/#example=vine) · [File](site/patterns/vine.knot)
 
-## From drawing to workbench
+## Documentation
 
-- **Trace a design.** Choose **Export → Print**, size the finished artwork
-  in millimetres and download a PDF. Larger patterns can span several sheets.
-- **Make a stencil.** Choose a material and tool, inspect narrow bridges and
-  loose islands, then preview a correction before exporting SVG or DXF.
-- **Share the weave.** Export SVG or PNG for an illustration. For compatible
-  Grids, a Compact link or QR code shares the construction. Save the `.knot`
-  file to keep the full design, style and settings.
+| I want to… | Start here |
+|---|---|
+| Learn the editor | [First knot](docs/first-knot.md) · [Editor help](https://studio.knotwork.cc/help) · [Glossary](CONTEXT.md) |
+| Share a collection of designs | [Pattern packs](docs/reference/packs.md) |
+| Automate a batch of exports | [Command-line reference](docs/reference/cli.md) |
+| Read a saved design | [File format](docs/reference/format.md) |
+| Render a knot in Rust | [Library example](DEVELOPMENT.md#quick-start-library) |
+| Run a private render or sharing service | [Optional server](apps/server/README.md) |
+| Check what's available | [Feature status](docs/feature-status.md) · [Release checks](docs/release-readiness.md) |
 
-[![Print proof showing an 80 mm square design on one A4 sheet with a 100 mm scale bar](site/images/print.png)](docs/first-knot.md#3-fit-the-artwork)
+## Feature flags
+
+All five libraries enable `std` by default. With `default-features = false`,
+each supports `no_std` with `alloc`. Select features on the crate that provides
+the operation you need:
+
+| Crate | Enabled by default | Optional |
+|---|---|---|
+| [`knotwork-core`](crates/core/README.md#feature-flags) | `std` | `serde` |
+| [`knotwork-geom`](crates/geom/README.md#feature-flags) | `std` | `serde`, `layout-profile` |
+| [`knotwork-render`](crates/render/README.md#feature-flags) | `std` | `raster`, `anim` |
+| [`knotwork-fab`](crates/fab/README.md#feature-flags) | `std`, `pdf`, `dxf`, `mesh`, `png` | `raster`, `serde` |
+| [`knotwork-format`](crates/format/README.md#feature-flags) | `std`, `embed`, `import`, `archive` | `schemars` |
+
+For example, `knotwork-render/raster` draws PNG images, while
+`knotwork-fab/png` writes CNC heightmaps. `knotwork-render/anim` enables
+`raster` and `std` for GIF and APNG output.
 
 ## Keep your work
 
-The web editor runs locally without an account. Wait for **Offline ready** in
-Settings before disconnecting. Use **Save** or **Download** to keep an editable
-file. Recovery copies belong to this browser on this device; clearing site data
-can erase them.
+Wait for **Offline ready** in Settings before disconnecting. Use **Save** or
+**Download** to keep an editable file. Recovery copies belong to this browser
+on this device; clearing site data can erase them.
 
-## Project status and guides
+## Limitations
 
-Knotwork is preparing its first public web release. The editor and worksheets are
-available in English. Large designs can be slow, and physical machine profiles
-still need workshop testing. See [feature status](docs/feature-status.md),
-[release checks](docs/release-readiness.md) and the [changelog](CHANGELOG.md).
-
-- [Editor help](https://studio.knotwork.cc/help) · [Glossary](CONTEXT.md) · [Pattern packs](docs/reference/packs.md)
-- [Command-line reference](docs/reference/cli.md) · [File format](docs/reference/format.md)
-- [Build from source, use the libraries or run the optional server](DEVELOPMENT.md)
+- The editor and its worksheets are available in English only.
+- Edits to large designs can take several seconds.
+- Machine profiles still need workshop testing. Check a sample on your own
+  material before cutting a full pattern.
 
 ## License
 
-Knotwork is available under [Apache 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT),
-at your option. Unless you explicitly state otherwise, any contribution
-intentionally submitted for inclusion in the work by you, as defined in the
-Apache-2.0 license, shall be dual licensed as above, without any additional
-terms or conditions.
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option.
+
+### Contribution
+
+Unless you explicitly state otherwise, any contribution intentionally submitted
+for inclusion in the work by you, as defined in the Apache-2.0 license, shall be
+dual licensed as above, without any additional terms or conditions.
