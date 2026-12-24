@@ -6,6 +6,8 @@ import { join } from 'node:path';
 import { chromium, firefox, webkit } from 'playwright';
 import { defaultPublicDir, serveStatic } from './lib';
 
+type GalleryWindow = Window & { galleryAnnouncements?: string[] };
+
 const root = join(import.meta.dir, '../../../../site');
 const engine = process.argv[3] ?? 'chromium';
 assert.ok(engine === 'chromium' || engine === 'firefox' || engine === 'webkit', `Unknown browser: ${engine}`);
@@ -21,6 +23,19 @@ try {
   console.log(`${engine} ${browser.version()} · ${build}`);
   const context = await browser.newContext({ viewport: { width: 1330, height: 840 } });
   const page = await context.newPage();
+  // Studio announces the copy before it finishes counting Strands. Capture
+  // live-region changes from navigation, before a later status can replace it.
+  await page.addInitScript(() => {
+    if (!location.hash.startsWith('#example=')) return;
+    const messages: string[] = [];
+    (window as GalleryWindow).galleryAnnouncements = messages;
+    const observer = new MutationObserver(() => {
+      const text = document.getElementById('announcer-polite')?.textContent?.trim();
+      if (text && text !== messages.at(-1)) messages.push(text);
+      if (text?.startsWith('Opened a copy of ')) observer.disconnect();
+    });
+    observer.observe(document, { subtree: true, childList: true, characterData: true });
+  });
   // Exercise the browser download path instead of opening a native save dialog.
   await page.addInitScript(() => { Reflect.deleteProperty(window, 'showSaveFilePicker'); });
   const errors: string[] = [];
@@ -118,7 +133,12 @@ try {
       await link.evaluate((a: HTMLAnchorElement, origin) => { a.href = origin + '/' + a.hash; }, app.url);
       await link.click();
       await page.getByTestId('strand-count').filter({ hasText: new RegExp(`^${count} Strands$`) }).waitFor();
-      await page.locator('#announcer-polite').filter({ hasText: `Opened a copy of ${name}` }).waitFor({ state: 'attached' });
+      const expected = `Opened a copy of ${name}`;
+      await page.waitForFunction(text => (window as GalleryWindow).galleryAnnouncements?.includes(text), expected)
+        .catch(async error => {
+          console.error(`Expected "${expected}", heard:`, await page.evaluate(() => (window as GalleryWindow).galleryAnnouncements));
+          throw error;
+        });
       assert.equal(await page.getByTestId('doc-title').innerText(), `${name} ●`);
       assert.equal(await page.locator('.studio-brand').innerText(), 'Knotwork Studio');
       assert.equal(new URL(page.url()).hash, '');
