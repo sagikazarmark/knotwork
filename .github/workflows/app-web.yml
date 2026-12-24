@@ -48,7 +48,11 @@ jobs:
         run: just studio build-web
       - name: Browser, accessibility, offline upgrade and visual checks
         run: just studio e2e
+      - name: Short edit and Undo replay (advisory timings)
+        if: github.event_name == 'pull_request'
+        run: just studio perf smoke
       - name: Strict edit and Undo performance gates
+        if: github.event_name != 'pull_request'
         run: just studio perf
       - name: Package the exact tested candidate
         run: just studio package

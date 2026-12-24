@@ -225,10 +225,13 @@ baseline. WebKit repeats the gallery, guides and Home sequence six times
 in one tab, checking the build ID on all 54 visits. CI also checks modal
 focus and compares canvas pixels and control
 styles with the upstream daisyUI rules.
-It then runs `perf.ts --runs 15 --strict` twice in sequence: repeated edits
-(`perf.json`) and a walk across distinct Pivots (`perf-walk.json`). Missing
-samples, changed geometry or colours on Undo/Redo, or exceeded latency/task
-budgets fail the job and prevent packaging. Both reports are retained.
+It then runs repeated edits (`perf.json`) and a walk across distinct Pivots
+(`perf-walk.json`). Pull requests run `just studio perf smoke`: three edits
+per Grid and CPU setting, covering one full Break cycle, with advisory timings.
+On `main` and by default locally, `just studio perf` runs 15 edits per Grid
+and CPU setting and enforces the timing budgets with `--strict`. In both
+modes, invalid or missing samples, runtime errors and changes to geometry or
+colours on Undo/Redo fail the job and prevent packaging. Both reports are retained.
 These runner CPU ×4 results are a proxy, not reference-device certification.
 Performance JSON/logs, functional logs and Studio/visual screenshots are uploaded
 even on failure.
