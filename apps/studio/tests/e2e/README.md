@@ -217,6 +217,8 @@ Environment:
 * `CHROME` — the Chromium binary (default: `/opt/homebrew/bin/chromium`,
   `/usr/bin/chromium`, …). Any Chromium ≥ 120 works; Playwright's
   `chromium` download does too.
+* `E2E_NO_SANDBOX=1` — pass `--no-sandbox` to Chromium launched by the CDP
+  helper on isolated runners where user namespaces are restricted.
 * `E2E_TMP` — scratch directory for profiles and downloads (default
   `knotwork-e2e` in the system temporary directory).
 * `E2E_CDP`, `E2E_HOST`, `E2E_URL` — run on another device, e.g. the

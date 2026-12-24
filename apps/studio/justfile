@@ -126,11 +126,16 @@ e2e:
     bun tests/e2e/offline.ts {{ quote(previous) }} "$public" | tee "$evidence/offline.txt"
     bun tests/e2e/visual_polish.ts "$public" 2>&1 | tee "$evidence/visual-polish.txt"
 
-# Run both strict performance gates, retaining both reports on failure.
+# Replay both workloads. Smoke mode checks one full cycle with advisory timings.
 [env("NODE_PATH", browser / "node_modules")]
-perf:
+perf mode="strict":
     #!/usr/bin/env bash
     set -euo pipefail
+    case {{ quote(mode) }} in
+        strict) benchmark=(--runs 15 --strict) ;;
+        smoke)  benchmark=(--runs 3) ;;
+        *) echo "Expected perf mode: strict or smoke" >&2; exit 2 ;;
+    esac
     CHROME=${CHROME:-$(node -p "require('playwright').chromium.executablePath()")}
     export CHROME
     mkdir -p {{ quote(evidence) }}
@@ -139,7 +144,7 @@ perf:
         args=()
         if [[ "$name" == perf-walk ]]; then args+=(--walk); fi
         report={{ quote(evidence) }}/"$name"
-        bun tests/e2e/perf.ts {{ quote(public) }} --runs 15 --json "$report.json" --strict "${args[@]}" 2>&1 | tee "$report.txt" || status=1
+        bun tests/e2e/perf.ts {{ quote(public) }} "${benchmark[@]}" --json "$report.json" "${args[@]}" 2>&1 | tee "$report.txt" || status=1
     done
     exit "$status"
 
