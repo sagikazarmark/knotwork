@@ -80,20 +80,22 @@ jobs:
           scopes: ${{ github.repository }}:ci.deploy
 
       - name: Deploy Studio
-        uses: ./.github/actions/cf-deploy
+        uses: sagikazarmark/actions/cf-deploy@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
         with:
           working-directory: apps/studio
           shell: devenv shell -- bash -e {0}
           prebuilt: true
+          mode: ${{ env.WORKER_MODE }}
           message: ${{ github.sha }}
 
       - name: Deploy landing page
         id: site
-        uses: ./.github/actions/cf-deploy
+        uses: sagikazarmark/actions/cf-deploy@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
         with:
           working-directory: deploy/site
           shell: devenv shell -- bash -e {0}
           prebuilt: true
+          mode: ${{ env.WORKER_MODE }}
           message: ${{ github.sha }}
 
   preview:
@@ -126,7 +128,7 @@ jobs:
 
       - name: Deploy Studio preview
         id: studio
-        uses: ./.github/actions/cf-preview
+        uses: sagikazarmark/actions/cf-preview@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
         with:
           working-directory: apps/studio
           shell: devenv shell -- bash -e {0}
@@ -140,7 +142,7 @@ jobs:
 
       - name: Deploy landing page preview
         id: site
-        uses: ./.github/actions/cf-preview
+        uses: sagikazarmark/actions/cf-preview@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
         with:
           working-directory: deploy/site
           shell: devenv shell -- bash -e {0}
@@ -149,16 +151,13 @@ jobs:
 
       - name: Update preview comment
         continue-on-error: true
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          PREVIEW_ID: ${{ steps.studio.outputs.preview-id }}
-          SUMMARY: |
+        uses: sagikazarmark/actions/cf-preview/comment@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
+        with:
+          preview-id: ${{ steps.studio.outputs.preview-id }}
+          body: |
             ### Cloudflare previews
 
             | Project | Preview | This commit |
             | --- | --- | --- |
             | Landing page | ${{ steps.site.outputs.url }} | ${{ steps.site.outputs.deployment-url }} |
             | Studio | ${{ steps.studio.outputs.url }} | ${{ steps.studio.outputs.deployment-url }} |
-        run: bash .github/actions/cf-preview/comment.sh
