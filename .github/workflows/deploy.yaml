@@ -3,7 +3,7 @@ name: Deploy Studio and site
 on:
   push:
     branches: [main]
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
   pull_request:
   # GitHub suppresses push events for the Release workflow's commit and tag.
   workflow_dispatch:
@@ -76,8 +76,8 @@ jobs:
         name: Authenticate to Cloudflare
         uses: cf-contrib/cloudflare-sts@cc2136fe4db4051f40b44e25571e799fdcf5a056 # v0.23.2
         with:
-          url: https://cloudflare-sts-api.mark-sagikazar.workers.dev
-          scopes: ${{ github.repository }}:ci.deploy
+          url: https://cloudflare-sts-api.knotwork.workers.dev
+          scopes: worker.deploy
 
       - name: Deploy Studio
         uses: sagikazarmark/actions/cf-deploy@72bb8d3ea7f44439c59df8377bb82670295208a7 # v0.1.0
