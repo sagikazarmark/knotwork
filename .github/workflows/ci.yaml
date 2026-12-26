@@ -31,7 +31,7 @@ jobs:
 
       - &setup-devenv
         name: Set up devenv
-        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
+        uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
 
       - name: Check formatting
         run: just fmt
@@ -59,8 +59,10 @@ jobs:
       - *checkout
       - *setup-devenv
       - *rust-cache
-      - run: just test
-      - run: just determinism
+      - &test
+        run: just test
+      - &determinism
+        run: just determinism
       - &upload-hashes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -101,8 +103,8 @@ jobs:
       - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
         with:
           tool: just
-      - run: just test
-      - run: just determinism
+      - *test
+      - *determinism
       - *upload-hashes
 
   determinism:
@@ -125,7 +127,7 @@ jobs:
     steps:
       - *checkout
       - name: Set up devenv at the minimum Rust version
-        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
+        uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
         with:
           profile: msrv
       - *rust-cache
