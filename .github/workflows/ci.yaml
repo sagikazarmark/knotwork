@@ -31,7 +31,7 @@ jobs:
 
       - &setup-devenv
         name: Set up devenv
-        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
+        uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
 
       - name: Check formatting
         run: just fmt
@@ -127,7 +127,7 @@ jobs:
     steps:
       - *checkout
       - name: Set up devenv at the minimum Rust version
-        uses: sagikazarmark/setup-devenv@e4a2ff0d07d7359964fbe3171bc9b873490e137f # v0.4.0
+        uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
         with:
           profile: msrv
       - *rust-cache
