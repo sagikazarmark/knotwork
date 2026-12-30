@@ -427,7 +427,7 @@ Clap's default usage code (2) is remapped to 1; `--help`/`--version` exit 0. Hum
 - **Native stack.** `rfd` 0.17 (Linux: XDG portal backend, no GTK dev headers); `std::fs` with temp+rename; `directories` for config/data dirs; `arboard` 3.7; `png` for PNG→RGBA; `open` for launching the PDF viewer.
 - **No Dioxus.** `knotwork-platform` exposes `DroppedFile`/`LaunchFile` constructors that take `web_sys::File` (web) or `PathBuf` (native); the app's event handlers convert and call the trait.
 - **CLI.** `clap` 4 derive with `value_parser` types for sizes/lengths (`Length` from `knotwork-fab` units); `anyhow` only in `main` to attach context before mapping to `Exit`; every other function returns typed errors. `notify` for `watch`, `rayon` for `batch`, `tracing-subscriber` for logs, `serde_json` for envelopes. No algorithm, no geometry, no validation in the binary.
-- **Installation.** From the workspace root, run `cargo install --locked --path crates/cli` (Rust 1.92 or newer).
+- **Installation.** With Rust 1.92 or newer, run `cargo install --locked knotwork-cli` for the published CLI or `cargo install --locked --path crates/cli` from the workspace root for a local build.
 - **Privacy.** No telemetry, no update checks, no network in `knotwork-cli` or `knotwork-platform`; the only URLs produced are share links the user asks for.
 - **Logging.** `tracing` in both crates; the app installs a console subscriber on web.
 

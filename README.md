@@ -37,6 +37,9 @@ until the first release.
 | [`knotwork-render`](crates/render/) | Draw a scene as SVG, a display list or a raster image | *Unreleased* | [Quick start](crates/render/README.md#quick-start) |
 | [`knotwork-fab`](crates/fab/) | Check material limits and export print sheets, cut files or solids | *Unreleased* | [Quick start](crates/fab/README.md#quick-start) |
 | [`knotwork-format`](crates/format/) | Read and write `.knot` files, share codes and pattern packs | *Unreleased* | [Quick start](crates/format/README.md#quick-start) |
+| [`knotwork-fonts`](crates/fonts/) | Supply the typeface and licence for worksheet PDFs | *Unreleased* | [Overview](crates/fonts/README.md) |
+| [`knotwork-presets`](crates/presets/) | Convert saved presets to validated fabrication settings | *Unreleased* | [Overview](crates/presets/README.md) |
+| [`knotwork-cli`](crates/cli/) | Install the `knotwork` command | *Unreleased* | [Quick start](crates/cli/README.md#quick-start) |
 
 ## Quick start
 
@@ -104,7 +107,7 @@ sheet. [Edit](https://studio.knotwork.cc/#example=vine) · [File](site/patterns/
 
 ## Feature flags
 
-All five libraries enable `std` by default. With `default-features = false`,
+The five libraries below enable `std` by default. With `default-features = false`,
 each supports `no_std` with `alloc`. Select features on the crate that provides
 the operation you need:
 

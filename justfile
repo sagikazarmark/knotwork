@@ -102,6 +102,15 @@ release-assets: studio::build-assets
 preview:
     bun apps/studio/scripts/preview.ts {{ quote(web_public) }}
 
+# Restore the full variable TTF and licence used by the PDF renderer.
+pdf-fonts:
+    python3 crates/fonts/fetch.py
+
+# Restore the tracked landing page font and its licence from the lockfile.
+site-fonts:
+    fontsource sync --locked --manifest deploy/site/fontsource.toml
+    cp "$(fontsource metadata --offline --manifest deploy/site/fontsource.toml | jq -er '.families[].packages[].license.path')" site/OFL.txt
+
 # Package the tracked landing page for Cloudflare without deploying.
 build-site: stage-site site-cloudflare
 

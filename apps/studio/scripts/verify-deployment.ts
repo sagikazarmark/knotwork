@@ -17,7 +17,7 @@ const types: Record<string, string[]> = {
   '.html': ['text/html'], '.css': ['text/css'], '.js': ['text/javascript', 'application/javascript'],
   '.wasm': ['application/wasm'], '.webmanifest': ['application/manifest+json', 'application/json'],
   '.knot': ['application/vnd.knot+json'], '.svg': ['image/svg+xml'], '.pdf': ['application/pdf'],
-  '.png': ['image/png'], '.ttf': ['font/ttf', 'application/x-font-ttf'],
+  '.png': ['image/png'], '.ttf': ['font/ttf', 'application/x-font-ttf'], '.woff2': ['font/woff2'],
 };
 
 async function check(origin: string, files: Record<string, string>, routes: string[]) {
@@ -26,8 +26,7 @@ async function check(origin: string, files: Record<string, string>, routes: stri
   for (const route of routes) targets.set(route, files['index.html']);
   for (const [path, hash] of targets) {
     if (path.endsWith('.br') || path.endsWith('.gz')) continue; // negotiated, not navigable
-    // The font filename contains literal brackets. Request the same encoded
-    // path as studio.css rather than triggering a canonical URL redirect.
+    // Encode each segment to avoid canonical URL redirects.
     const url = new URL('/' + path.split('/').map(encodeURIComponent).join('/'), origin);
     const response = await fetch(url, {
       headers: { 'Accept-Encoding': 'identity' }, redirect: 'error', signal: AbortSignal.timeout(30000),

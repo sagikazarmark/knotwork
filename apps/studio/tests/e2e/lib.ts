@@ -25,6 +25,7 @@ const TYPES: Record<string, string> = {
   ".png": "image/png",
   ".pdf": "application/pdf",
   ".ttf": "font/ttf",
+  ".woff2": "font/woff2",
   ".json": "application/json",
   ".webmanifest": "application/manifest+json",
   ".knot": "application/vnd.knot+json",

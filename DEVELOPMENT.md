@@ -47,6 +47,33 @@ to refresh a picture. For Tidepool’s second view, use `knotwork render site/pa
 Run `cargo test --locked -p knotwork-cli --test cli gallery_artwork` to compare
 the six SVGs with new renders and recover the original editable documents.
 
+### Fonts
+
+Cargo builds use the files in Git. Run `just pdf-fonts` from the repository
+root to restore the variable TTF and `OFL.txt` with Python 3.
+
+Nix derivations can use the font directory directly as a build input:
+
+```nix
+pdfFonts = pkgs.callPackage ./crates/fonts { };
+```
+
+Both use the same [Google Fonts revision and SHA-256 pins](crates/fonts/google-fonts.json).
+When upgrading, update the pins and the source and hash reported in
+`crates/fonts/src/lib.rs`, restore the files, and run
+`cargo test --locked -p knotwork-fonts`.
+
+For web fonts and optional static subsets, install
+[Fontsource](https://github.com/sagikazarmark/fontsource-rs) with
+`cargo install --locked fontsource-cli`.
+
+- `just site-fonts` restores the landing page's variable WOFF2 and `site/OFL.txt`.
+  To upgrade, run `fontsource sync --update --manifest deploy/site/fontsource.toml`
+  first, then `just site-fonts`. Commit the updated lockfile and site assets.
+- `fontsource sync --locked --manifest crates/fonts/fontsource.toml` downloads
+  the Light and Regular TTF subsets to `crates/fonts/target/fontsource/` and
+  checks character coverage. These static files are not used in PDFs.
+
 ## Pipeline and crates
 
 ```text
@@ -62,6 +89,8 @@ Source ──▶ Scaffold ──▶ Knot ──▶ Scene ──▶ Artifact
 | [`knotwork-render`](crates/render) | Scene → SVG, editor display list and PNG; Views (Finished, Skeleton, Construction sheet, X-ray), colourings, palettes | [03](docs/spec/03-render.md) |
 | [`knotwork-fab`](crates/fab) | Purposes, Profiles, Materials → Artifacts with a Validation report; true-scale PDF print and transfer sheets with tiling | [04](docs/spec/04-fab.md) |
 | [`knotwork-format`](crates/format) | The `.knot` Document (JSON, schema, migrations), Compact codes, SVG/PNG embedding, Presets, importers | [05](docs/spec/05-format.md) |
+| [`knotwork-fonts`](crates/fonts) | Embedded worksheet typeface, licence and character coverage | [ADR 0011](docs/adr/0011-pdf-typeface.md) |
+| [`knotwork-presets`](crates/presets) | Validated conversions between saved presets and fabrication settings | [05](docs/spec/05-format.md) |
 | [`knotwork-cli`](crates/cli) | The `knotwork` command: render, convert, random, analyze, schema, compact, presets, import | [06](docs/spec/06-platform-cli.md) |
 | [`knotwork-studio`](apps/studio) | Knotwork Studio, the web and desktop editor | [07](docs/spec/07-app.md) |
 | [`knotwork-server`](apps/server) | Optional, self-hosted: render API, private storage, single-Document share links — no gallery (not published) | ADR 0007, FR-94 |
@@ -174,7 +203,7 @@ and `studio-staging.knotwork.cc`. Stable `vX.Y.Z` tags deploy to production.
 See [Cloudflare Workers](docs/web-release.md#cloudflare-workers) for local previews.
 
 Run [Release](.github/workflows/release.yaml) from `main` to bump the shared
-version, publish the five public libraries to crates.io and create a GitHub
+version, publish the CLI and its seven libraries to crates.io and create a GitHub
 release. See [crate releases](docs/web-release.md#crate-releases) for initial
 setup, dry runs and the production tag check.
 

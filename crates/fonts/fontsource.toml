@@ -1,0 +1,12 @@
+# Static counterparts of the worksheet's Light and Regular weights.
+# Keep downloads separate from the single variable TTF embedded by lib.rs.
+coverage = "tŷ dŵr Ŵŵ Ŷŷ Ẁẁ Ẃẃ Ẅẅ Ỳỳ ő ű Ő Ű ß ç œ ¿ ¡ « » – — ’ × ½ ¼ 0123456789 .,;:!?()[]"
+
+[output]
+dir = "target/fontsource"
+
+[[fonts]]
+id = "atkinson-hyperlegible-next"
+format = "ttf"
+weights = [300, 400]
+subsets = ["latin", "latin-ext", "extra"]

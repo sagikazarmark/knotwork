@@ -18,6 +18,9 @@ options. See also the [CLI help snapshots](../../crates/cli/tests/snapshots).
 
 ## Install
 
+After the first release, install from crates.io with `cargo install --locked knotwork-cli`.
+To build the current checkout instead:
+
 ```text
 cargo install --locked --path crates/cli      # from the repository root
 ```

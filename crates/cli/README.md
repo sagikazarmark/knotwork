@@ -9,7 +9,14 @@ Studio for topology, geometry, rendering, validation and file conversion.
 
 ## Quick start
 
-With Rust 1.92 or newer, install the CLI from the repository root:
+With Rust 1.92 or newer, install the `knotwork` command from crates.io after
+the first release:
+
+```bash
+cargo install --locked knotwork-cli
+```
+
+To install from a checkout, run this from the repository root:
 
 ```bash
 cargo install --locked --path crates/cli
