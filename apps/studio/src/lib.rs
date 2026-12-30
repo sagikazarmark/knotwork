@@ -7,7 +7,6 @@
 //!   library crates.
 //! * [`i18n`] renders every UI string from Fluent resources (`locales/en`,
 //!   `locales/hu`) in the language chosen in Settings.
-#![forbid(unsafe_code)]
 
 /// daisyUI registry components installed with `dx components`.
 pub mod components;

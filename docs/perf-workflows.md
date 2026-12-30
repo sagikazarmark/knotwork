@@ -175,7 +175,7 @@ they are not silently promoted into project specifications.
 
 ## CI and verification status
 
-The existing App web workflow runs `perf-workflows.test.ts` with its pure Bun
+The Artifacts workflow runs `perf-workflows.test.ts` with its pure Bun
 checks. Browser invocation is intentionally documented here for a **serialized**
 performance slot after baseline validation; it has not yet been added as a new
 packaging gate. The existing `perf.ts` and its gates are unchanged.

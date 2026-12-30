@@ -8,7 +8,7 @@ import { resolve } from "path";
 import { e2eTmp, Cdp, openInspector, resizeGrid, serveStatic, setDisclosure, sleep } from "./lib.ts";
 
 const base = resolve(import.meta.dir, "../..");
-const input = readFileSync(base + "/tailwind.css", "utf8");
+const input = readFileSync(base + "/style.css", "utf8");
 const original = input.replace(/exclude: fab, stack, toggle, rootscrolllock, rootscrollgutter;/, "")
   .replaceAll(/@import "daisyui\/base\/rootscroll\w+\.css";/g, "")
   .replace('@plugin "./scripts/input-toggle.mjs";', "")

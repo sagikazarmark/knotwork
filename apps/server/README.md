@@ -20,6 +20,8 @@ The render API itself requires no token.
 The server is not published to crates.io. Build it from this repository or
 with the [Containerfile](Containerfile).
 
+[Project](../../README.md) · [Run locally](#run-locally) · [API](#api)
+
 ## Privacy statement
 
 - **What is stored:** only what an owner `PUT`s under their token, the
@@ -46,12 +48,18 @@ with the [Containerfile](Containerfile).
 - **Operator:** whoever runs the server can read its data directory. Run it
   yourself if that should be you.
 
-## Quick start
+## Run locally
 
 With Rust 1.92 or newer, start the render API from the repository root:
 
 ```bash
-cargo run --release -p knotwork-server
+cargo run --locked --release -p knotwork-server
+```
+
+Or start the same server with Nix from the repository root:
+
+```bash
+nix run .#knotwork-server
 ```
 
 In another terminal, render a 2 × 3 plait. Open `plait.svg` in a browser to
@@ -260,13 +268,6 @@ Every write goes to a temporary file, is synced and renamed into place; the
 metadata rename commits a Document, so a crash leaves the old or the new
 version, never a mix. Directories are `0700` and files `0600`. Other backends
 implement the `knotwork_server::Store` trait (`MemStore` is the in-memory one).
-
-## Tests
-
-```bash
-cargo test -p knotwork-server                                         # endpoints, auth, isolation, links, limits
-KNOTWORK_BIN=target/debug/knotwork cargo test -p knotwork-server              # plus live CLI parity over every fixture
-```
 
 ## License
 

@@ -20,7 +20,7 @@ default = ["desktop"]
 desktop = ["dioxus/desktop"]
 web = ["dioxus/web", "dioxus-primitives/web"]
 # Web release only (just build-web, docs/web-release.md): every route
-# becomes a lazily loaded wasm module under `dx build --wasm-split`.
+# becomes a lazily loaded wasm module under `dx bundle --wasm-split`.
 wasm-split = ["dioxus/wasm-split"]
 
 [dependencies]

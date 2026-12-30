@@ -22,7 +22,6 @@
 //!   ([`LayoutBuilder::with_warp`], [`warp_path`]); Zoomorph [`Glyph`]s, the built-in
 //!   [`GlyphLibrary`], [`GlyphRef`] and [`fit_glyph`].
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 extern crate alloc;

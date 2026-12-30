@@ -11,6 +11,7 @@ devenv.local.yaml
 
 # Rust
 target/
+/result
 
 .env
 
@@ -18,10 +19,11 @@ target/
 apps/studio/node_modules/
 apps/studio/.cloudflare/
 apps/studio/dist/
+apps/studio/build/
 # Landing page Cloudflare tooling
 deploy/site/node_modules/
 deploy/site/.cloudflare/
-# Generated from apps/studio/tailwind.css by npm run css (and by dx)
+# Generated from apps/studio/style.css by just build-assets
 apps/studio/assets/tailwind.css
 apps/studio/bundle/generated/
 .wrangler/

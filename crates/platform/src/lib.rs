@@ -26,7 +26,6 @@
 //! assert!(platform.caps.save_in_place);
 //! assert_eq!(platform.share.url("K10203000093"), "https://studio.knotwork.cc/#k=K10203000093");
 //! ```
-#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 use std::rc::Rc;

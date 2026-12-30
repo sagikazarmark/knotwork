@@ -15,7 +15,6 @@
 //!   (model units; `knotwork-fab` adds millimetres);
 //! * [`shape_fill`] fills a closed outline with a boundary-following Free graph.
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 extern crate alloc;

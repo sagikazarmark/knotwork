@@ -10,7 +10,6 @@
 //!   [`stroke_text`] are the print helpers `knotwork-fab` composes.
 #![cfg_attr(feature = "raster", doc = "* [`to_png`], [`svg_to_png`] and [`png_size`] rasterise through `resvg`.")]
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 extern crate alloc;

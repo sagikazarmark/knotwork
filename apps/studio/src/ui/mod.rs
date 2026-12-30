@@ -61,8 +61,8 @@ use dioxus::prelude::*;
 use ctl::Ctl;
 use editor::EditorShell;
 
-/// The app's one stylesheet: generated from `tailwind.css` at the
-/// crate root by `npm run css` (and by `dx`), which `@import`s the
+/// The app's one stylesheet: generated from `style.css` at the
+/// crate root by `just build-assets`, which `@import`s the
 /// hand-written `assets/*.css` into their cascade layers. Nothing else is
 /// linked, so the layer order cannot drift and the CSP stays `'self'`.
 const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");

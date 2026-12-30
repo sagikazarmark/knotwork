@@ -1,6 +1,7 @@
 # <img src="logo.svg" width="42" height="42" align="center" alt=""> Knotwork
 
 [![CI](https://img.shields.io/github/actions/workflow/status/sagikazarmark/knotwork/ci.yaml?style=flat-square&label=CI)](https://github.com/sagikazarmark/knotwork/actions/workflows/ci.yaml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/sagikazarmark/knotwork/badge?style=flat-square)](https://securityscorecards.dev/viewer/?uri=github.com/sagikazarmark/knotwork)
 [![Rust version](https://img.shields.io/badge/rust-1.92-blue?style=flat-square)](Cargo.toml)
 
 **Design Celtic knotwork for paper, wood, leather and cloth.**
@@ -37,8 +38,8 @@ until the first release.
 | [`knotwork-render`](crates/render/) | Draw a scene as SVG, a display list or a raster image | *Unreleased* | [Quick start](crates/render/README.md#quick-start) |
 | [`knotwork-fab`](crates/fab/) | Check material limits and export print sheets, cut files or solids | *Unreleased* | [Quick start](crates/fab/README.md#quick-start) |
 | [`knotwork-format`](crates/format/) | Read and write `.knot` files, share codes and pattern packs | *Unreleased* | [Quick start](crates/format/README.md#quick-start) |
-| [`knotwork-fonts`](crates/fonts/) | Supply the typeface and licence for worksheet PDFs | *Unreleased* | [Overview](crates/fonts/README.md) |
-| [`knotwork-presets`](crates/presets/) | Convert saved presets to validated fabrication settings | *Unreleased* | [Overview](crates/presets/README.md) |
+| [`knotwork-fonts`](crates/fonts/) | Supply the typeface and licence for worksheet PDFs | *Unreleased* | [Quick start](crates/fonts/README.md#quick-start) |
+| [`knotwork-presets`](crates/presets/) | Convert saved presets to validated fabrication settings | *Unreleased* | [Quick start](crates/presets/README.md#quick-start) |
 | [`knotwork-cli`](crates/cli/) | Install the `knotwork` command | *Unreleased* | [Quick start](crates/cli/README.md#quick-start) |
 
 ## Quick start
@@ -97,13 +98,13 @@ sheet. [Edit](https://studio.knotwork.cc/#example=vine) · [File](site/patterns/
 
 | I want to… | Start here |
 |---|---|
-| Learn the editor | [First knot](docs/first-knot.md) · [Editor help](https://studio.knotwork.cc/help) · [Glossary](CONTEXT.md) |
+| Learn the editor | [Studio](apps/studio/README.md) · [First knot](docs/first-knot.md) · [Editor help](https://studio.knotwork.cc/help) · [Glossary](CONTEXT.md) |
 | Share a collection of designs | [Pattern packs](docs/reference/packs.md) |
 | Automate a batch of exports | [Command-line reference](docs/reference/cli.md) |
 | Read a saved design | [File format](docs/reference/format.md) |
 | Render a knot in Rust | [Library example](DEVELOPMENT.md#quick-start-library) |
 | Run a private render or sharing service | [Optional server](apps/server/README.md) |
-| Check what's available | [Feature status](docs/feature-status.md) · [Release checks](docs/release-readiness.md) |
+| Check what's available | [Feature status](docs/feature-status.md) |
 
 ## Feature flags
 

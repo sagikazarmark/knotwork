@@ -44,8 +44,9 @@ serve the output with **Workers Static Assets**. Two assets-only Workers
 keep the landing page and the editor's service worker on separate origins.
 The optional `apps/server` is not part of this deployment.
 
-[Deploy Studio and site](../.github/workflows/deploy.yaml) publishes both Workers
-independently of archive promotion and the browser and performance checks:
+[Deploy Studio and site](../.github/workflows/deploy.yaml) consumes the tested `web`
+artifact from CI or Release. Each Worker has its own job so retrying the
+landing page does not redeploy Studio:
 
 - Each same-repository, non-bot pull request gets a Studio `pr-<number>` preview
   and a `site-pr-<number>` landing page. The preview page links to the matching
@@ -53,14 +54,14 @@ independently of archive promotion and the browser and performance checks:
 - Pushes to `main` deploy `knotwork-studio-staging` at `studio-staging.knotwork.cc`
   and `knotwork-site-staging` at `staging.knotwork.cc`. The staging landing page
   links to the staging editor.
-- Stable tags such as `v0.1.0` deploy `studio.knotwork.cc` first, then `knotwork.cc`.
-  The tag must match the workspace and bundle versions. Prerelease tags and the
-  `0.0.0` development placeholder cannot deploy to production. Studio displays
-  its compiled crate version in the status bar and Help.
+- Finalized stable releases such as `v0.1.0` deploy `studio.knotwork.cc` first, then `knotwork.cc`.
+  Each production job checks the archive version against the latest published
+  stable release, including on retries. Prereleases deploy to staging. Pushing
+  a tag alone does not deploy. Studio displays its compiled version in the status bar and Help.
 
 Configure the `preview`, `staging` and `production` GitHub environments and the
 Cloudflare STS policy for `${{ github.repository }}:ci.deploy` for the Worker
-names and domains above. Restrict production to release tags. The jobs use
+names and domains above. Restrict production to the Release workflow on protected `main`. The jobs use
 short-lived credentials and deploy with `cf` using `--prebuilt`.
 
 In `devenv shell`, use `just studio build` or `just build-site` to package
@@ -77,7 +78,7 @@ commands and pass `STUDIO_PREVIEW_URL` to `just build-site`. Only the staged
 
 For a local build and credential-free checks of both Workers:
 
-```sh
+```bash
 just build-workers
 just check-workers
 ```
@@ -85,7 +86,7 @@ just check-workers
 `target/workers/site/` is the tracked landing page and `apps/studio/dist/public/`
 is the validated web build. To preview, run these in separate terminals:
 
-```sh
+```bash
 (cd deploy/site && ./node_modules/.bin/cf-wrangler dev --port 8819)
 (cd apps/studio && ./node_modules/.bin/cf-wrangler dev --port 8818)
 ```
@@ -99,13 +100,12 @@ Workers negotiates compression, so staging omits the precompressed siblings.
 `--cloudflare` accepts identity for a Brotli request and checks the decoded
 response hash in either case.
 
-To publish **both** origins manually, [promote the CI archive](#ci-two-build-verification-and-promotion),
-check out the promoted commit for its routing rules and download its
-`knotwork-studio-web-promoted-<SHA>` artifact into a fresh directory.
+For a manual rollback, check out the commit of a previously finalized stable
+release and download the `web` artifact from that Release run into a fresh directory.
 `just stage-workers <directory>` stages that archive for a local preview.
 With `knotwork.cc` in your Cloudflare account and `cf` authenticated, run:
 
-```sh
+```bash
 just deploy-workers path/to/downloaded-artifact
 ```
 
@@ -123,54 +123,51 @@ The [Release workflow](../.github/workflows/release.yaml) runs manually on
 `knotwork-fonts` and `knotwork-presets`. The apps and `knotwork-platform`
 have `publish = false`.
 
-1. For the first publication, add a temporary crates.io API token with permission
-   to publish new crates to the `crates` environment as `CRATES_IO_TOKEN`.
-   Select **bootstrap** for that run. Once the crates exist, configure
-   [Trusted Publishing](https://crates.io/docs/trusted-publishing) for each one
-   with this repository, workflow `release.yaml`, environment `crates`. Remove
-   the bootstrap token. Subsequent runs use GitHub OIDC by default.
+1. Register new crate names separately. Configure [Trusted Publishing](https://crates.io/docs/trusted-publishing)
+   for each crate with this repository, workflow `release.yaml`, environment
+   `crates`. Permit the bot to push version commits and annotated tags.
 2. Select an exact version (e.g. `0.1.0`) or a patch, minor or major bump from
    the latest stable tag. The workflow updates Cargo and the custom macOS plist,
-   verifies the packages with `cargo publish --dry-run`, and regenerates the
-   gallery SVGs and tutorial PDF with the new generator metadata. To rehearse
-   these changes in a disposable checkout, run `just release-version 0.1.0`,
-   `cargo publish --dry-run --workspace --locked --allow-dirty` and
-   `just release-assets`.
-3. The workflow commits the bump, publishes that commit to crates.io and
-   creates a GitHub release with generated notes. GitHub suppresses push events
-   created by `GITHUB_TOKEN`, so Release explicitly dispatches `deploy.yaml`
-   for the updated `main` branch and again for stable tags. Prereleases stop
-   at staging. To retry a production deploy, run
-   `gh workflow run deploy.yaml --ref v0.1.0` with the actual release tag.
+   regenerates the gallery SVGs and tutorial PDF, and pushes the version commit.
+   Rehearse in a disposable checkout with `just release-version 0.1.0`,
+   `just release-assets` and `cargo publish --dry-run --workspace --locked --allow-dirty`.
+3. The crate dry run and [artifact builds](../.github/workflows/artifacts.yaml)
+   use that commit. Only after they pass, including the browser suite, does
+   cargo-release reserve the annotated tag. The publisher skips already published
+   crates, then GitHub Release attaches the four CLI archives. Deployment and
+   [Cachix](../.github/workflows/cachix.yaml) run after publication.
+
+Set `CACHIX_CI_CACHE` and `CACHIX_CACHE` for the build and public caches,
+respectively, and `CACHIX_AUTH_TOKEN` in the corresponding `cachix-ci` and
+`cachix` environments. The release archives target Apple Silicon, Linux arm64
+and x86-64 with glibc, and Linux x86-64 with musl.
+
+To recover, inspect the candidate SHA, remote tag and existing release or draft
+before retrying an interrupted write. Do not move a tag or start another bump.
+Use **Re-run failed jobs** in the same run to resume partial publication or
+retry a failed Worker with the retained archive (30 days). Confirm the target
+has not since advanced to a newer deployment.
 
 ## Building
 
-Use `just` ≥ 1.59, Python ≥ 3.11 (stdlib `tomllib`), Node 22.19+/npm, and the exact Rust, dx, Bun
-and cargo-about versions in `apps/studio/scripts/release-tools.toml`.
-`release.py tool <name>` prints a pin; `release.py tools` checks installed tools.
-Rust needs the `wasm32-unknown-unknown` target. Install the pinned Dioxus CLI
-and cargo-about from upstream binaries or `cargo install --locked --version
-<pin> dioxus-cli` / `cargo-about`. On Ubuntu 24.04, run
-`sh apps/studio/scripts/linux-prerequisites.sh` for GTK3, WebKitGTK 4.1,
-Wayland/X11 and portal prerequisites. The Nix shell provides the same capabilities;
-its Rust version reads the pin file, and the release tool check detects other drift.
+Use `devenv shell`. Rust and its WASM target come from `rust-toolchain.toml`;
+`dioxus.nix` selects the CLI and wasm-bindgen from `Cargo.lock`. The Nix build
+uses the [Studio assets derivation](../apps/studio/assets.nix) and the same
+post-processing recipe as the local bundle. For manual setup use Python 3.11+,
+Node 22.19+/npm, Bun, cargo-about, just and the pinned Rust and Dioxus versions.
+Ubuntu 24.04 desktop dependencies are in `apps/studio/scripts/linux-prerequisites.sh`.
 
-```sh
-just build-web          # → <target>/dx/knotwork-studio/release/web/public
+```bash
+nix build .#web         # result/public
+just build-web          # local bundle in apps/studio/dist/public
 ```
 
 The [Studio recipe](../apps/studio/justfile) runs `npm ci --ignore-scripts` and
 the following steps in `apps/studio/`:
 
-0. Tool and application-version checks, then `release.py notices` (below),
-   then `npm run css:release` — the stylesheet (ADR 0009). `tailwind.css`
-   at the crate root `@import`s Tailwind, daisyUI (npm, `package.json`) and
-   the hand-written `assets/*.css` into their cascade layers and compiles to
-   the git-ignored `assets/tailwind.css`, the app's **one** stylesheet. The
-   CLI and libraries are pinned in `package.json`. Run the CLI explicitly
-   because `dx` regenerates the file but suppresses Tailwind errors.
-1. `dx build --locked --platform web --release --debug-symbols false --wasm-split --features wasm-split`
-   with the npm `node_modules/.bin` first on PATH so dx uses the same Tailwind:
+0. Compile `style.css` with Tailwind and daisyUI into `assets/tailwind.css`,
+   check the application version and generate notices (below).
+1. `dx bundle --locked --platform web --release --fullstack false --debug-symbols false --wasm-split --features wasm-split --out-dir dist`:
    * profile `wasm-release` (root `Cargo.toml`): `opt-level = "s"`, `lto = true`,
      `codegen-units = 1`, `panic = "abort"`;
    * `apps/studio/build.rs` links the wasm32 `wasm-split` build with
@@ -184,11 +181,11 @@ the following steps in `apps/studio/`:
      route becomes a lazily loaded wasm module (below);
    * `[web.wasm_opt] level = "z"` and `[web] pre_compress = true` (`*.br`
      siblings) in `Dioxus.toml`.
-2. `cargo run --locked -p knotwork-studio --no-default-features --example split_check -- <target>/wasm32-unknown-unknown/wasm-release/knotwork-studio.wasm`
+2. `examples/split_check.rs` on the linked `knotwork-studio.wasm`
    — fails the build if two data symbols of the linked (pre-split) wasm
    share bytes ("Route splitting" below).
 3. Copy the generated notices into the public directory, then
-   `cargo run --locked -p knotwork-studio --no-default-features --example pwa_precache -- <public dir> --prune` —
+   `pwa_precache <public dir> --prune` —
    writes `sw.js` from `apps/studio/public/sw.js` with the build id and the
    precache list, and deletes hashed files earlier builds left in `assets/`
    (dx never clears it).
@@ -212,18 +209,19 @@ generated paths as desktop bundle resources. Generated notices are git-ignored.
 
 ### CI, two-build verification and promotion
 
-`.github/workflows/ci.yaml` calls `app-web.yml`. It runs the same `just studio`
-recipes as a local devenv shell. It installs the pinned Playwright browser
-revisions, builds a genuinely different previous app in
-a disposable source tree, copies its public tree aside, then builds the candidate.
+CI and Release call [Artifacts](../.github/workflows/artifacts.yaml). It builds
+`nix build .#web` once, runs `just studio package` on `result/public`, uploads
+the archive and downloads it into the browser job. `just stage-workers` verifies
+its checksum, embedded manifest, commit and file hashes. Playwright runs the
+bundle in `apps/studio/dist/public` with Caddy serving the archived landing page
+on a separate port (`SITE_DIR`, default `../../site` for local runs).
+The offline upgrade test uses a second build in a disposable tree.
 The fixture changes both main-module registration code and the lazy Export route;
 `offline.ts` requires different main and Export wasm bytes and Export URLs.
 CI runs SW/bookkeeping/performance-harness regressions, lifecycle focus, production
 creation, preferences, Studio, output proofs, IndexedDB recovery, two-build
 offline and functional visual tests. It checks the public gallery, Compact
-sharing and tutorial PDF on Chromium, Firefox and WebKit. WebKit uses its
-own Playwright pin so updating it does not change the Chromium timing
-baseline. WebKit repeats the gallery, guides and Home sequence six times
+sharing and tutorial PDF on Chromium, Firefox and WebKit. WebKit repeats the gallery, guides and Home sequence six times
 in one tab, checking the build ID on all 54 visits. CI also checks modal
 focus and compares canvas pixels and control
 styles with the upstream daisyUI rules.
@@ -233,53 +231,38 @@ per Grid and CPU setting, covering one full Break cycle, with advisory timings.
 On `main` and by default locally, `just studio perf` runs 15 edits per Grid
 and CPU setting and enforces the timing budgets with `--strict`. In both
 modes, invalid or missing samples, runtime errors and changes to geometry or
-colours on Undo/Redo fail the job and prevent packaging. Both reports are retained.
+colours on Undo/Redo fail the job and prevent deployment. Both reports are retained.
 These runner CPU ×4 results are a proxy, not reference-device certification.
 Performance JSON/logs, functional logs and Studio/visual screenshots are uploaded
 even on failure.
 
-From the repository root, enter `devenv -P browser shell` as in web CI.
-On Linux this profile supplies Chromium and Firefox for the performance
-baseline and a newer WebKit for the split-module checks. The two Playwright
-drivers live under `<target>/playwright/` and `<target>/playwright-webkit/`.
-Without the profile, Playwright downloads the browsers instead; on Ubuntu
-add `--with-deps` to `just studio browsers` to install system libraries.
-Use `just studio ci` to run the checks, or run the individual stages in order:
+From the repository root, enter `devenv shell`. The browser driver and browsers
+follow `apps/studio/package-lock.json`. Use `just studio ci` for the full suite,
+or run individual stages:
 
-```sh
-just studio browsers
+```bash
 just studio test
 just studio previous
-just studio build-web
-just studio e2e
+just build-web
+just studio e2e-production
+just studio browser-tests
 just studio perf
 ```
 
-The previous build shares Cargo's cache and is copied to `<target>/previous-public`
-before the candidate replaces it. Reports go to `<target>/release-evidence/`
-and browser artifacts to `<target>/app-browser/` (`E2E_TMP` overrides the latter).
-`<target>` defaults to `target/` and respects `CARGO_TARGET_DIR`.
+For development, start `devenv up studio:serve` and run `just studio e2e` in a
+second devenv shell. The development profile waits for Dioxus to finish building.
+Production uses `PLAYWRIGHT_PORT` (18189) and `SITE_PORT` (9381). Playwright
+reports are in `apps/studio/build/playwright/`; CI retains failures for seven days.
 
-After all checks pass, `just studio package` requires a clean worktree and
-writes `<target>/app-release/` with a web archive, `release.json` (source SHA, version,
-build ID, tool pins and each file's SHA-256), and `SHA256SUMS`. The archive
-contains the tested editor (`web/`, hashes in `files`) and tracked landing page
-(`site/`, hashes in `site_files`). Running `package` alone does not run browser tests.
-CI also stages this archive and dry-runs both Workers before uploading it.
+The previous app is copied to `<target>/previous-public`. Reports go to
+`<target>/release-evidence/` and browser artifacts to `<target>/app-browser/`
+(`E2E_TMP` overrides the latter). `<target>` respects `CARGO_TARGET_DIR`.
 
-Promotion is an explicit GitHub Actions dispatch:
-
-```sh
-gh workflow run app-promote.yml --ref main -f sha="$TESTED_SHA" -f run_id="$CI_RUN_ID"
-```
-
-Set `TESTED_SHA` to the full commit SHA and `CI_RUN_ID` to its successful CI run.
-It accepts only a successful `push` CI run from this repository's `main` at
-exactly that SHA. It downloads `knotwork-studio-web-<SHA>`, checks the archive checksum,
-embedded source identity and individual site and editor file hashes, then
-uploads `knotwork-studio-web-promoted-<SHA>` without
-rebuilding. Promotion does not publish a GitHub release or deploy. Signing,
-real-device acceptance and paper/cutter checks require an operator.
+`just studio package` requires a clean checkout. It writes `<target>/app-release/`
+with the editor (`web/`) and tracked landing page (`site/`) in a single tarball,
+`release.json` (commit, version, build ID and file hashes), `sizes.json` and `SHA256SUMS`.
+Packaging alone does not run browser tests. Only successful checks allow
+promotion. Signing, real-device acceptance and paper/cutter checks are manual.
 
 Deploy the promoted archive's `web/` directory at the origin root as static files.
 Subpath hosting is not supported by the app's registration/manifest. The host should serve `*.br`
@@ -318,7 +301,7 @@ it and loading the release build in headless Chromium:
 | `'wasm-unsafe-eval'` | compile the app's WebAssembly | `CompileError: … Refused to compile or instantiate WebAssembly module`; blank page |
 | `'unsafe-eval'` | Dioxus 0.7's `document::eval` builds a `Function` from the script text; the app uses it for `document.title`, the a11y focus script, prefs, the time zone, `#k=` links, `beforeunload` and the service-worker registration | `EvalError … 'unsafe-eval' is not an allowed source`, then a wasm panic at start-up; blank page |
 | `style-src-attr 'unsafe-inline'` | Dioxus applies `style:` attributes with `setAttribute` (palette swatches, hidden print iframe) | 8 `style-src-attr` violations on the Editor; swatches unstyled |
-| `style-src-elem 'self'` | no inline `<style>` element exists; the one stylesheet is the hashed `assets/tailwind-*.css` generated from `tailwind.css` (Tailwind + daisyUI + the hand-written `assets/*.css` in cascade layers, ADR 0009; `package.json` pins the Tailwind version and the release script asserts it in the served header) | — (kept strict) |
+| `style-src-elem 'self'` | no inline `<style>` element exists; the one stylesheet is the hashed `assets/tailwind-*.css` generated from `style.css` (Tailwind + daisyUI + the hand-written `assets/*.css` in cascade layers, ADR 0009; `package.json` pins the Tailwind version and the release script asserts it in the served header) | — (kept strict) |
 | `style-src 'self' 'unsafe-inline'` | fallback for engines without `style-src-attr` (older Safari) | — |
 | `img-src blob: data:` | template thumbnails and export previews are `data:` SVG; downloads use `blob:` | thumbnails missing |
 | `frame-src blob:`, `object-src blob:` | `Printer::print_pdf` loads the PDF from a `blob:` URL in a hidden iframe (06 §5.2) | Print dialog cannot open the PDF |
@@ -496,7 +479,7 @@ index made Cargo report them missing at first). Findings:
   main wasm 4 322 061 → 4 321 062 bytes raw, 1 660 837 → 1 660 867 gzip;
   Editor module unchanged in size; all wasm 6.19 MB gzip either way).
   `examples/split_check.rs` (run by `just build-web` after `dx
-  build`) reads the `linking` symbol table that `--emit-relocs` leaves in the
+  bundle`) reads the `linking` symbol table that `--emit-relocs` leaves in the
   pre-split wasm and fails the release if any two data symbols overlap
   (33 before the fix, 0 after), so the hazard cannot come back unnoticed
   (another source of overlaps, a dx upgrade that drops `--emit-relocs`, a

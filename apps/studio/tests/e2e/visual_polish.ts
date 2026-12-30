@@ -46,7 +46,8 @@ const pointer = async (selector: string) => {
 };
 const type = async (selector: string, text: string) => {
   await pointer(selector);
-  await c.key('a','KeyA',65,process.platform==='darwin'?4:2);
+  // Headless Chromium on macOS does not map a raw CDP Command+A to Select All.
+  await c.ev('document.activeElement.select()');
   await c.p('Input.insertText',{text});
   await sleep(150);
 };
