@@ -12,15 +12,18 @@ homepage.workspace = true
 authors.workspace = true
 keywords = ["celtic", "knotwork", "font", "pdf", "accessibility"]
 categories = ["graphics", "accessibility"]
-publish = false
 # Ship the pinned typeface and its OFL notice together with the wrapper.
-include = ["src/**", "fonts/**", "README.md", "Cargo.toml"]
+include = ["src/**", "fonts/**", "google-fonts.json", "README.md", "Cargo.toml", "LICENSE-*"]
 
 [dependencies]
 skrifa = { workspace = true }
 
 [dev-dependencies]
+serde_json = { workspace = true }
 sha2 = { workspace = true, default-features = true }
 
 [lints]
 workspace = true
+
+[package.metadata.release]
+release = true

@@ -1,0 +1,8 @@
+# The English landing page uses variable weights, including 770 and 780.
+[output]
+dir = "../../site"
+
+[[fonts]]
+id = "atkinson-hyperlegible-next"
+axis = "wght"
+subsets = ["latin"]

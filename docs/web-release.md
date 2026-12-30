@@ -117,9 +117,11 @@ The two publishes are separate; redeploy the previous promoted pair to roll back
 ## Crate releases
 
 The [Release workflow](../.github/workflows/release.yaml) runs manually on
-`main`. The shared version starts at `0.0.0`. Only `knotwork-core`,
-`knotwork-geom`, `knotwork-render`, `knotwork-format` and `knotwork-fab`
-are published. The apps, CLI, fonts, platform and presets have `publish = false`.
+`main`. The shared version starts at `0.0.0`. The workflow publishes
+`knotwork-cli` and its seven workspace dependencies: `knotwork-core`,
+`knotwork-geom`, `knotwork-render`, `knotwork-format`, `knotwork-fab`,
+`knotwork-fonts` and `knotwork-presets`. The apps and `knotwork-platform`
+have `publish = false`.
 
 1. For the first publication, add a temporary crates.io API token with permission
    to publish new crates to the `crates` environment as `CRATES_IO_TOKEN`.

@@ -82,7 +82,7 @@ type_complexity = "allow"
 [workspace.lints.rustdoc]
 broken_intra_doc_links = "deny"
 
-# Only the five publishable libraries opt into the shared release.
+# Each published crate opts into the shared release.
 [workspace.metadata.release]
 release = false
 shared-version = true

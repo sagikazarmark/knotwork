@@ -11,6 +11,10 @@ from [google/fonts](https://github.com/google/fonts) at commit
 subset is cut from these bytes, so a different build of the file would change
 every PDF.
 
+From a repository checkout, `just pdf-fonts` restores the variable TTF and
+licence using the checksums in `google-fonts.json`.
+Cargo builds use the bundled files directly.
+
 Licence: the font is under the SIL Open Font License 1.1 — copyright
 2020-2024 The Atkinson Hyperlegible Next Project Authors
 (<https://github.com/googlefonts/atkinson-hyperlegible-next>), no Reserved

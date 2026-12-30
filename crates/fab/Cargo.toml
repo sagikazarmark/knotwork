@@ -45,8 +45,7 @@ skrifa = { workspace = true, optional = true }
 
 [dev-dependencies]
 knotwork-core = { workspace = true, features = ["std"] }
-# Path only: the embedded test font is private and must not enter the published manifest.
-knotwork-fonts = { path = "../fonts" }
+knotwork-fonts = { workspace = true }
 knotwork-format = { workspace = true }
 
 lopdf = { version = "0.48", default-features = false }

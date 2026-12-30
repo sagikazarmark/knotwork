@@ -10,7 +10,6 @@ homepage.workspace = true
 authors.workspace = true
 keywords = ["celtic", "knotwork", "interlace", "cli", "svg"]
 categories = ["command-line-utilities", "graphics"]
-publish = false
 
 [dependencies]
 knotwork-core = { workspace = true, features = ["std"] }
@@ -41,3 +40,6 @@ path = "src/main.rs"
 
 [lints]
 workspace = true
+
+[package.metadata.release]
+release = true

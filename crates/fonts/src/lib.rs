@@ -53,11 +53,18 @@ mod tests {
     use super::*;
     use sha2::{Digest, Sha256};
 
+    fn sha256(bytes: &[u8]) -> String {
+        Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+    }
+
     #[test]
     fn the_file_is_the_pinned_one() {
-        let hash = Sha256::digest(ATKINSON_HYPERLEGIBLE_NEXT);
-        let hex: String = hash.iter().map(|b| format!("{b:02x}")).collect();
-        assert_eq!(hex, SHA256);
+        let pin: serde_json::Value = serde_json::from_str(include_str!("../google-fonts.json")).unwrap();
+        let field = |key: &str| pin[key].as_str().unwrap();
+        assert_eq!(SOURCE, format!("{}@{} {}", field("repository"), field("revision"), field("directory")));
+        assert_eq!(pin["files"]["AtkinsonHyperlegibleNext[wght].ttf"], SHA256);
+        assert_eq!(sha256(ATKINSON_HYPERLEGIBLE_NEXT), SHA256);
+        assert_eq!(pin["files"]["OFL.txt"], sha256(OFL.as_bytes()));
         assert_eq!(ATKINSON_HYPERLEGIBLE_NEXT.len(), 114_552);
         let font = FontRef::new(ATKINSON_HYPERLEGIBLE_NEXT).unwrap();
         assert!(font.axes().iter().any(|a| a.tag() == skrifa::Tag::new(b"wght")), "a variable weight axis");
