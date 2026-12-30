@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*", "apps/*"]
 
 [workspace.package]
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"
@@ -14,14 +14,14 @@ keywords = ["celtic", "knotwork", "interlace", "generative", "fabrication"]
 categories = ["graphics", "mathematics", "rendering"]
 
 [workspace.dependencies]
-knotwork-core = { path = "crates/core", version = "0.0.0", default-features = false }
-knotwork-fab = { path = "crates/fab", version = "0.0.0", default-features = false }
-knotwork-fonts = { path = "crates/fonts", version = "0.0.0" }
-knotwork-format = { path = "crates/format", version = "0.0.0", default-features = false }
-knotwork-geom = { path = "crates/geom", version = "0.0.0", default-features = false }
+knotwork-core = { path = "crates/core", version = "0.1.0", default-features = false }
+knotwork-fab = { path = "crates/fab", version = "0.1.0", default-features = false }
+knotwork-fonts = { path = "crates/fonts", version = "0.1.0" }
+knotwork-format = { path = "crates/format", version = "0.1.0", default-features = false }
+knotwork-geom = { path = "crates/geom", version = "0.1.0", default-features = false }
 knotwork-platform = { path = "crates/platform" }
-knotwork-presets = { path = "crates/presets", version = "0.0.0" }
-knotwork-render = { path = "crates/render", version = "0.0.0", default-features = false }
+knotwork-presets = { path = "crates/presets", version = "0.1.0" }
+knotwork-render = { path = "crates/render", version = "0.1.0", default-features = false }
 
 base64 = { version = "0.23", default-features = false }
 clap = { version = "4.5", default-features = false, features = [
