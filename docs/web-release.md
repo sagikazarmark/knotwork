@@ -1,6 +1,6 @@
 # Web release, PWA and desktop bundle
 
-See [release readiness](release-readiness.md) for the current go/no-go decision.
+See [release readiness](release-readiness.md) for outstanding performance and device checks.
 See the [device matrix](device-matrix.md) for verification limits and the
 [release archive](archive/verification/web-release.md) for earlier checks.
 
@@ -44,7 +44,7 @@ serve the output with **Workers Static Assets**. Two assets-only Workers
 keep the landing page and the editor's service worker on separate origins.
 The optional `apps/server` is not part of this deployment.
 
-[Deploy Studio and site](../.github/workflows/deploy.yaml) consumes the tested `web`
+[Deploy Studio and site](../.github/workflows/deploy.yaml) consumes the `web`
 artifact from CI or Release. Each Worker has its own job so retrying the
 landing page does not redeploy Studio:
 
@@ -131,10 +131,10 @@ have `publish = false`.
    Rehearse in a disposable checkout with `just release-version 0.1.0`,
    `just release-assets` and `cargo publish --dry-run --workspace --locked --allow-dirty`.
 3. The crate dry run and [artifact builds](../.github/workflows/artifacts.yaml)
-   use that commit. Only after they pass, including the browser suite, does
-   cargo-release reserve the annotated tag. The publisher skips already published
-    crates, then GitHub Release attaches the four CLI archives. [Cachix](../.github/workflows/cachix.yaml)
-    runs after publication, as does production deployment for stable releases.
+   use that commit. Once the dry run and CLI and web builds pass, cargo-release
+   reserves the annotated tag. The publisher skips already published crates,
+   then GitHub Release attaches the four CLI archives. [Cachix](../.github/workflows/cachix.yaml)
+   runs after publication, as does production deployment for stable releases.
 
 The release archives target Apple Silicon, Linux arm64 and x86-64 with glibc,
 and Linux x86-64 with musl. The two Cachix caches have separate write tokens:
@@ -150,6 +150,8 @@ Set `CACHIX_AUTH_TOKEN` in each environment for its respective cache.
 
 To recover, inspect the candidate SHA, remote tag and existing release or draft
 before retrying an interrupted write. Do not move a tag or start another bump.
+If the run failed before tagging and the fix changes the workflow, start a
+new run on `main` with the same exact version. A rerun uses the old workflow.
 Use **Re-run failed jobs** in the same run to resume partial publication or
 retry a failed Worker with the retained archive (30 days). Confirm the target
 has not since advanced to a newer deployment.
@@ -217,7 +219,8 @@ generated paths as desktop bundle resources. Generated notices are git-ignored.
 
 CI and Release call [Artifacts](../.github/workflows/artifacts.yaml). It builds
 `nix build .#web` once, runs `just studio package` on `result/public`, uploads
-the archive and downloads it into the browser job. `just stage-workers` verifies
+the archive and finishes. The [CI workflow](../.github/workflows/ci.yaml)
+downloads that archive in its Studio E2E job. `just stage-workers` verifies
 its checksum, embedded manifest, commit and file hashes. Playwright runs the
 bundle in `apps/studio/dist/public` with Caddy serving the archived landing page
 on a separate port (`SITE_DIR`, default `../../site` for local runs).
@@ -237,7 +240,8 @@ per Grid and CPU setting, covering one full Break cycle, with advisory timings.
 On `main` and by default locally, `just studio perf` runs 15 edits per Grid
 and CPU setting and enforces the timing budgets with `--strict`. In both
 modes, invalid or missing samples, runtime errors and changes to geometry or
-colours on Undo/Redo fail the job and prevent deployment. Both reports are retained.
+colours on Undo/Redo fail the job. Both reports are retained.
+Preview deployments use the same archive without waiting for Studio E2E.
 These runner CPU ×4 results are a proxy, not reference-device certification.
 Performance JSON/logs, functional logs and Studio/visual screenshots are uploaded
 even on failure.

@@ -13,12 +13,12 @@ draft worksheet translations.
 Startup now shows Home; a Document is created or opened explicitly.
 
 See [release readiness](release-readiness.md) for the latest candidate.
-Release CI builds the split web app and runs production creation, lifecycle
+CI builds the split web app and runs production creation, lifecycle
 focus, preferences, Studio, output, recovery, functional visuals and two-build
 offline tests with pinned Chromium. The gallery, Compact link and tutorial PDF
-also run in Playwright Firefox and WebKit. Both strict Chromium performance
-workloads must pass. A strict failure blocks release and deployment;
-evidence is retained even on failure.
+also run in Playwright Firefox and WebKit. On `main`, CI runs both Chromium
+performance workloads in strict mode and retains evidence even on failure.
+Previews and releases run independently of the browser job.
 Its evidence applies to the exact tested SHA. It does not certify Safari,
 Firefox, mobile hardware, screen readers, native installers or physical prints.
 

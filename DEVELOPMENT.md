@@ -205,10 +205,10 @@ just studio e2e          # against the running studio:serve process
 
 [Artifacts](.github/workflows/artifacts.yaml) builds four CLI archives and
 packages Studio and the landing page together. CI tests the downloaded bundle
-before deploying previews for same-repository PRs and `main`.
+in parallel with preview deployments for same-repository PRs and `main`.
 [Release](.github/workflows/release.yaml) builds the versioned commit, publishes
 the CLI and seven libraries to crates.io and attaches the CLI archives to the
-GitHub Release. Only stable releases deploy the tested site and editor to production.
+GitHub Release. Only stable releases deploy the versioned site and editor to production.
 
 See [crate releases](docs/web-release.md#crate-releases) for setup and recovery,
 [web checks](docs/web-release.md#ci-two-build-verification-and-promotion) for

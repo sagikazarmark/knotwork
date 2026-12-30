@@ -1,7 +1,7 @@
 # Browser end-to-end scripts
 
 See [release readiness](../../../../docs/release-readiness.md) for the latest
-candidate and `.github/workflows/artifacts.yaml` for the required release sequence.
+candidate and `.github/workflows/ci.yaml` for the CI browser checks.
 `recovery.ts <public dir>` closes an edited tab, recovers the Grid from real
 IndexedDB, interrupts a simulated file write and retries it. The recovery copy
 must survive until the write succeeds.

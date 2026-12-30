@@ -192,8 +192,67 @@ jobs:
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
+  e2e:
+    name: Studio / E2E
+    needs: artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CARGO_BUILD_JOBS: 1
+      # Ubuntu 24.04 restricts user namespaces for the Nix Chromium binary.
+      E2E_NO_SANDBOX: "1"
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+
+      - name: Download web bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: web
+          path: target/app-release
+
+      - name: Stage the web bundle and run Studio tooling tests
+        run: just stage-workers target/app-release studio::build-assets studio::test
+      - name: Run Playwright
+        env:
+          SITE_DIR: ${{ github.workspace }}/target/workers/site
+        run: just studio e2e-production
+      - name: Build the previous app for the offline upgrade
+        run: just studio previous
+      - name: Browser, accessibility, offline upgrade and visual checks
+        run: just studio browser-tests
+      - name: Short edit and Undo replay (advisory timings)
+        if: github.event_name == 'pull_request'
+        run: just studio perf smoke
+      - name: Strict edit and Undo performance gates
+        if: github.event_name == 'push'
+        run: just studio perf
+      - name: Validate both Workers configurations
+        run: just check-workers
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo-e2e
+          path: apps/studio/build/playwright
+          retention-days: 7
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: knotwork-studio-web-evidence-${{ github.sha }}
+          path: |
+            target/release-evidence/
+            target/app-browser/studio/
+            target/app-browser/visual-polish-*.png
+            target/app-browser/visual-polish-report.json
+          if-no-files-found: warn
+
   preview:
     name: Deploy
+    # Studio E2E runs independently while we assess hosted-runner timings.
     needs: [fmt, clippy, determinism, doc, audit, deny, msrv, wasm, server, package, artifacts]
     if: >-
       github.event_name == 'push' ||

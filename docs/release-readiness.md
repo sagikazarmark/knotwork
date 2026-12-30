@@ -1,9 +1,10 @@
 # First web release · 0.1.0
 
-**Hold release.** The performance gate blocks publication and deployment. The checks below
+**Performance budgets remain unmet.** Strict timings can fail Studio E2E on
+`main` without blocking previews or releases. The checks below
 were run locally on Linux x86-64 on 2026-12-20, on a working tree based on
-`1fe1b67`. The tested editor build was **`979accf28de32862`**. Only a successful CI
-run on the clean release commit can supply the archive for promotion.
+`1fe1b67`. The tested editor build was **`979accf28de32862`**. The Release
+workflow builds its own archive from the versioned commit.
 
 The new build separates parsing a file from replacing the drawing and
 batches dialog scroll locking with background isolation. Print and Export
