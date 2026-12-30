@@ -1,5 +1,6 @@
 import { defineWranglerConfig } from "wrangler/experimental-config";
 
 export default defineWranglerConfig({
-  assetsDirectory: "dist/public",
+  sendMetrics: false,
+  assetsDirectory: "../../apps/studio/dist/public",
 });

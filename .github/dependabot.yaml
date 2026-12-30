@@ -22,6 +22,7 @@ updates:
     directories:
       - /apps/studio
       - /deploy/site
+      - /deploy/studio
     schedule:
       interval: daily
     # Update Playwright minor versions together with the browser driver in devenv.

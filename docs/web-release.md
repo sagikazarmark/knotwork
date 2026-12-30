@@ -61,14 +61,15 @@ landing page does not redeploy Studio:
 Configure the `preview` and `production` GitHub environments and the
 Cloudflare STS policy for `${{ github.repository }}:ci.deploy` for the Worker
 names and domains above. Restrict production to the Release workflow on protected `main`. The jobs use
-short-lived credentials and deploy with `cf` using `--prebuilt`.
+short-lived credentials. `cf previews deploy` and `cf deploy` package the
+verified static files for their respective targets without rebuilding the app.
 
 In `devenv shell`, use `just studio build` or `just build-site` to package
-one Worker locally. Each project (`apps/studio/` and `deploy/site/`) has its
+one Worker locally. Each project (`deploy/studio/` and `deploy/site/`) has its
 own locked `cf` and `wrangler` packages, `cloudflare.config.ts` and
-`wrangler.config.ts`. The recipes use `cf-wrangler build` because `cf build`
-can mistake the Dioxus `index.html` template for a static site root. They
-compare each packaged asset tree with the staged files.
+`wrangler.config.ts`. Running `cf` from these directories keeps the Dioxus
+`index.html` template out of static site detection. `just check-workers`
+compares each packaged asset tree with the staged files.
 
 For a preview, set `CLOUDFLARE_PREVIEW_BUILD=true` and pass the editor’s
 `STUDIO_PREVIEW_URL` to `just build-site`. Only the staged
@@ -85,8 +86,8 @@ just check-workers
 is the validated web build. To preview, run these in separate terminals:
 
 ```bash
-(cd deploy/site && ./node_modules/.bin/cf-wrangler dev --port 8819)
-(cd apps/studio && ./node_modules/.bin/cf-wrangler dev --port 8818)
+(cd deploy/site && node_modules/.bin/cf dev --port 8819)
+(cd deploy/studio && node_modules/.bin/cf dev --port 8818)
 ```
 
 Wrangler serves the production links verbatim. Use the

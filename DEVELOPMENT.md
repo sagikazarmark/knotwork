@@ -185,7 +185,7 @@ The default flake package is the CLI. `nix build` updates `result`.
 nix build .#knotwork
 ./result/bin/knotwork --version
 nix build .#web
-devenv shell -- just studio stage
+devenv shell -- just studio::install studio::stage
 devenv shell -- just studio e2e-production
 ```
 

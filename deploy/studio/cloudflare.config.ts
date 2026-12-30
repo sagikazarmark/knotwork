@@ -6,9 +6,7 @@ export default defineConfig({
     compatibilityDate: "2026-10-01",
     workersDev: false,
     previewUrls: true,
-    observability: {
-      enabled: true,
-    },
+    observability: { enabled: true },
     domains: ["studio.knotwork.cc"],
     assets: {
       // The service worker precaches /index.html. Only the routes listed

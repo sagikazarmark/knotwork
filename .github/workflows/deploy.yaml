@@ -72,9 +72,8 @@ jobs:
         id: preview
         uses: sagikazarmark/actions/cf-preview@6d191e1739d38281bacf368eb8ebae1664681b22 # v0.2.0
         with:
-          working-directory: apps/studio
+          working-directory: deploy/studio
           shell: devenv shell -- bash -eo pipefail {0}
-          prebuilt: true
           preview-name: ${{ github.event_name == 'push' && 'main' || '' }}
 
       - name: Deploy to production
@@ -82,9 +81,8 @@ jobs:
         id: production
         uses: sagikazarmark/actions/cf-deploy@6d191e1739d38281bacf368eb8ebae1664681b22 # v0.2.0
         with:
-          working-directory: apps/studio
+          working-directory: deploy/studio
           shell: devenv shell -- bash -eo pipefail {0}
-          prebuilt: true
           message: ${{ inputs.sha }}
 
   site:
@@ -111,7 +109,6 @@ jobs:
         with:
           working-directory: deploy/site
           shell: devenv shell -- bash -eo pipefail {0}
-          prebuilt: true
           preview-name: ${{ github.event_name == 'push' && 'site-main' || format('site-pr-{0}', github.event.pull_request.number) }}
 
       - name: Deploy to production
@@ -121,7 +118,6 @@ jobs:
         with:
           working-directory: deploy/site
           shell: devenv shell -- bash -eo pipefail {0}
-          prebuilt: true
           message: ${{ inputs.sha }}
 
       - name: Update preview comment

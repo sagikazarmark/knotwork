@@ -117,7 +117,8 @@ site-fonts:
     cp "$(fontsource metadata --offline --manifest deploy/site/fontsource.toml | jq -er '.families[].packages[].license.path')" site/OFL.txt
 
 # Package the tracked landing page for Cloudflare without deploying.
-build-site: stage-site site-cloudflare
+build-site: stage-site
+    cd deploy/site && node_modules/.bin/cf build
 
 [private]
 install-site:
@@ -128,11 +129,6 @@ stage-site: install-site && site-config
     rm -rf {{ workers }}/site
     mkdir -p {{ workers }}
     git ls-files -z -- site/ | tar --null -T - -cf - | tar -xf - -C {{ workers }}
-
-[private]
-site-cloudflare:
-    cd deploy/site && ./node_modules/.bin/cf-wrangler build
-    diff -qr {{ workers }}/site deploy/site/.cloudflare/output/v1/workers/default/assets
 
 # Stage the local build and tracked landing page for Workers Static Assets.
 build-workers: studio::bundle stage-site
@@ -155,9 +151,9 @@ unpack-workers candidate:
 stage-studio: (studio::stage (absolute_path(workers / "web")))
 
 # Prepare one Worker from the same archive on a deployment retry.
-prepare-studio candidate: (unpack-workers candidate) stage-studio studio::cloudflare
+prepare-studio candidate: (unpack-workers candidate) stage-studio studio::prepare-cloudflare
 
-prepare-site candidate: (unpack-workers candidate) install-site site-config site-cloudflare
+prepare-site candidate: (unpack-workers candidate) install-site site-config
 
 [private]
 site-config:
@@ -171,12 +167,14 @@ site-config:
     cp deploy/site/_headers deploy/site/_redirects {{ workers }}/site/
 
 # Check both staged deployments without credentials.
-check-workers: studio::cloudflare site-cloudflare
-    cd apps/studio && ./node_modules/.bin/cf deploy --prebuilt --dry-run
-    cd deploy/site && ./node_modules/.bin/cf deploy --prebuilt --dry-run
+check-workers: studio::prepare-cloudflare
+    cd deploy/studio && node_modules/.bin/cf deploy --dry-run
+    diff -qr apps/studio/dist/public deploy/studio/.cloudflare/output/v1/workers/default/assets
+    cd deploy/site && node_modules/.bin/cf deploy --dry-run
+    diff -qr {{ workers }}/site deploy/site/.cloudflare/output/v1/workers/default/assets
 
 # Publish the promoted editor first, then its landing page.
 deploy-workers candidate: (stage-workers candidate) check-workers
-    cd apps/studio && ./node_modules/.bin/cf deploy --prebuilt
-    cd deploy/site && ./node_modules/.bin/cf deploy --prebuilt
+    cd deploy/studio && node_modules/.bin/cf deploy
+    cd deploy/site && node_modules/.bin/cf deploy
     bun apps/studio/scripts/verify-deployment.ts {{ workers }}/release.json --cloudflare
