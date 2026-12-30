@@ -216,13 +216,14 @@ jobs:
   deploy:
     name: Deploy
     needs: [version, prepare, release]
+    if: needs.version.outputs.prerelease == 'false'
     concurrency:
-      group: deploy-${{ needs.version.outputs.prerelease == 'true' && 'staging' || 'production' }}
+      group: deploy-production
       cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
     uses: ./.github/workflows/deploy.yaml
     with:
-      target: ${{ needs.version.outputs.prerelease == 'true' && 'staging' || 'production' }}
+      target: production
       sha: ${{ needs.prepare.outputs.sha }}

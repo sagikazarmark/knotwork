@@ -131,7 +131,7 @@ stage-site: install-site && site-config
 
 [private]
 site-cloudflare:
-    cd deploy/site && ./node_modules/.bin/cf-wrangler build --mode "${WORKER_MODE:-production}"
+    cd deploy/site && ./node_modules/.bin/cf-wrangler build
     diff -qr {{ workers }}/site deploy/site/.cloudflare/output/v1/workers/default/assets
 
 # Stage the local build and tracked landing page for Workers Static Assets.
@@ -161,9 +161,8 @@ prepare-site candidate: (unpack-workers candidate) install-site site-config site
 
 [private]
 site-config:
-    # Keep each non-production site linked to its own Studio origin.
-    if [[ "${WORKER_MODE:-}" == staging ]]; then STUDIO_PREVIEW_URL=https://studio-staging.knotwork.cc; fi; \
-    if [[ "${WORKER_MODE:-}" == staging || "${CLOUDFLARE_PREVIEW_BUILD:-}" == true ]]; then \
+    # Keep each preview linked to its own Studio deployment.
+    if [[ "${CLOUDFLARE_PREVIEW_BUILD:-}" == true ]]; then \
         : "${STUDIO_PREVIEW_URL:?Missing Studio preview URL}"; \
         [[ "$STUDIO_PREVIEW_URL" =~ ^https://[a-zA-Z0-9.-]+/?$ ]] || exit 1; \
         sed "s|https://studio.knotwork.cc/|${STUDIO_PREVIEW_URL%/}/|g" {{ workers }}/site/index.html > {{ workers }}/index.html; \

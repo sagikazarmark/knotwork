@@ -205,9 +205,9 @@ jobs:
       pull-requests: write
       id-token: write
     concurrency:
-      group: deploy-${{ github.event.pull_request.number || 'staging' }}
-      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+      group: deploy-preview-${{ github.event.pull_request.number || 'main' }}
+      cancel-in-progress: true
     uses: ./.github/workflows/deploy.yaml
     with:
-      target: ${{ github.event_name == 'push' && 'staging' || 'preview' }}
+      target: preview
       sha: ${{ github.sha }}

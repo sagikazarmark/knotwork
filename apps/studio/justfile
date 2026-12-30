@@ -11,6 +11,9 @@ public := module_directory() / "dist/public"
 previous := CARGO_TARGET_DIR / "previous-public"
 evidence := CARGO_TARGET_DIR / "release-evidence"
 export E2E_TMP := env("E2E_TMP", CARGO_TARGET_DIR / "app-browser")
+# Direct rustc calls need Cargo's host linker too (Clang instead of GCC collect2 on Linux).
+host_target := uppercase(replace(`rustc --print host-tuple`, "-", "_"))
+host_linker := env("CARGO_TARGET_" + host_target + "_LINKER", "cc")
 
 # Run the Studio release checks without publishing.
 ci: test previous bundle e2e-production browser-tests perf cloudflare
@@ -59,11 +62,11 @@ bundle: clean prepare
 # Both post-processors use only std; avoid building the native GUI in the Nix sandbox.
 [private]
 finalize dir:
-    rustc --edition 2024 examples/split_check.rs -o "$CARGO_TARGET_DIR/split_check"
+    rustc --edition 2024 -C linker={{ quote(host_linker) }} examples/split_check.rs -o "$CARGO_TARGET_DIR/split_check"
     "$CARGO_TARGET_DIR/split_check" "$CARGO_TARGET_DIR/wasm32-unknown-unknown/wasm-release/knotwork-studio.wasm"
     cp "$CARGO_TARGET_DIR/dx/knotwork-studio/release/web/.manifest.json" {{ quote(dir) }}/../
     cp bundle/generated/THIRD-PARTY-NOTICES.txt bundle/generated/OFL.txt {{ quote(dir) }}/
-    CARGO_MANIFEST_DIR="$PWD" rustc --edition 2024 examples/pwa_precache.rs -o "$CARGO_TARGET_DIR/pwa_precache"
+    CARGO_MANIFEST_DIR="$PWD" rustc --edition 2024 -C linker={{ quote(host_linker) }} examples/pwa_precache.rs -o "$CARGO_TARGET_DIR/pwa_precache"
     "$CARGO_TARGET_DIR/pwa_precache" {{ quote(dir) }} --prune
     python3 scripts/release.py validate {{ quote(dir) }}
 
@@ -89,7 +92,7 @@ cloudflare:
     # A wildcard would also cache 404 responses for a year.
     cd dist/public && printf '\n/%s\n  Cache-Control: public, max-age=31536000, immutable\n' assets/* >> _headers
 
-    ./node_modules/.bin/cf-wrangler build --mode "${WORKER_MODE:-production}"
+    ./node_modules/.bin/cf-wrangler build
     diff -qr dist/public .cloudflare/output/v1/workers/default/assets
 
 # Build an unsigned bundle on the destination OS.

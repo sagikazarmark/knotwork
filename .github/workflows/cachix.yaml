@@ -24,18 +24,18 @@ on:
 permissions:
   contents: read
 
-env:
-  NIX_PACKAGE: knotwork
-
 jobs:
   cache:
-    name: Cache CLI (${{ matrix.os }})
+    name: Cache ${{ matrix.package }} (${{ matrix.os }})
     environment: cachix
     runs-on: ${{ matrix.os }}
+    env:
+      NIX_PACKAGE: ${{ matrix.package }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        package: [knotwork, knotwork-server]
 
     steps:
       - name: Verify published release
@@ -59,10 +59,10 @@ jobs:
       - uses: cachix/cachix-action@982fc1dcbd6f7b2fc2fffb14df5755bd482f4a1d # v18.0.0
         with:
           name: ${{ vars.CACHIX_CACHE }}
-          # Push only the CLI closure, synchronously before pinning.
+          # Push only this package's closure, synchronously before pinning.
           skipPush: true
 
-      - name: Build and verify the native CLI
+      - name: Build and verify the native binary
         run: |
           nix build --no-update-lock-file ".#$NIX_PACKAGE"
           "./result/bin/$NIX_PACKAGE" --version

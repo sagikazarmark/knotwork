@@ -24,8 +24,8 @@ publish both from a single promoted archive instead:
    (add `--cloudflare` for Workers Static Assets).
    This checks identity and Brotli response hashes, content types, cache headers, editor
    deep links and 404s for missing assets. For a separate copy of the exact
-   archive, append the site and editor origins in that order. PR previews
-   and staging intentionally rewrite the landing page’s editor links, so
+   archive, append the site and editor origins in that order. PR and `main`
+   previews intentionally rewrite the landing page’s editor links, so
    their HTML hash differs from the production archive.
 4. Before directing visitors there, open the home page and editor Help in a
    fresh browser. Follow every Edit link and compare it with the corresponding
@@ -51,15 +51,14 @@ landing page does not redeploy Studio:
 - Each same-repository, non-bot pull request gets a Studio `pr-<number>` preview
   and a `site-pr-<number>` landing page. The preview page links to the matching
   Studio deployment. New commits update both previews and one PR comment.
-- Pushes to `main` deploy `knotwork-studio-staging` at `studio-staging.knotwork.cc`
-  and `knotwork-site-staging` at `staging.knotwork.cc`. The staging landing page
-  links to the staging editor.
+- Pushes to `main` update the `main` Studio preview and the `site-main` landing
+  page preview. The landing page links to the Studio deployment from the same commit.
 - Finalized stable releases such as `v0.1.0` deploy `studio.knotwork.cc` first, then `knotwork.cc`.
   Each production job checks the archive version against the latest published
-  stable release, including on retries. Prereleases deploy to staging. Pushing
-  a tag alone does not deploy. Studio displays its compiled version in the status bar and Help.
+  stable release, including on retries. Prereleases and tag pushes do not deploy.
+  Studio displays its compiled version in the status bar and Help.
 
-Configure the `preview`, `staging` and `production` GitHub environments and the
+Configure the `preview` and `production` GitHub environments and the
 Cloudflare STS policy for `${{ github.repository }}:ci.deploy` for the Worker
 names and domains above. Restrict production to the Release workflow on protected `main`. The jobs use
 short-lived credentials and deploy with `cf` using `--prebuilt`.
@@ -71,9 +70,8 @@ own locked `cf` and `wrangler` packages, `cloudflare.config.ts` and
 can mistake the Dioxus `index.html` template for a static site root. They
 compare each packaged asset tree with the staged files.
 
-For staging, set `WORKER_MODE=staging` for both commands. For PR previews,
-set `CLOUDFLARE_PREVIEW_BUILD=true` for both
-commands and pass `STUDIO_PREVIEW_URL` to `just build-site`. Only the staged
+For a preview, set `CLOUDFLARE_PREVIEW_BUILD=true` and pass the editor’s
+`STUDIO_PREVIEW_URL` to `just build-site`. Only the staged
 `index.html` gets new editor links; the canonical URL stays `https://knotwork.cc/`.
 
 For a local build and credential-free checks of both Workers:
@@ -96,7 +94,7 @@ Wrangler serves the production links verbatim. Use the
 links that open the local editor. When adding a Studio route, update
 `deploy/studio/_redirects` and `apps/studio/scripts/verify-deployment.ts`. Explicit
 rewrites keep `/index.html` available to the PWA and missing assets at 404.
-Workers negotiates compression, so staging omits the precompressed siblings.
+Workers negotiates compression, so the upload omits the precompressed siblings.
 `--cloudflare` accepts identity for a Brotli request and checks the decoded
 response hash in either case.
 
@@ -134,13 +132,20 @@ have `publish = false`.
 3. The crate dry run and [artifact builds](../.github/workflows/artifacts.yaml)
    use that commit. Only after they pass, including the browser suite, does
    cargo-release reserve the annotated tag. The publisher skips already published
-   crates, then GitHub Release attaches the four CLI archives. Deployment and
-   [Cachix](../.github/workflows/cachix.yaml) run after publication.
+    crates, then GitHub Release attaches the four CLI archives. [Cachix](../.github/workflows/cachix.yaml)
+    runs after publication, as does production deployment for stable releases.
 
-Set `CACHIX_CI_CACHE` and `CACHIX_CACHE` for the build and public caches,
-respectively, and `CACHIX_AUTH_TOKEN` in the corresponding `cachix-ci` and
-`cachix` environments. The release archives target Apple Silicon, Linux arm64
-and x86-64 with glibc, and Linux x86-64 with musl.
+The release archives target Apple Silicon, Linux arm64 and x86-64 with glibc,
+and Linux x86-64 with musl. The two Cachix caches have separate write tokens:
+
+- Set the repository variable `CACHIX_CI_CACHE=sagikazarmark-ci` and restrict
+  the `cachix-ci` environment to `main`. PRs only read the build cache.
+- Set `CACHIX_CACHE=sagikazarmark` in the `cachix` environment. On pushes to
+  `main` and on releases, the workflow caches the native `knotwork` and
+  `knotwork-server` packages from [flake.nix](../flake.nix) for Apple Silicon
+  and both Linux architectures. Releases pin each package by tag and system.
+
+Set `CACHIX_AUTH_TOKEN` in each environment for its respective cache.
 
 To recover, inspect the candidate SHA, remote tag and existing release or draft
 before retrying an interrupted write. Do not move a tag or start another bump.
