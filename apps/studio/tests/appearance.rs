@@ -191,7 +191,7 @@ fn appearance_messages_are_valid_in_english_and_hungarian() {
 
 #[test]
 fn dark_theme_text_and_controls_meet_contrast_on_all_surfaces() {
-    let css = include_str!("../tailwind.css");
+    let css = include_str!("../style.css");
     let dark = css.split("name: \"knot-dark\";").nth(1).unwrap().split('}').next().unwrap();
     assert!(dark.contains("color-scheme: dark;"));
     let tokens: HashMap<_, _> = dark

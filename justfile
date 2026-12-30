@@ -8,19 +8,22 @@ set windows-shell := ["bash", "-euo", "pipefail", "-c"]
 mod studio 'apps/studio/justfile'
 
 target := absolute_path(env("CARGO_TARGET_DIR", "target"))
-web_public := target / "dx/knotwork-studio/release/web/public"
+web_public := absolute_path("apps/studio/dist/public")
 workers := "target/workers"
 
 # Run the local CI checks, including both split builds and the browser gates.
-ci: fmt clippy test doc wasm server determinism audit deny studio::ci build-workers check-workers
+ci: ci-lib studio::ci stage-site check-workers
+
+# Run the workspace checks without the Studio browser suite.
+ci-lib: fmt clippy test doc wasm server determinism audit deny package
 
 # Check formatting.
 fmt:
     cargo fmt --all --check
 
 # Check the workspace with the active toolchain (CI uses the msrv profile).
-check: studio::build-assets
-    cargo check --workspace --all-features --locked
+msrv: studio::build-assets
+    cargo check --workspace --all-features --all-targets --locked
 
 # Run Clippy on native targets, the web editor and 32-bit library builds.
 clippy: studio::build-assets
@@ -81,14 +84,16 @@ audit:
 deny:
     cargo deny --workspace --all-features --locked check
 
-alias build-css := studio::build-assets
-alias test-studio-tools := studio::test
-alias build-web := studio::build-web
+# Build the public crates from their packaged sources.
+package:
+    cargo publish --dry-run --workspace --locked
+
+alias build-web := studio::bundle
 alias build-desktop := studio::build-desktop
 
 # Bump the workspace and the custom macOS bundle together.
 release-version version:
-    cargo release version --execute --no-confirm {{ quote(version) }}
+    cargo release version --workspace --execute --no-confirm {{ quote(version) }}
     python3 apps/studio/scripts/release.py sync-bundle
 
 # These public downloads carry the generator version and must match fresh exports.
@@ -112,7 +117,8 @@ site-fonts:
     cp "$(fontsource metadata --offline --manifest deploy/site/fontsource.toml | jq -er '.families[].packages[].license.path')" site/OFL.txt
 
 # Package the tracked landing page for Cloudflare without deploying.
-build-site: stage-site site-cloudflare
+build-site: stage-site
+    cd deploy/site && node_modules/.bin/cf build
 
 [private]
 install-site:
@@ -123,41 +129,52 @@ stage-site: install-site && site-config
     rm -rf {{ workers }}/site
     mkdir -p {{ workers }}
     git ls-files -z -- site/ | tar --null -T - -cf - | tar -xf - -C {{ workers }}
-    # Keep each non-production site linked to its own Studio origin.
-    if [[ "${WORKER_MODE:-}" == staging ]]; then \
-        sed 's|https://studio.knotwork.cc/|https://studio-staging.knotwork.cc/|g' site/index.html > {{ workers }}/site/index.html; \
-    elif [[ "${CLOUDFLARE_PREVIEW_BUILD:-}" == true ]]; then \
-        [[ "${STUDIO_PREVIEW_URL:?Missing Studio preview URL}" =~ ^https://[a-zA-Z0-9.-]+/?$ ]] || exit 1; \
-        sed "s|https://studio.knotwork.cc/|${STUDIO_PREVIEW_URL%/}/|g" site/index.html > {{ workers }}/site/index.html; \
-    fi
-
-[private]
-site-cloudflare:
-    cd deploy/site && ./node_modules/.bin/cf-wrangler build --mode "${WORKER_MODE:-production}"
-    diff -qr {{ workers }}/site deploy/site/.cloudflare/output/v1/workers/default/assets
 
 # Stage the local build and tracked landing page for Workers Static Assets.
-build-workers: studio::build-web studio::bundle stage-site
+build-workers: studio::bundle stage-site
 
 # Stage a downloaded, promoted CI artifact instead of rebuilding.
-stage-workers candidate: studio::install install-site && (studio::bundle (absolute_path(workers / "web"))) site-config
+stage-workers candidate: (unpack-workers candidate) stage-studio install-site site-config
+
+[private]
+unpack-workers candidate:
     cd {{ quote(candidate) }} && sha256sum -c SHA256SUMS
     rm -rf {{ workers }}
     mkdir -p {{ workers }}
     tar -xzf {{ quote(candidate) }}/knotwork-studio-*-web.tar.gz -C {{ workers }}
+    chmod -R u+w {{ workers }}/web
     cmp {{ quote(candidate) }}/release.json {{ workers }}/release.json
+    jq -e --arg sha "$(git rev-parse HEAD)" '.sha == $sha and .dirty == false and .application == "knotwork-studio" and .files["sw.js"] and .files["index.html"] and .site_files["index.html"] and .site_files["first-knot.pdf"]' {{ workers }}/release.json
+    cd {{ workers }} && jq -r '(.files | to_entries[] | "\(.value)  web/\(.key)"), (.site_files | to_entries[] | "\(.value)  site/\(.key)")' release.json | sha256sum --check --strict --quiet -
+
+[private]
+stage-studio: (studio::stage (absolute_path(workers / "web")))
+
+# Prepare one Worker from the same archive on a deployment retry.
+prepare-studio candidate: (unpack-workers candidate) stage-studio studio::prepare-cloudflare
+
+prepare-site candidate: (unpack-workers candidate) install-site site-config
 
 [private]
 site-config:
+    # Keep each preview linked to its own Studio deployment.
+    if [[ "${CLOUDFLARE_PREVIEW_BUILD:-}" == true ]]; then \
+        : "${STUDIO_PREVIEW_URL:?Missing Studio preview URL}"; \
+        [[ "$STUDIO_PREVIEW_URL" =~ ^https://[a-zA-Z0-9.-]+/?$ ]] || exit 1; \
+        sed "s|https://studio.knotwork.cc/|${STUDIO_PREVIEW_URL%/}/|g" {{ workers }}/site/index.html > {{ workers }}/index.html; \
+        mv {{ workers }}/index.html {{ workers }}/site/index.html; \
+    fi
     cp deploy/site/_headers deploy/site/_redirects {{ workers }}/site/
 
 # Check both staged deployments without credentials.
-check-workers: studio::cloudflare site-cloudflare
-    cd apps/studio && ./node_modules/.bin/cf deploy --prebuilt --dry-run
-    cd deploy/site && ./node_modules/.bin/cf deploy --prebuilt --dry-run
+check-workers: studio::prepare-cloudflare
+    cd deploy/studio && node_modules/.bin/cf deploy --dry-run
+    diff -qr apps/studio/dist/public deploy/studio/.cloudflare/output/v1/workers/default/assets
+    cd deploy/site && node_modules/.bin/cf deploy --dry-run
+    diff -qr {{ workers }}/site deploy/site/.cloudflare/output/v1/workers/default/assets
 
 # Publish the promoted editor first, then its landing page.
 deploy-workers candidate: (stage-workers candidate) check-workers
-    cd apps/studio && ./node_modules/.bin/cf deploy --prebuilt
-    cd deploy/site && ./node_modules/.bin/cf deploy --prebuilt
+    cd deploy/studio && node_modules/.bin/cf deploy
+    cd deploy/site && node_modules/.bin/cf deploy
     bun apps/studio/scripts/verify-deployment.ts {{ workers }}/release.json --cloudflare

@@ -1,5 +1,5 @@
 /* Accessibility rules that must beat the framework — `@layer knot-a11y`,
-   imported by ../tailwind.css. The topmost layer: above daisyUI
+   imported by ../style.css. The topmost layer: above daisyUI
    components and Tailwind utilities, so the focus ring, the high-contrast and
    dyslexia presets, reduced motion and the 44 px coarse targets win over
    daisyUI's own focus and control styles.
@@ -93,7 +93,7 @@ input.toggle:not(:checked, [aria-checked="true"]) { --input-color: var(--knot-co
 }
 
 /* ── High contrast: black, white, yellow and blue ──
-   The colours are the `knot-hc` theme's tokens (../tailwind.css); these are
+   The colours are the `knot-hc` theme's tokens (../style.css); these are
    the rules daisyUI's tokens cannot express. The pressed state is yellow
    with black text: toolbar toggles (`aria-pressed`), `btn-active`, the
    active tab and the active menu item (the history's current step). */

@@ -1,6 +1,6 @@
 # First web release · 0.1.0
 
-**Hold release.** The performance gate blocks packaging. The checks below
+**Hold release.** The performance gate blocks publication and deployment. The checks below
 were run locally on Linux x86-64 on 2026-12-20, on a working tree based on
 `1fe1b67`. The tested editor build was **`979accf28de32862`**. Only a successful CI
 run on the clean release commit can supply the archive for promotion.
@@ -25,8 +25,8 @@ repeatedly opening a 40 × 40 Free graph still exceed their budgets.
 
 ## Verification
 
-The [release commands](web-release.md#ci-two-build-verification-and-promotion)
-use Playwright 1.56.1 for Chromium and Firefox, 1.66.1 for WebKit,
+This run predates the [current release commands](web-release.md#ci-two-build-verification-and-promotion).
+It used Playwright 1.56.1 for Chromium and Firefox, 1.66.1 for WebKit,
 Rust 1.99.1, dx 0.7.10, Bun 1.4.2 and cargo-about 0.9.0. The browser CPU proxy runs on a Ryzen 5
 8400F. It is not a Chromebook measurement.
 

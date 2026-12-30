@@ -1,9 +1,9 @@
 //! Post-build step of the web release: fills `sw.js`'s precache
-//! list and build id from what `dx build --platform web --release` wrote.
+//! list and build id from what `dx bundle --platform web --release` wrote.
 //!
 //! ```text
-//! dx build --platform web --release --debug-symbols false --wasm-split --features wasm-split
-//! cargo run -p knotwork-studio --example pwa_precache -- <target>/dx/knotwork-studio/release/web/public [--prune]
+//! just build-web
+//! cargo run -p knotwork-studio --example pwa_precache -- apps/studio/dist/public [--prune]
 //! ```
 //!
 //! The list is the current build only: every `bundled_path` in dx's asset
@@ -15,7 +15,7 @@
 //! left behind so they are not deployed. The build id is an FNV-1a hash of
 //! the list, the bytes of the unhashed files and the worker's code, so it
 //! changes exactly when what the worker serves does. `just build-web`
-//! runs both steps.
+//! already runs this step with `--prune`.
 //!
 //! Std only, deterministic and idempotent: `sw.js` is rewritten from the
 //! template `apps/studio/public/sw.js` (dx minifies its own copy).

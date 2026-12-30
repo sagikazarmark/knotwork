@@ -2,37 +2,20 @@
 
 let
   cwd = "${config.git.root}/apps/studio";
-  releaseTools = builtins.fromTOML (builtins.readFile ./scripts/release-tools.toml);
-
-  # nixpkgs doesn't yet package Playwright 1.66.1. Use its WebKit packaging
-  # (including the Linux library fixes) with that driver's browser revision.
-  webkit =
-    assert lib.assertMsg (releaseTools.playwright-webkit == "1.66.1")
-      "Update the Playwright WebKit revision and hashes in apps/studio/_devenv.nix";
-    pkgs.playwright-driver.components.webkit.overrideAttrs {
-      src = pkgs.fetchzip {
-        url = "https://cdn.playwright.dev/dbazure/download/playwright/builds/webkit/2413/webkit-ubuntu-24.04${lib.optionalString pkgs.stdenv.hostPlatform.isAarch64 "-arm64"}.zip";
-        stripRoot = false;
-        hash = {
-          x86_64-linux = "sha256-F0Mpf+ns2DYWACTM/kXOI37lXkf5nrZRU30DstitJSA=";
-          aarch64-linux = "sha256-0ZCIRHzu04FBRk9T8XL/7OZmziXaUM9o8x542tzGdnE=";
-        }.${pkgs.stdenv.hostPlatform.system};
-      };
-      # Headless runners have no system EGL vendor for WebKit's GPU process.
-      postFixup = ''
-        wrapProgram "$out/pw_run.sh" \
-          --set __EGL_VENDOR_LIBRARY_FILENAMES "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json" \
-          --set LIBGL_ALWAYS_SOFTWARE 1
-      '';
-    };
+  port = toString config.processes."studio:serve".ports.http.value;
 in
 {
   env = {
+    PLAYWRIGHT_BASE_URL = "http://127.0.0.1:${port}";
     CF_SEND_TELEMETRY = "false";
     WRANGLER_SEND_METRICS = "false";
+  } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+    # Headless Linux runners have no system EGL vendor for WebKit.
+    WEBKIT_EGL_VENDOR = "${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json";
   };
 
   packages = with pkgs; [
+    caddy
     cargo-about
     bun
     python3
@@ -55,16 +38,20 @@ in
 
   dioxus = {
     enable = true;
-    cargoLock = ../../Cargo.lock;
+    web.enable = true;
+    lockFile = ../../Cargo.lock;
   };
 
-  # Keep the performance baseline separate from the newer WebKit driver.
-  profiles.browser.module = {
-    browsers.playwright = {
-      enable = true;
-      version = releaseTools.playwright;
-    };
-    env.WEBKIT = lib.mkIf pkgs.stdenv.hostPlatform.isLinux "${webkit}/pw_run.sh";
+  browsers.playwright = {
+    enable = true;
+    packageLock = ./package-lock.json;
+    browsers = [
+      "chromium"
+      "chromium-headless-shell"
+      "ffmpeg"
+      "firefox"
+      "webkit"
+    ];
   };
 
   languages.javascript = {
@@ -79,11 +66,20 @@ in
     exec = "just build-assets";
   };
 
-  # dx detects tailwind.css and watches it itself.
-  processes."studio:serve" = {
+  processes."studio:assets" = {
     inherit cwd;
     after = [ "studio:assets" ];
+    exec = "just watch-assets";
+  };
+
+  processes."studio:serve" = {
+    inherit cwd;
+    after = [ "devenv:processes:studio:assets@started" ];
     ports.http.allocate = 8080;
-    exec = "just serve --port ${toString config.processes."studio:serve".ports.http.value}";
+    exec = "just serve --port ${port}";
+    ready = {
+      exec = "${pkgs.curl}/bin/curl -fsS -H 'Accept: text/html' http://127.0.0.1:${port}/ | grep -Fq 'knotwork-studio.js'";
+      period = 1;
+    };
   };
 }

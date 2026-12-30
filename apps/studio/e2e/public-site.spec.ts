@@ -3,26 +3,19 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { chromium, firefox, webkit } from 'playwright';
-import { defaultPublicDir, serveStatic } from './lib';
+import { expect, test } from './fixtures';
 
 type GalleryWindow = Window & { galleryAnnouncements?: string[] };
 
-const root = join(import.meta.dir, '../../../../site');
-const engine = process.argv[3] ?? 'chromium';
-assert.ok(engine === 'chromium' || engine === 'firefox' || engine === 'webkit', `Unknown browser: ${engine}`);
-const dir = process.argv[2] ?? defaultPublicDir();
-const build = readFileSync(join(dir, 'sw.js'), 'utf8').match(/const BUILD_ID = "([a-f0-9]{16})"/)?.[1];
-assert.ok(build, 'Missing release build ID');
-const site = serveStatic(root, 9381);
-const app = serveStatic(dir, 9382);
-const browser = await { chromium, firefox, webkit }[engine].launch({
-  executablePath: engine === 'chromium' ? process.env.CHROME : process.env[engine.toUpperCase()],
-});
-try {
-  console.log(`${engine} ${browser.version()} · ${build}`);
-  const context = await browser.newContext({ viewport: { width: 1330, height: 840 } });
-  const page = await context.newPage();
+const root = join(import.meta.dirname, '../../../site');
+const site = `http://127.0.0.1:${process.env.SITE_PORT ?? '9381'}`;
+
+test('gallery, guides, sharing and tutorial PDF', async ({ page, context, browserName, baseURL }) => {
+  const worker = readFileSync(join(import.meta.dirname, '../dist/public/sw.js'), 'utf8');
+  const build = worker.match(/const BUILD_ID = "([a-f0-9]{16})"/)?.[1];
+  assert.ok(build, 'Missing release build ID');
+  assert.ok(baseURL);
+  await page.setViewportSize({ width: 1330, height: 840 });
   // Studio announces the copy before it finishes counting Strands. Capture
   // live-region changes from navigation, before a later status can replace it.
   await page.addInitScript(() => {
@@ -38,14 +31,9 @@ try {
   });
   // Exercise the browser download path instead of opening a native save dialog.
   await page.addInitScript(() => { Reflect.deleteProperty(window, 'showSaveFilePicker'); });
-  const errors: string[] = [];
-  context.on('weberror', event => {
-    console.error(event.error());
-    errors.push(event.error().message);
-  });
   page.setDefaultTimeout(20000);
   const editor = 'https://studio.knotwork.cc/';
-  await page.goto(site.url);
+  await page.goto(site);
   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), 'https://knotwork.cc/');
   await page.evaluate(async () => {
     await Promise.all([...document.images].map(img => {
@@ -58,7 +46,7 @@ try {
   for (const link of links) {
     if (link.startsWith(editor)) continue;
     const url = new URL(link);
-    assert.equal(url.origin, site.url);
+    assert.equal(url.origin, site);
     assert.ok((await page.request.get(link)).ok(), link);
     if (url.hash) assert.equal(await page.locator(url.hash).count(), 1);
   }
@@ -75,11 +63,12 @@ try {
     const bounds = await caption.boundingBox();
     assert.ok(bounds && bounds.y + bounds.height <= height, `Tidepool size below the fold at ${width}×${height}`);
     assert.match(await caption.innerText(), /artwork:\s*67\.48 × 67\.48 mm/i);
-    assert.ok(await page.locator('.plate img + img').isVisible());
-    assert.ok(await page.locator('.plate img:first-child').isHidden());
+    await expect(page.locator('.plate img + img')).toBeVisible();
+    await expect(page.locator('.plate img:first-child')).toBeHidden();
     assert.deepEqual(await editTidepool.boundingBox(), before, `Edit Tidepool moved at ${width}`);
-    await page.keyboard.press('ArrowLeft');
-    assert.ok(await page.locator('.plate img:first-child').isVisible());
+    // Clicking a label does not focus its radio on macOS WebKit.
+    await page.getByRole('radio', { name: 'Centrelines' }).press('ArrowLeft');
+    await expect(page.locator('.plate img:first-child')).toBeVisible();
   }
   for (const link of await page.locator('a[download]').all()) {
     const file = (await link.getAttribute('href'))!;
@@ -91,7 +80,7 @@ try {
 
   // A missing construction view must not take the working artwork with it.
   await page.route('**/patterns/skeleton.svg', route => route.abort(), { times: 1 });
-  await page.goto(site.url);
+  await page.goto(site);
   const lines = page.getByRole('radio', { name: 'Centrelines' });
   assert.ok(await lines.isDisabled());
   assert.ok(await page.getByRole('radio', { name: 'Finished' }).isChecked());
@@ -113,24 +102,21 @@ try {
   console.log('PASS Failed preview recovers in place');
 
   const examples = { tidepool: 6, seal: 2, frame: 4, tile: 9, vine: 6 };
-  const checkBuild = async () => {
-    assert.equal(await page.locator('meta[name=knot-build]').getAttribute('content'), build);
-    assert.deepEqual(errors, []);
-  };
+  const checkBuild = () => expect(page.locator('meta[name=knot-build]')).toHaveAttribute('content', build);
   // WebKit 26 intermittently trapped on a subsequent split-module load.
   // Exercise the warm worker in the same tab. Every visit must succeed.
-  const visits = engine === 'webkit' ? 6 : 1;
+  const visits = browserName === 'webkit' ? 6 : 1;
   for (let visit = 1; visit <= visits; visit++) {
     for (const [id, count] of Object.entries(examples)) {
       const hash = `#example=${id}`;
       assert.ok(links.includes(editor + hash));
       // Click through from the public origin, substituting only the local host.
-      await page.goto(site.url);
+      await page.goto(site);
       const link = page.locator(`a[href$="${hash}"]`);
       const pattern = page.locator('.intro, article').filter({ has: link });
       const name = await pattern.locator('.caption b, h3').innerText();
       const size = await pattern.locator('.size').innerText();
-      await link.evaluate((a: HTMLAnchorElement, origin) => { a.href = origin + '/' + a.hash; }, app.url);
+      await link.evaluate((a: HTMLAnchorElement, origin) => { a.href = origin + '/' + a.hash; }, baseURL);
       await link.click();
       await page.getByTestId('strand-count').filter({ hasText: new RegExp(`^${count} Strands$`) }).waitFor();
       const expected = `Opened a copy of ${name}`;
@@ -152,7 +138,7 @@ try {
     }
     for (const [path, selector] of [['help', '#help-glossary'], ['learn', '#lessons'], ['templates', '#new-create'], ['', '.home-choice']]) {
       assert.ok(links.includes(editor + path));
-      await page.goto(`${app.url}/${path}`);
+      await page.goto(`${baseURL}/${path}`);
       await page.locator(selector).first().waitFor({ state: 'attached' });
       await checkBuild();
     }
@@ -199,13 +185,15 @@ try {
   await page.locator('[data-testid=file-menu] > summary').click();
   await page.locator('#document-menu button').filter({ hasText: 'Share' }).click();
   const share = await page.getByTestId('doc-modal').locator('input[readonly]').inputValue();
-  assert.ok(share.startsWith(`${app.url}/#k=K1`), share);
+  assert.ok(share.startsWith(`${baseURL}/#k=K1`), share);
   await page.getByTestId('share-qr').locator('svg').waitFor();
   await page.keyboard.press('Escape');
   const reopened = await context.newPage();
   await reopened.goto(share);
   await reopened.getByTestId('statusbar').filter({ hasText: '3 Strands' }).filter({ hasText: '23 Crossings' }).waitFor();
   assert.equal(new URL(reopened.url()).hash, '');
+  // The browser-health fixture watches the main page, not this second tab.
+  expect(await reopened.pageErrors()).toEqual([]);
   await reopened.close();
   console.log('PASS The editor shares the tutorial Grid on its own origin and the link reopens it');
   await page.click('summary[aria-controls="studio-export-menu"]');
@@ -217,10 +205,5 @@ try {
   const pdf = page.waitForEvent('download');
   await page.click('#print-download');
   assert.deepEqual(readFileSync((await (await pdf).path())!), readFileSync(join(root, 'first-knot.pdf')));
-  assert.deepEqual(errors, []);
   console.log('PASS Guides and first-knot tutorial produce the published PDF');
-} finally {
-  await browser.close();
-  app.stop();
-  site.stop();
-}
+});

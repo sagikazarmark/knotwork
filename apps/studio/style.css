@@ -1,5 +1,5 @@
-/* Tailwind CSS 4 + daisyUI 5 input for knotwork-studio. `npm run css`
-   (and `dx`, which autodetects this file) compiles it to assets/tailwind.css,
+/* Tailwind CSS 4 + daisyUI 5 input for knotwork-studio. `just build-assets`
+   compiles it to assets/tailwind.css,
    the app's ONE stylesheet, bundled by ui/mod.rs with asset!(). Nothing else
    is linked at runtime (CSP: style-src-elem 'self').
 

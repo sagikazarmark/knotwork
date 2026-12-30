@@ -22,9 +22,18 @@ updates:
     directories:
       - /apps/studio
       - /deploy/site
+      - /deploy/studio
     schedule:
       interval: daily
+    # Update Playwright minor versions together with the browser driver in devenv.
+    ignore:
+      - dependency-name: playwright
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "@playwright/test"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
     groups:
+      playwright:
+        patterns: ["playwright", "playwright-*", "@playwright/*", "@axe-core/playwright"]
       npm:
         patterns: ["*"]
 

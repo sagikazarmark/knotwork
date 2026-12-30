@@ -1,5 +1,5 @@
-//! Validated conversions at the persistence/fabrication boundary, shared by
-//! app and CLI. Neither `knotwork-format` nor `knotwork-fab` depends on the other.
+#![doc = include_str!("../README.md")]
+#![warn(missing_docs)]
 
 mod fabconv;
 mod toolconv;

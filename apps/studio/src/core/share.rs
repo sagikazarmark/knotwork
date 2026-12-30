@@ -141,13 +141,8 @@ pub fn code_from_hash(hash: &str) -> Option<String> {
 pub const STRIP_HASH_JS: &str =
     "if (location.hash) { history.replaceState(null, '', location.pathname + location.search); } return true;";
 
-/// The JavaScript that reads the fragment. The web router rewrites the URL to
-/// the parsed Route before the app's first task runs, which drops the
-/// fragment, so the navigation entry's URL (the address the page was opened
-/// with) is the fallback.
-pub const READ_HASH_JS: &str = "if (window.location.hash) { return window.location.hash; } \
-     const n = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null; \
-     const u = n ? String(n.name) : ''; const i = u.indexOf('#'); return i >= 0 ? u.slice(i) : '';";
+/// Read the incoming fragment before the web router normalizes the URL.
+pub const READ_HASH_JS: &str = "return window.location.hash;";
 
 #[cfg(test)]
 mod tests {

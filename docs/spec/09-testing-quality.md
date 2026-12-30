@@ -87,7 +87,7 @@ Fixtures live at `docs/spec/fixtures/<format_version>/<name>/` (one directory pe
 | unit + property + golden | Linux, macOS, Windows | `cargo test --workspace --all-features` |
 | wasm | `wasm32-unknown-unknown` libraries and Studio | build and lint |
 | determinism | compare SHA-256 artefacts from the three native jobs | identical |
-| web release | split Studio build | size, browser and performance gates in [web CI](../../.github/workflows/app-web.yml) |
+| web release | split Studio build | size, browser and performance gates in [web CI](../../.github/workflows/artifacts.yaml) |
 | dependencies | `cargo audit`, `cargo deny` | no vulnerabilities or policy violations |
 | docs | `cargo doc`, doc-tests | green |
 | fabrication release (manual) | hardware log | entries for Cameo, Maker, LightBurn+CO₂, Glowforge, Carbide Create, SLA printer, Chromebook, iPad |

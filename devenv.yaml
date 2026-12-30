@@ -1,17 +1,22 @@
 # yaml-language-server: $schema=https://devenv.sh/devenv.schema.json
 inputs:
-  extras:
-    url: github:sagikazarmark/devenv-extras
-    overlays:
-      - default
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
-  nixpkgs-multiverse:
-    url: github:fzakaria/nixpkgs-multiverse
-  rust-overlay:
-    url: github:oxalica/rust-overlay
+  knotwork:
+    url: path:.
     inputs:
       nixpkgs:
         follows: nixpkgs
-imports:
-  - extras/modules
+  rust-overlay:
+    follows: knotwork/rust-overlay
+  dioxus:
+    follows: knotwork/dioxus
+  portable-rust:
+    follows: knotwork/portable-rust
+  extras:
+    url: github:sagikazarmark/devenv-extras
+    inputs:
+      nixpkgs:
+        follows: nixpkgs
+  nixpkgs-multiverse:
+    url: github:fzakaria/nixpkgs-multiverse

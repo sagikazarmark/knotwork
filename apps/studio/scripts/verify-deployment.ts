@@ -1,5 +1,5 @@
 // Read-only check of the two published origins against the promoted release.json.
-// Run with Bun. Optional origins let the same check run against a staging pair.
+// Run with Bun. Optional origins let the same check run against a copy of the archive.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { extname } from 'node:path';

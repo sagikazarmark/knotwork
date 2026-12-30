@@ -59,6 +59,7 @@ c.on("Target.attachedToTarget", async (p) => {
   await c.send("Network.enable", {}, p.sessionId).catch(() => {});
   await c.send("Runtime.runIfWaitingForDebugger", {}, p.sessionId).catch(() => {});
 });
+c.on("Target.detachedFromTarget", ({ sessionId }) => sessions.delete(sessionId));
 c.on("Page.javascriptDialogOpening", () => c.p("Page.handleJavaScriptDialog", { accept: true }).catch(() => {}));
 const downloads: string[] = [];
 c.on("Browser.downloadProgress", (p) => {
@@ -280,11 +281,13 @@ await report.check("only accepting tab reloads; active old tab's cache survives"
   return !bar ? `caches: ${keys}` : false;
 });
 await report.check("suspended worker restarts; old tab first loads its distinct Export wasm offline", async () => {
+  // A stopped Chromium worker can defer CDP commands until its next fetch.
+  // Take the live sessions offline before suspending it.
+  srv.stop();
+  await setOffline(true);
   // Force worker globals to disappear; durable client leases must still work.
   await c.send('ServiceWorker.enable', {}, primary);
   await c.send('ServiceWorker.stopAllWorkers', {}, primary);
-  srv.stop();
-  await setOffline(true);
   c.page = oldTab;
   try {
     await c.p('Page.bringToFront');

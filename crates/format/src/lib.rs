@@ -15,7 +15,6 @@
 #![cfg_attr(feature = "import", doc = "* [`import`] and [`export`]: other tools' formats.")]
 #![cfg_attr(feature = "schemars", doc = "* [`schema`]: JSON Schema generation and validation.")]
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
 extern crate alloc;

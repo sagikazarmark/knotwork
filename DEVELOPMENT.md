@@ -7,10 +7,10 @@ Rust pipeline. For a first project, start with the [illustrated tutorial](docs/f
 
 From the repository root, [devenv](https://devenv.sh/) provides the pinned Rust
 and Studio toolchains. Start the editor with `devenv up studio:serve`. The
-`studio:assets` task builds the stylesheet first, then Dioxus watches for changes.
+`studio:assets` task builds the stylesheet first, then Tailwind watches the CSS and Dioxus watches the app.
 Use the URL printed by the server (port 8080 when available).
 
-```sh
+```bash
 devenv shell
 just                 # list workspace recipes
 just studio          # list Studio recipes, also available inside apps/studio/
@@ -22,8 +22,8 @@ just audit deny      # advisories, licenses, bans and sources
 
 `just ci` runs the local checks, including the two-build [browser and performance
 suite](docs/web-release.md#ci-two-build-verification-and-promotion). Use
-`devenv -P browser shell -- just ci` for the same pinned browsers as Linux CI.
-Run `devenv -P msrv shell -- just check` separately for the minimum Rust version
+`devenv shell -- just ci` for the same locked browsers as Linux CI.
+Run `devenv --profile msrv shell -- just msrv` separately for the minimum Rust version
 in `Cargo.toml`. GitHub Actions also compares `just determinism` hashes from
 Linux, macOS and Windows.
 
@@ -31,7 +31,7 @@ Linux, macOS and Windows.
 
 With the [web release tools](docs/web-release.md) installed, run from the repository root:
 
-```sh
+```bash
 just build-web
 just preview
 ```
@@ -100,7 +100,7 @@ Profile and the rest — are defined in the glossary, [`CONTEXT.md`](CONTEXT.md)
 
 ## Quick start (CLI)
 
-```text
+```bash
 cargo install --locked --path crates/cli                 # from the repository root
 knotwork random --seed 42 --grid 12x8 -o r.knot          # a reproducible random Grid Design
 knotwork analyze r.knot                                  # 2 Strands, 167 Crossings, alternating
@@ -161,7 +161,7 @@ gallery, index or browse endpoint**, keeps tokens only as hashes, logs no
 content and loads no third-party assets. Not published; run it from the
 repository or its Containerfile:
 
-```text
+```bash
 cargo run --release -p knotwork-server                    # render API on 127.0.0.1:8080
 curl --data-binary @r.knot 'http://127.0.0.1:8080/v1/render?format=png' -o r.png
 ```
@@ -176,42 +176,41 @@ curl --data-binary @r.knot 'http://127.0.0.1:8080/v1/render?format=png' -o r.png
 - [`docs/web-release.md`](docs/web-release.md) — pinned release tools, offline PWA, notices, browser gates, tested-SHA promotion and manual desktop signing
 - [`docs/device-matrix.md`](docs/device-matrix.md) — measured support, performance budgets and outstanding device checks
 - [`docs/archive/`](docs/archive/README.md) — research, original requirements, milestones, design studies and earlier test results
-- [`CHANGELOG.md`](CHANGELOG.md)
 
-## Build the editor
+## Build the CLI and editor
 
-Use `devenv shell`, or install `just` 1.59 or newer, the versions in
-`apps/studio/scripts/release-tools.toml`, Python ≥ 3.11,
-Node 22.19+/npm and Rust's `wasm32-unknown-unknown` target. Ubuntu 24.04 prerequisites
-are in `apps/studio/scripts/linux-prerequisites.sh`.
+The default flake package is the CLI. `nix build` updates `result`.
 
-```sh
-just studio build-assets # before a plain cargo build (alias: just build-css)
-just build-web       # split web build, including CSS and offline assets
-just build-desktop   # unsigned local bundle on the destination OS
-just studio build    # package Studio for Cloudflare without deploying
-just build-site      # package the landing page for Cloudflare without deploying
-just build-workers   # web build plus both Cloudflare Static Assets trees
-just check-workers   # verify Studio's build output and dry-run both deployments
-just studio browsers # install pinned Playwright drivers and browsers
-just studio test     # Bun and Python tests; CHROME overrides the Chromium binary
+```bash
+nix build .#knotwork
+./result/bin/knotwork --version
+nix build .#web
+devenv shell -- just studio::install studio::stage
+devenv shell -- just studio e2e-production
 ```
 
-[Deploy Studio and site](.github/workflows/deploy.yaml) posts both preview links
-on same-repository, non-bot PRs. Pushes to `main` deploy to `staging.knotwork.cc`
-and `studio-staging.knotwork.cc`. Stable `vX.Y.Z` tags deploy to production.
-See [Cloudflare Workers](docs/web-release.md#cloudflare-workers) for local previews.
+In `devenv shell`, use these recipes for local development:
 
-Run [Release](.github/workflows/release.yaml) from `main` to bump the shared
-version, publish the CLI and its seven libraries to crates.io and create a GitHub
-release. See [crate releases](docs/web-release.md#crate-releases) for initial
-setup, dry runs and the production tag check.
+```bash
+just studio build-assets # before a plain cargo build
+just build-web           # split PWA in apps/studio/dist/public
+just build-desktop       # unsigned local bundle on the destination OS
+just studio build        # package Studio for Cloudflare without deploying
+just build-site          # package the landing page for Cloudflare without deploying
+just build-workers       # prepare both Static Assets trees
+just check-workers       # dry-run both deployments
+just studio test         # Bun and Python tests
+just studio e2e          # against the running studio:serve process
+```
 
-Web CI tests two genuinely different split builds, records browser evidence and
-packages the tested candidate with notices and checksums. `app-promote.yml`
-accepts the exact SHA and successful main-branch CI run ID; it promotes those
-bytes without rebuilding. See the [release commands](docs/web-release.md#ci-two-build-verification-and-promotion).
-Signing/notarisation and real-device acceptance are manual.
+[Artifacts](.github/workflows/artifacts.yaml) builds four CLI archives and
+packages Studio and the landing page together. CI tests the downloaded bundle
+before deploying previews for same-repository PRs and `main`.
+[Release](.github/workflows/release.yaml) builds the versioned commit, publishes
+the CLI and seven libraries to crates.io and attaches the CLI archives to the
+GitHub Release. Only stable releases deploy the tested site and editor to production.
 
-See [feature status](docs/feature-status.md) for what is implemented and
-[release readiness](docs/release-readiness.md) for outstanding acceptance checks.
+See [crate releases](docs/web-release.md#crate-releases) for setup and recovery,
+[web checks](docs/web-release.md#ci-two-build-verification-and-promotion) for
+the offline upgrade and performance suites, and [release readiness](docs/release-readiness.md)
+for manual signing, device and workshop acceptance.

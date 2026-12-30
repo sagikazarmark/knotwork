@@ -833,7 +833,7 @@ impl DocCtl {
 
     /// Start-up: time zone, prefs, `#k=` fragment,
     /// launch file, recovery slots, recent list.
-    async fn start(&self, ctl: Ctl) {
+    async fn start(&self, ctl: Ctl, hash: document::Eval) {
         let p = self.platform();
         let mut ui = self.ui;
         let tz = document::eval("return -new Date().getTimezoneOffset();").join::<i32>().await.unwrap_or(0);
@@ -843,7 +843,7 @@ impl DocCtl {
             u.tz_offset_min = tz;
             u.interval_s = interval;
         }
-        if let Ok(hash) = document::eval(READ_HASH_JS).join::<String>().await {
+        if let Ok(hash) = hash.join::<String>().await {
             if let Some(code) = code_from_hash(&hash) {
                 let _ = document::eval(STRIP_HASH_JS).join::<bool>().await;
                 self.open_code(ctl, &code);
@@ -921,7 +921,10 @@ pub fn DocHost(children: Element) -> Element {
     let host = super::style_panel::use_host();
     super::export::use_output_document(output, ctl, host);
     use_hook(move || {
-        doc.bg(async move { doc.start(ctl).await });
+        // Start the read before Router mounts. WebKit's navigation timing
+        // entry can still name the first gallery link on a cached visit.
+        let hash = document::eval(READ_HASH_JS);
+        doc.bg(async move { doc.start(ctl, hash).await });
         doc.bg(async move {
             let mut n: u64 = 0;
             loop {
@@ -2230,7 +2233,7 @@ mod tests {
     }
 
     /// Uses the production SSR markup and production a11y script in Chromium.
-    /// Run explicitly with --ignored; requires Bun and CHROME on the host.
+    /// Run explicitly with --ignored; requires Bun and Chromium.
     #[test]
     #[ignore = "requires Bun and headless Chromium"]
     fn persistence_modal_browser_focus() {

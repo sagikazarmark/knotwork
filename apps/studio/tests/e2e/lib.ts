@@ -1,9 +1,9 @@
 // Shared plumbing of the headless-Chromium end-to-end scripts (README.md):
-// a static server for the `dx build --release` output, a Chromium launched
+// a static server for the `dx bundle --release` output, a Chromium launched
 // with a DevTools port, a minimal CDP client (flattened sessions so service
 // workers can be watched too) and a PASS/FAIL report.
 //
-// No npm dependencies: Bun's built-ins (`Bun.serve`, `WebSocket`, `spawn`).
+// Only the local browser launcher needs the Playwright installation.
 
 import { spawn, type Subprocess } from "bun";
 import { existsSync, mkdirSync, rmSync } from "fs";
@@ -113,13 +113,6 @@ export function browserTarget(target: string, port: number) {
 
 // ── Chromium + CDP ──────────────────────────────────────────────────────
 
-export const CHROME =
-  process.env.CHROME ??
-  ["/opt/homebrew/bin/chromium", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"].find((p) =>
-    existsSync(p),
-  ) ??
-  "chromium";
-
 type Handler = (params: any, sessionId?: string) => void;
 
 export class Cdp {
@@ -145,7 +138,7 @@ export class Cdp {
     mkdirSync(opts.profile, { recursive: true });
     c.proc = spawn(
       [
-        CHROME,
+        process.env.CHROME ?? (await import("playwright")).chromium.executablePath(),
         "--headless=new",
         `--remote-debugging-port=${opts.port}`,
         `--user-data-dir=${opts.profile}`,
@@ -176,7 +169,7 @@ export class Cdp {
         await sleep(100);
       }
     }
-    if (!wsUrl) throw new Error(`no DevTools endpoint at ${http} (browser: ${this.proc ? CHROME : "E2E_CDP"})`);
+    if (!wsUrl) throw new Error(`no DevTools endpoint at ${http}`);
     this.ws = new WebSocket(wsUrl);
     await new Promise((r) => (this.ws.onopen = r));
     this.ws.onmessage = (m) => this.dispatch(JSON.parse(m.data as string));
@@ -376,8 +369,7 @@ export class Report {
   }
 }
 
-/** Default output directory of `dx build --platform web --release`. */
+/** The local bundle or the downloaded web artifact. */
 export function defaultPublicDir(): string {
-  const target = process.env.CARGO_TARGET_DIR ?? join(import.meta.dir, "../../../../target");
-  return join(target, "dx/knotwork-studio/release/web/public");
+  return join(import.meta.dir, "../../dist/public");
 }

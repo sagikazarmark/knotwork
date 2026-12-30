@@ -17,7 +17,7 @@ Release CI builds the split web app and runs production creation, lifecycle
 focus, preferences, Studio, output, recovery, functional visuals and two-build
 offline tests with pinned Chromium. The gallery, Compact link and tutorial PDF
 also run in Playwright Firefox and WebKit. Both strict Chromium performance
-workloads must pass. A strict failure blocks packaging and promotion;
+workloads must pass. A strict failure blocks release and deployment;
 evidence is retained even on failure.
 Its evidence applies to the exact tested SHA. It does not certify Safari,
 Firefox, mobile hardware, screen readers, native installers or physical prints.

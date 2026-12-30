@@ -1,25 +1,26 @@
 # knotwork-cli
 
+[![Rust version](https://img.shields.io/badge/rust-1.92-blue?style=flat-square)](https://github.com/sagikazarmark/knotwork/blob/main/Cargo.toml)
+
 **Generate, analyse, render and share Celtic knotwork from the command line.**
 
-The `knotwork` command uses the same [Knotwork](../../README.md) libraries as
+The `knotwork` command uses the same [Knotwork](https://github.com/sagikazarmark/knotwork) libraries as
 Studio for topology, geometry, rendering, validation and file conversion.
 
-[Command-line reference](../../docs/reference/cli.md) · [Specification](../../docs/spec/06-platform-cli.md)
+[Command-line reference](https://github.com/sagikazarmark/knotwork/blob/main/docs/reference/cli.md) · [Specification](https://github.com/sagikazarmark/knotwork/blob/main/docs/spec/06-platform-cli.md)
 
 ## Quick start
 
-With Rust 1.92 or newer, install the `knotwork` command from crates.io after
-the first release:
-
-```bash
-cargo install --locked knotwork-cli
-```
-
-To install from a checkout, run this from the repository root:
+With Rust 1.92 or newer, install from the repository root:
 
 ```bash
 cargo install --locked --path crates/cli
+```
+
+Or run it directly from the checkout with Nix:
+
+```bash
+nix run .#knotwork -- --help
 ```
 
 Generate a reproducible grid, inspect its weave and export the result:
@@ -46,7 +47,7 @@ knotwork compact decode K10203000093 -o plait.knot
 knotwork schema document > knot.schema.json
 ```
 
-For imports, see the [command-line reference](../../docs/reference/cli.md).
+For imports, see the [command-line reference](https://github.com/sagikazarmark/knotwork/blob/main/docs/reference/cli.md).
 
 ## Commands
 

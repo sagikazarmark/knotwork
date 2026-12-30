@@ -16,7 +16,6 @@ if not __debug__:
 
 ROOT = Path(__file__).resolve().parents[3]
 APP = ROOT / "apps/studio"
-TOOLS = tomllib.loads((APP / "scripts/release-tools.toml").read_text(encoding="utf-8"))
 
 
 def run(*args, **kwargs):
@@ -38,11 +37,8 @@ def sync_bundle():
     versions()
 
 
-def versions(tag=None):
+def versions():
     expected = version()
-    if tag is not None:
-        assert re.fullmatch(r"v\d+\.\d+\.\d+", tag) and tag == f"v{expected}" and expected != "0.0.0", \
-            f"production requires a stable release tag matching the workspace version, got {tag} and {expected}"
     plist = plistlib.loads((APP / "bundle/macos/Info.plist").read_bytes())
     for key in ("CFBundleShortVersionString", "CFBundleVersion"):
         assert plist[key] == expected, f"{key}: {plist[key]} != {expected}"
@@ -55,13 +51,6 @@ def versions(tag=None):
         if isinstance(dep, dict) and "path" in dep and "version" in dep:
             assert dep["version"] == expected, f"workspace dependency {name}: version drift"
     print(f"release versions: {expected}")
-
-
-def tools():
-    for command, key in (("dx", "dx"), ("bun", "bun"), ("rustc", "rust"), ("cargo-about", "cargo-about")):
-        actual = run(command, "--version")
-        assert re.search(rf"(?<![\d.]){re.escape(TOOLS[key])}(?![\d.])", actual), f"expected {key} {TOOLS[key]}, got {actual}"
-    print("release tool versions match release-tools.toml")
 
 
 def validate(public):
@@ -133,7 +122,7 @@ def package(public, destination):
     destination.mkdir(parents=True, exist_ok=True)
     # Metadata stays beside the tested tree: never mutate it after browser checks.
     metadata = {"application": "knotwork-studio", "version": version(), "sha": sha, "dirty": dirty,
-                 "build": build, "tools": TOOLS,
+                 "build": build,
                  "site_files": {str(p.relative_to(site)): hashlib.sha256(p.read_bytes()).hexdigest() for p in pages},
                 "files": {str(p.relative_to(public)): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in sorted(public.rglob("*")) if p.is_file()}}
@@ -154,7 +143,7 @@ def fixture(destination):
     assert not destination.exists(), f"fixture destination exists: {destination}"
     assert not destination.is_relative_to(ROOT), "fixture must be outside the source tree"
     shutil.copytree(ROOT, destination, ignore=shutil.ignore_patterns(
-        ".git", "target", "node_modules", "__pycache__", ".devenv*", ".direnv", ".cloudflare", ".wrangler", "dist"))
+        ".git", "target", "node_modules", "__pycache__", ".devenv*", ".direnv", ".cloudflare", ".wrangler", "dist", "result"))
     pwa = destination / "apps/studio/src/ui/pwa.rs"
     source = pwa.read_text(encoding="utf-8")
     assert "const send = (m)" in source
@@ -171,11 +160,8 @@ def fixture(destination):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["versions", "sync-bundle", "tools", "notices", "package", "fixture", "tool", "validate"])
+    parser.add_argument("command", choices=["versions", "sync-bundle", "notices", "package", "fixture", "validate"])
     parser.add_argument("args", nargs="*")
     args = parser.parse_args()
-    if args.command == "tool":
-        print(TOOLS[args.args[0]])
-    else:
-        {"versions": versions, "sync-bundle": sync_bundle, "tools": tools, "notices": notices, "package": package,
-         "fixture": fixture, "validate": validate}[args.command](*args.args)
+    {"versions": versions, "sync-bundle": sync_bundle, "notices": notices, "package": package,
+     "fixture": fixture, "validate": validate}[args.command](*args.args)

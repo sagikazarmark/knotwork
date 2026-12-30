@@ -10,7 +10,7 @@ permissions:
 
 defaults:
   run:
-    shell: devenv shell -- bash -e {0}
+    shell: devenv shell -- bash -eo pipefail {0}
 
 env:
   CARGO_TERM_COLOR: always
@@ -22,6 +22,10 @@ jobs:
   fmt:
     name: Format
     runs-on: ubuntu-latest
+    # One job populates the shared shell cache; the rest only pull.
+    environment:
+      name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'cachix-ci' || '' }}
+      deployment: false
     steps:
       - &checkout
         name: Checkout repository
@@ -29,9 +33,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - &setup-devenv
+      - &devenv
         name: Set up devenv
         uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
+        with:
+          cachix-cache: ${{ vars.CACHIX_CI_CACHE }}
+          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          cachix-skip-push: ${{ !secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Check formatting
         run: just fmt
@@ -41,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - *checkout
-      - *setup-devenv
+      - *devenv
       - &rust-cache
         name: Set up Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -57,7 +65,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - *checkout
-      - *setup-devenv
+      - *devenv
       - *rust-cache
       - &test
         run: just test
@@ -83,15 +91,8 @@ jobs:
         shell: bash
     steps:
       - *checkout
-      - name: Read the workspace toolchain pin
-        id: rust
-        run: |
-          version=$(sed -n 's/^rust = "\(.*\)"$/\1/p' apps/studio/scripts/release-tools.toml)
-          test -n "$version"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
-        with:
-          toolchain: ${{ steps.rust.outputs.version }}
+      - name: Install Rust from rust-toolchain.toml
+        run: rustup toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
@@ -131,14 +132,14 @@ jobs:
         with:
           profile: msrv
       - *rust-cache
-      - run: just check
+      - run: just msrv
 
   wasm:
     name: wasm32 and no_std
     runs-on: ubuntu-latest
     steps:
       - *checkout
-      - *setup-devenv
+      - *devenv
       - *rust-cache
       - run: just wasm
 
@@ -147,7 +148,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - *checkout
-      - *setup-devenv
+      - *devenv
       - *rust-cache
       - run: just doc
 
@@ -156,7 +157,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - *checkout
-      - *setup-devenv
+      - *devenv
       - run: just audit
 
   deny:
@@ -164,7 +165,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - *checkout
-      - *setup-devenv
+      - *devenv
       - run: just deny
 
   server:
@@ -172,10 +173,41 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - *checkout
-      - *setup-devenv
+      - *devenv
       - *rust-cache
       - run: just server
 
-  app-web:
-    name: Studio
-    uses: ./.github/workflows/app-web.yml
+  package:
+    name: Package
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *devenv
+      - *rust-cache
+      - run: just package
+
+  artifacts:
+    name: Artifacts
+    uses: ./.github/workflows/artifacts.yaml
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+  preview:
+    name: Deploy
+    needs: [fmt, clippy, determinism, doc, audit, deny, msrv, wasm, server, package, artifacts]
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.pull_request.head.repo.full_name == github.repository &&
+       github.event.pull_request.user.type != 'Bot' &&
+       !endsWith(github.actor, '[bot]'))
+    permissions:
+      contents: read
+      pull-requests: write
+      id-token: write
+    concurrency:
+      group: deploy-preview-${{ github.event.pull_request.number || 'main' }}
+      cancel-in-progress: true
+    uses: ./.github/workflows/deploy.yaml
+    with:
+      target: preview
+      sha: ${{ github.sha }}

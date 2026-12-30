@@ -174,7 +174,7 @@ Home gives each starting choice room for an example. Studio trades that space fo
 
 ## Colors
 
-The frontmatter records `knot-light` and the separate `public-` tokens. Use the theme variables in [tailwind.css](apps/studio/tailwind.css) for all three Studio appearances. For instance, a filled primary button pairs `--color-primary` with `--color-primary-content`, which changes from white to dark ink in `knot-dark`.
+The frontmatter records `knot-light` and the separate `public-` tokens. Use the theme variables in [style.css](apps/studio/style.css) for all three Studio appearances. For instance, a filled primary button pairs `--color-primary` with `--color-primary-content`, which changes from white to dark ink in `knot-dark`.
 
 | Role | Light | Dark | High contrast |
 |---|---|---|---|

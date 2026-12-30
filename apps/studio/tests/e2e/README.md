@@ -1,16 +1,14 @@
 # Browser end-to-end scripts
 
 See [release readiness](../../../../docs/release-readiness.md) for the latest
-candidate and `.github/workflows/app-web.yml` for the required release sequence.
+candidate and `.github/workflows/artifacts.yaml` for the required release sequence.
 `recovery.ts <public dir>` closes an edited tab, recovers the Grid from real
 IndexedDB, interrupts a simulated file write and retries it. The recovery copy
 must survive until the write succeeds.
 
-`public_site.ts <public dir> [chromium|firefox|webkit]` defaults to the CI
-Chromium build. Run the other two engines by name. Follow the
-[local setup](../../../../docs/web-release.md#ci-two-build-verification-and-promotion)
-for `NODE_PATH`: Chromium and Firefox share a Playwright installation, while
-WebKit has its own pin. WebKit repeats the navigation sequence six times
+`just studio e2e-production` runs [the public-site spec](../../e2e/public-site.spec.ts)
+on Chromium, Firefox and WebKit. Select one with `--project firefox`.
+WebKit repeats the navigation sequence six times
 in the same tab to catch intermittent failures. Every visit must open the
 expected build. These are desktop browser engines, not iPad or Mac Safari.
 
@@ -54,7 +52,7 @@ playback Tab navigation and live reduced motion, checked menu semantics, Style
 scope and palette editing, dark appearance, touch targets, and Help. Without a
 URL, run from the workspace root to serve `target/dx/knotwork-studio/debug/web/public`.
 
-`new_document.ts <public dir|url>` checks production Home, retained creation drafts,
+[The new document spec](../../e2e/new-document.spec.ts) checks production Home, retained creation drafts,
 keyboard creation, guarded replacement, Undo, Template adoption and the
 integrated modal footer on a narrow viewport. Editor-only scripts explicitly
 create a 2×3 Grid via `Cdp.startDocument()`; startup itself no longer creates one.
@@ -70,14 +68,11 @@ playback state/DOM and warning refresh. Run it against the release build with
 `perf.ts --strict`.
 
 Headless-Chromium checks of the **web release build** use [Bun](https://bun.sh)
-and the Chrome DevTools Protocol. `public_site.ts` also imports Playwright
-from the pinned browser installation via `NODE_PATH` (see the
-[release commands](../../../../docs/web-release.md#ci-two-build-verification-and-promotion)).
-They run separately from `cargo test`.
+and the Chrome DevTools Protocol. These checks run separately from `cargo test`.
 
 | Script | What | Spec |
 |---|---|---|
-| `public_site.ts` | Landing page on a separate origin, images and font, mobile and desktop widths, centrelines, download bytes, all five example launches, Help, Learn, Templates, a Compact link round trip and a real first-knot PDF compared to `site/first-knot.pdf` | [Tutorial](../../../../docs/first-knot.md) |
+| [Public site](../../e2e/public-site.spec.ts) | Landing page on a separate origin, images and font, mobile and desktop widths, centrelines, download bytes, all five example launches, Help, Learn, Templates, a Compact link round trip and a real first-knot PDF compared to `site/first-knot.pdf` | [Tutorial](../../../../docs/first-knot.md) |
 | `recovery.ts` | Browser storage across tab loss and failed file write through successful retry; edit protection while Open reads a file | 07 |
 | `studio.ts` | Rendered production Studio: one shell/unique IDs; native menus and modal focus; rail keyboard; Width/colour edit and Undo; counts/History; native field Undo; retained inspector DOM, scroll, disclosures and invalid Quantity drafts; guarded adoption; canvas DOM identity across Export; 390×844, 900×600, 900×820, 1280×800, 1440×900 and 200% UI scale. Real CDP pointer/keyboard input with visible, hit-tested controls; shell overflow diagnostics and screenshots | 11 |
 | `free_graph.ts` | Document ▸ New ▸ Free graph, three vertices, an Edge chain → 1 Strand, 3 Crossings, Alternating, "trefoil" in Explain → SVG export; a wheel gesture begun on the Export dialog does not pan the canvas once Esc has closed it (and a fresh wheel does); Edge state + undo; sandbox Flip → Validity chip and fix; construction playback steps 1–8 and keyboard; screenshots of the editor and of step 4 | 07 §13; 08 §5.2–§5.4 |
@@ -98,7 +93,7 @@ results and the [archive](../../../../docs/archive/README.md) for earlier runs.
 
 For a short, build-free performance loop:
 
-```sh
+```bash
 bun perf-small.ts <preserved-public-dir> --runs 9 --json small.json --strict
 bun perf-small.ts <preserved-public-dir> --runs 3 --trace --profile --json small-trace.json
 ```
@@ -164,17 +159,15 @@ string of an HTML element.
 
 ## Running
 
-From the root, `just studio ci` runs the two-build release suite. For
-individual checks, `just studio browsers` installs the pinned drivers under
-`target/` and any browsers not supplied by the devenv `browser` profile. See the
+From the root, `devenv shell -- just studio ci` runs the two-build release suite.
+The shell provides the browsers matching the npm lockfile. See the
 [release recipes](../../../../docs/web-release.md#ci-two-build-verification-and-promotion).
 
-```sh
+```bash
 # 1. the release build (dx, split check, precache list, size report)
 just build-web
-# 2. the checks (default build dir: $CARGO_TARGET_DIR or <repo>/target)
+# 2. the checks (default build dir: apps/studio/dist/public)
 cd apps/studio/tests/e2e
-bun new_document.ts <public dir>             # also accepts a running app URL
 bun visual_polish.ts [<public dir>]          # also accepts a running app URL
 bun offline.ts <previous public dir> <candidate public dir> # exits 1 on any FAIL
 bun free_graph.ts [<public dir>]              # exits 1 on any FAIL; PNGs in $E2E_TMP/free-graph-downloads
@@ -189,7 +182,7 @@ bun perf.ts [<public dir>] [--runs 15] [--json perf.json] [--strict]
 bun sizes.ts [<public dir>] [--json]          # exits 1 over budget
 ```
 
-`<public dir>` is `<target>/dx/knotwork-studio/release/web/public`.
+`<public dir>` is `apps/studio/dist/public`.
 For the two-build fixture, pinned browser installation, CI packaging and promotion
 commands, see [`docs/web-release.md`](../../../../docs/web-release.md).
 The previous build must be preserved before compiling the candidate into a shared
@@ -204,7 +197,7 @@ especially for offline precaching and performance checks.
 For a syntax-only check while the release build is in progress (from the E2E
 directory; this does not execute browser tests or typecheck):
 
-```sh
+```bash
 bun -e 'const t = new Bun.Transpiler({loader: "ts"}); for (const name of ["lib", "free_graph", "touch", "border", "prefs", "offline", "effects", "perf"]) { t.transformSync(await Bun.file(`${name}.ts`).text()); console.log(`PASS ${name}.ts`); }'
 ```
 
@@ -214,9 +207,7 @@ proxy budgets. Run scripts sequentially: some default ports are shared.
 
 Environment:
 
-* `CHROME` — the Chromium binary (default: `/opt/homebrew/bin/chromium`,
-  `/usr/bin/chromium`, …). Any Chromium ≥ 120 works; Playwright's
-  `chromium` download does too.
+* `CHROME` — override the locked Playwright Chromium binary for CDP scripts.
 * `E2E_NO_SANDBOX=1` — pass `--no-sandbox` to Chromium launched by the CDP
   helper on isolated runners where user namespaces are restricted.
 * `E2E_TMP` — scratch directory for profiles and downloads (default
