@@ -22,7 +22,7 @@ defaults:
 
 jobs:
   studio:
-    name: Studio (${{ inputs.target }})
+    name: Studio
     runs-on: ubuntu-latest
     environment: &environment
       name: ${{ inputs.target }}
@@ -55,7 +55,7 @@ jobs:
         run: just prepare-studio target/app-release
 
       - &verify-production
-        name: Require the latest published stable release
+        name: Require latest stable release at the candidate commit
         if: inputs.target == 'production'
         shell: bash
         env:
@@ -92,7 +92,7 @@ jobs:
           message: ${{ inputs.sha }}
 
   site:
-    name: Landing page (${{ inputs.target }})
+    name: Landing page
     needs: studio
     runs-on: ubuntu-latest
     environment: *environment
@@ -152,4 +152,5 @@ jobs:
       - *checkout
       - *devenv
       - *download
-      - run: bun apps/studio/scripts/verify-deployment.ts target/app-release/release.json --cloudflare
+      - name: Verify deployed files
+        run: bun apps/studio/scripts/verify-deployment.ts target/app-release/release.json --cloudflare
