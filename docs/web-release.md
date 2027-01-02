@@ -44,8 +44,12 @@ serve the output with **Workers Static Assets**. Two assets-only Workers
 keep the landing page and the editor's service worker on separate origins.
 The optional `apps/server` is not part of this deployment.
 
-[Deploy Studio and site](../.github/workflows/deploy.yaml) consumes the `web`
-artifact from CI or Release. Each Worker has its own job so retrying the
+[Artifacts](../.github/workflows/artifacts.yaml) builds Studio and the landing page.
+CI tests both in Chromium, Firefox and WebKit in parallel with preview deployment.
+The tutorial PDF includes the generator version, so use the site and editor
+from the same build. CI runs its longer offline upgrade, visual and performance
+checks separately. [Deploy Studio and site](../.github/workflows/deploy.yaml)
+consumes the `web` artifact from CI or Release. Each Worker has its own job so retrying the
 landing page does not redeploy Studio:
 
 - Each same-repository, non-bot pull request gets a Studio `pr-<number>` preview
@@ -55,32 +59,20 @@ landing page does not redeploy Studio:
   page preview. The landing page links to the Studio deployment from the same commit.
 - Finalized stable releases such as `v0.1.0` deploy `studio.knotwork.cc` first, then `knotwork.cc`.
   Each production job checks the archive version against the latest published
-  stable release, including on retries. Prereleases and tag pushes do not deploy.
+  stable release and checks the tag's commit against the candidate, including on
+  retries. Prereleases and tag pushes do not deploy.
   Studio displays its compiled version in the status bar and Help.
 
 Configure the `preview` and `production` GitHub environments and the
 Cloudflare STS policy for `${{ github.repository }}:ci.deploy` for the Worker
 names and domains above. Restrict production to the Release workflow on protected `main`. The jobs use
-short-lived credentials. `cf previews deploy` and `cf deploy` package the
-verified static files for their respective targets without rebuilding the app.
+short-lived credentials. Each job stages the Nix output, then runs the CLI
+in `deploy/studio/` or `deploy/site/` using that directory's locked tools
+and TypeScript configs. Cloudflare copies the files into its working directory.
 
-In `devenv shell`, use `just studio build` or `just build-site` to package
-one Worker locally. Each project (`deploy/studio/` and `deploy/site/`) has its
-own locked `cf` and `wrangler` packages, `cloudflare.config.ts` and
-`wrangler.config.ts`. Running `cf` from these directories keeps the Dioxus
-`index.html` template out of static site detection. `just check-workers`
-compares each packaged asset tree with the staged files.
-
-For a preview, set `CLOUDFLARE_PREVIEW_BUILD=true` and pass the editor’s
-`STUDIO_PREVIEW_URL` to `just build-site`. Only the staged
-`index.html` gets new editor links; the canonical URL stays `https://knotwork.cc/`.
-
-For a local build and credential-free checks of both Workers:
-
-```bash
-just build-workers
-just check-workers
-```
+Run `just build-workers` to stage both sites, or `just studio build` and
+`just build-site` independently. Set `CLOUDFLARE_PREVIEW_BUILD=true` and
+`STUDIO_PREVIEW_URL` to rewrite the local landing page's Studio links.
 
 `target/workers/site/` is the tracked landing page and `apps/studio/dist/public/`
 is the validated web build. To preview, run these in separate terminals:
@@ -108,8 +100,8 @@ With `knotwork.cc` in your Cloudflare account and `cf` authenticated, run:
 just deploy-workers path/to/downloaded-artifact
 ```
 
-This checks `SHA256SUMS`, extracts the archive, adds the routing and header
-rules, dry-runs both configurations and deploys `studio.knotwork.cc` before
+This extracts the archive, adds the routing and header
+rules and deploys `studio.knotwork.cc` before
 `knotwork.cc`. It verifies both live origins against the archived `release.json`.
 The two publishes are separate; redeploy the previous promoted pair to roll back.
 
@@ -132,7 +124,7 @@ have `publish = false`.
    `just release-assets` and `cargo publish --dry-run --workspace --locked --allow-dirty`.
 3. The crate dry run and [artifact builds](../.github/workflows/artifacts.yaml)
    use that commit. Once the dry run and CLI and web builds pass, cargo-release
-   reserves the annotated tag. The publisher skips already published crates,
+   creates the annotated tag on that commit. The publisher skips already published crates,
    then GitHub Release attaches the four CLI archives. [Cachix](../.github/workflows/cachix.yaml)
    runs after publication, as does production deployment for stable releases.
 
@@ -221,7 +213,7 @@ CI and Release call [Artifacts](../.github/workflows/artifacts.yaml). It builds
 `nix build .#web` once, runs `just studio package` on `result/public`, uploads
 the archive and finishes. The [CI workflow](../.github/workflows/ci.yaml)
 downloads that archive in its Studio E2E job. `just stage-workers` verifies
-its checksum, embedded manifest, commit and file hashes. Playwright runs the
+its embedded manifest, commit and file hashes. Playwright runs the
 bundle in `apps/studio/dist/public` with Caddy serving the archived landing page
 on a separate port (`SITE_DIR`, default `../../site` for local runs).
 The offline upgrade test uses a second build in a disposable tree.
@@ -270,7 +262,7 @@ The previous app is copied to `<target>/previous-public`. Reports go to
 
 `just studio package` requires a clean checkout. It writes `<target>/app-release/`
 with the editor (`web/`) and tracked landing page (`site/`) in a single tarball,
-`release.json` (commit, version, build ID and file hashes), `sizes.json` and `SHA256SUMS`.
+`release.json` (commit, version, build ID and file hashes), and `sizes.json`.
 Packaging alone does not run browser tests. Only successful checks allow
 promotion. Signing, real-device acceptance and paper/cutter checks are manual.
 

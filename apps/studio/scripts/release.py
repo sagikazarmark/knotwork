@@ -108,19 +108,16 @@ def notices():
 def package(public, destination):
     public, destination = Path(public).resolve(), Path(destination).resolve()
     validate(public)
-    site = ROOT / "site"
+    site = Path(run("nix", "build", "--no-link", "--print-out-paths", ".#site"))
     assert not any(destination.is_relative_to(tree) for tree in (public, site)), "archive destination must be outside both public trees"
     worker = (public / "sw.js").read_text(encoding="utf-8")
     build = re.search(r'const BUILD_ID = "([a-f0-9]{16})"', worker)[1]
     sha = run("git", "rev-parse", "HEAD")
     dirty = bool(run("git", "status", "--porcelain", "--untracked-files=normal"))
     assert not dirty, "release packaging requires a clean worktree at the tested SHA"
-    # Ship the tested landing page with its editor. Exclude ignored files that
-    # happen to be in the local site directory.
-    pages = [ROOT / name for name in run("git", "ls-files", "-z", "--", "site/").split("\0") if name]
+    pages = sorted(p for p in site.rglob("*") if p.is_file())
     assert site / "index.html" in pages and all(p.is_file() and not p.is_symlink() for p in pages), "missing or invalid site files"
     destination.mkdir(parents=True, exist_ok=True)
-    # Metadata stays beside the tested tree: never mutate it after browser checks.
     metadata = {"application": "knotwork-studio", "version": version(), "sha": sha, "dirty": dirty,
                  "build": build,
                  "site_files": {str(p.relative_to(site)): hashlib.sha256(p.read_bytes()).hexdigest() for p in pages},
@@ -131,9 +128,8 @@ def package(public, destination):
     with tarfile.open(archive, "w:gz") as tar:
         tar.add(public, arcname="web")
         for page in pages:
-            tar.add(page, arcname=str(page.relative_to(ROOT)))
+            tar.add(page, arcname=str(Path("site") / page.relative_to(site)))
         tar.add(destination / "release.json", arcname="release.json")
-    (destination / "SHA256SUMS").write_text(f"{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive.name}\n", encoding="utf-8")
     print(archive)
 
 

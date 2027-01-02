@@ -67,6 +67,10 @@
           knotwork = mkKnotwork pkgs;
           knotwork-server = mkServer pkgs;
 
+          site = pkgs.runCommand "knotwork-site" { } ''
+            cp -R ${./site} "$out"
+          '';
+
           web = pkgs.callPackage ./apps/studio {
             inherit (dioxus.lib) projectArgs;
             inherit (dioxusPlatform) buildDioxusBundle;

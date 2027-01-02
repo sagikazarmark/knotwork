@@ -198,7 +198,6 @@ just build-desktop       # unsigned local bundle on the destination OS
 just studio build        # package Studio for Cloudflare without deploying
 just build-site          # package the landing page for Cloudflare without deploying
 just build-workers       # prepare both Static Assets trees
-just check-workers       # dry-run both deployments
 just studio test         # Bun and Python tests
 just studio e2e          # against the running studio:serve process
 ```

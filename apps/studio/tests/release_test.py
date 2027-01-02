@@ -51,20 +51,23 @@ class ReleaseTests(unittest.TestCase):
 
     def test_archive_records_exact_bytes_and_rejects_dirty_worktree(self):
         destination = self.root / "archive"
+        site = self.root / "nix-site"
+        (site / "patterns").mkdir(parents=True)
+        pages = ["site/first-knot.pdf", "site/index.html", "site/patterns/tidepool.knot"]
+        for name in pages:
+            (site / name.removeprefix("site/")).write_bytes((release.ROOT / name).read_bytes())
         sha = "a" * 40
-        with patch.object(release, "run", side_effect=[sha, " M Cargo.toml"]):
+        with patch.object(release, "run", side_effect=[str(site), sha, " M Cargo.toml"]):
             with self.assertRaisesRegex(AssertionError, "clean worktree"):
                 release.package(self.public, destination)
         self.assertFalse(destination.exists())
-        pages = ["site/index.html", "site/patterns/tidepool.knot", "site/first-knot.pdf"]
-        with patch.object(release, "run", side_effect=[sha, "", "\0".join(pages) + "\0"]):
+        with patch.object(release, "run", side_effect=[str(site), sha, ""]):
             release.package(self.public, destination)
         metadata = json.loads((destination / "release.json").read_text())
         self.assertEqual(metadata["sha"], sha)
         self.assertFalse(metadata["dirty"])
         archive = next(destination.glob("*.tar.gz"))
-        self.assertEqual((destination / "SHA256SUMS").read_text(),
-                         f"{hashlib.sha256(archive.read_bytes()).hexdigest()}  {archive.name}\n")
+        self.assertEqual(set(destination.iterdir()), {archive, destination / "release.json"})
         with tarfile.open(archive) as tar:
             self.assertEqual(tar.extractfile("release.json").read(), (destination / "release.json").read_bytes())
             self.assertEqual([p for p in tar.getnames() if p.startswith("site/")], pages)

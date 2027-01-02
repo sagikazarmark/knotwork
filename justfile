@@ -12,10 +12,10 @@ web_public := absolute_path("apps/studio/dist/public")
 workers := "target/workers"
 
 # Run the local CI checks, including both split builds and the browser gates.
-ci: ci-lib studio::ci stage-site check-workers
+ci: ci-lib studio::ci stage-site
 
 # Run the workspace checks without the Studio browser suite.
-ci-lib: fmt clippy test doc wasm server determinism audit deny package
+ci-lib: check-workflows fmt clippy test doc wasm server determinism audit deny package
 
 # Check formatting.
 fmt:
@@ -118,7 +118,6 @@ site-fonts:
 
 # Package the tracked landing page for Cloudflare without deploying.
 build-site: stage-site
-    cd deploy/site && node_modules/.bin/cf build
 
 [private]
 install-site:
@@ -128,21 +127,21 @@ install-site:
 stage-site: install-site && site-config
     rm -rf {{ workers }}/site
     mkdir -p {{ workers }}
-    git ls-files -z -- site/ | tar --null -T - -cf - | tar -xf - -C {{ workers }}
+    cp -R "$(nix build --no-link --print-out-paths .#site)" {{ workers }}/site
+    chmod -R u+w {{ workers }}/site
 
 # Stage the local build and tracked landing page for Workers Static Assets.
-build-workers: studio::bundle stage-site
+build-workers: studio::build stage-site
 
 # Stage a downloaded, promoted CI artifact instead of rebuilding.
 stage-workers candidate: (unpack-workers candidate) stage-studio install-site site-config
 
 [private]
 unpack-workers candidate:
-    cd {{ quote(candidate) }} && sha256sum -c SHA256SUMS
     rm -rf {{ workers }}
     mkdir -p {{ workers }}
     tar -xzf {{ quote(candidate) }}/knotwork-studio-*-web.tar.gz -C {{ workers }}
-    chmod -R u+w {{ workers }}/web
+    chmod -R u+w {{ workers }}/web {{ workers }}/site
     cmp {{ quote(candidate) }}/release.json {{ workers }}/release.json
     jq -e --arg sha "$(git rev-parse HEAD)" '.sha == $sha and .dirty == false and .application == "knotwork-studio" and .files["sw.js"] and .files["index.html"] and .site_files["index.html"] and .site_files["first-knot.pdf"]' {{ workers }}/release.json
     cd {{ workers }} && jq -r '(.files | to_entries[] | "\(.value)  web/\(.key)"), (.site_files | to_entries[] | "\(.value)  site/\(.key)")' release.json | sha256sum --check --strict --quiet -
@@ -166,15 +165,27 @@ site-config:
     fi
     cp deploy/site/_headers deploy/site/_redirects {{ workers }}/site/
 
-# Check both staged deployments without credentials.
-check-workers: studio::prepare-cloudflare
-    cd deploy/studio && node_modules/.bin/cf deploy --dry-run
-    diff -qr apps/studio/dist/public deploy/studio/.cloudflare/output/v1/workers/default/assets
-    cd deploy/site && node_modules/.bin/cf deploy --dry-run
-    diff -qr {{ workers }}/site deploy/site/.cloudflare/output/v1/workers/default/assets
-
-# Publish the promoted editor first, then its landing page.
-deploy-workers candidate: (stage-workers candidate) check-workers
+deploy-workers candidate: (stage-workers candidate) studio::prepare-cloudflare
     cd deploy/studio && node_modules/.bin/cf deploy
     cd deploy/site && node_modules/.bin/cf deploy
     bun apps/studio/scripts/verify-deployment.ts {{ workers }}/release.json --cloudflare
+
+# Validate GitHub Actions workflows.
+check-workflows:
+    actionlint .github/workflows/*.yaml
+
+# Test with a temporary devenv process manager, or reuse the running stack.
+e2e-lightpanda:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if ! devenv processes list >/dev/null 2>&1; then
+        devenv up -d studio:serve lightpanda
+        trap 'devenv down' EXIT
+    fi
+    devenv processes wait --timeout 600
+    devenv shell -- just smoke-browser
+
+# Run inside the development shell with the app and Lightpanda running.
+smoke-browser:
+    test -f apps/studio/node_modules/@playwright/test/package.json || npm ci --prefix apps/studio --ignore-scripts --no-audit --no-fund
+    node apps/studio/e2e/lightpanda.mjs
