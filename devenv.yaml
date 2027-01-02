@@ -9,8 +9,6 @@ inputs:
         follows: nixpkgs
   rust-overlay:
     follows: knotwork/rust-overlay
-  dioxus:
-    follows: knotwork/dioxus
   portable-rust:
     follows: knotwork/portable-rust
   extras:
@@ -20,3 +18,5 @@ inputs:
         follows: nixpkgs
   nixpkgs-multiverse:
     url: github:fzakaria/nixpkgs-multiverse
+imports:
+  - extras/modules

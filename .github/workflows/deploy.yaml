@@ -3,6 +3,10 @@ name: Deploy
 on:
   workflow_call:
     inputs:
+      web_artifact_id:
+        description: Web artifact ID from this run
+        type: string
+        required: true
       target:
         description: Cloudflare deployment target (preview or production)
         type: string
@@ -18,7 +22,7 @@ defaults:
 
 jobs:
   studio:
-    name: Studio (${{ inputs.target }})
+    name: Studio
     runs-on: ubuntu-latest
     environment: &environment
       name: ${{ inputs.target }}
@@ -43,14 +47,15 @@ jobs:
         name: Download web bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: web
+          artifact-ids: ${{ inputs.web_artifact_id }}
+          merge-multiple: true
           path: target/app-release
 
       - name: Stage Studio
         run: just prepare-studio target/app-release
 
       - &verify-production
-        name: Require the latest published stable release
+        name: Require latest stable release at the candidate commit
         if: inputs.target == 'production'
         shell: bash
         env:
@@ -59,6 +64,7 @@ jobs:
         run: |
           latest=$(gh release view --json tagName,isDraft,isPrerelease --jq 'select(.isDraft == false and .isPrerelease == false) | .tagName')
           test "$latest" = "v$(jq -er .version target/app-release/release.json)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$latest" --jq .sha)" = "$(git rev-parse HEAD)"
 
       - &auth-cf
         name: Authenticate to Cloudflare
@@ -86,7 +92,7 @@ jobs:
           message: ${{ inputs.sha }}
 
   site:
-    name: Landing page (${{ inputs.target }})
+    name: Landing page
     needs: studio
     runs-on: ubuntu-latest
     environment: *environment
@@ -99,6 +105,7 @@ jobs:
           CLOUDFLARE_PREVIEW_BUILD: ${{ inputs.target == 'preview' }}
           STUDIO_PREVIEW_URL: ${{ needs.studio.outputs.deployment-url || needs.studio.outputs.url }}
         run: just prepare-site target/app-release
+
       - *verify-production
       - *auth-cf
 
@@ -145,4 +152,5 @@ jobs:
       - *checkout
       - *devenv
       - *download
-      - run: bun apps/studio/scripts/verify-deployment.ts target/app-release/release.json --cloudflare
+      - name: Verify deployed files
+        run: bun apps/studio/scripts/verify-deployment.ts target/app-release/release.json --cloudflare

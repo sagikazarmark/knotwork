@@ -166,10 +166,6 @@
     "root": {
       "inputs": {
         "devenv": "devenv",
-        "dioxus": [
-          "knotwork",
-          "dioxus"
-        ],
         "extras": "extras",
         "knotwork": "knotwork",
         "nixpkgs": "nixpkgs",

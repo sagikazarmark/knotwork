@@ -16,7 +16,7 @@ host_target := uppercase(replace(`rustc --print host-tuple`, "-", "_"))
 host_linker := env("CARGO_TARGET_" + host_target + "_LINKER", "cc")
 
 # Run the Studio release checks without publishing.
-ci: test previous bundle e2e-production browser-tests perf cloudflare
+ci: test previous bundle e2e-production browser-tests perf
 
 # Install the locked stylesheet and browser tools.
 install:
@@ -70,8 +70,12 @@ finalize dir:
     "$CARGO_TARGET_DIR/pwa_precache" {{ quote(dir) }} --prune
     python3 scripts/release.py validate {{ quote(dir) }}
 
-# Package the PWA for Cloudflare without deploying.
-build: bundle cloudflare
+# Stage the Nix-built PWA for Cloudflare.
+build: nix-web stage prepare-cloudflare
+
+[private]
+nix-web:
+    cd ../.. && nix build .#web
 
 # Use a writable copy of the Nix build or the downloaded web artifact.
 stage source=(root / "result/public"): clean
@@ -81,7 +85,7 @@ stage source=(root / "result/public"): clean
 
 # Deploy the local Nix bundle to Cloudflare Workers.
 [positional-arguments]
-deploy *args: stage prepare-cloudflare
+deploy *args: build
     cd ../../deploy/studio && node_modules/.bin/cf deploy "$@"
 
 # Run cf outside the Dioxus project so it never detects the source index.html as a site.
@@ -92,9 +96,6 @@ prepare-cloudflare:
     cp ../../deploy/studio/_headers ../../deploy/studio/_redirects dist/public/
     # A wildcard would also cache 404 responses for a year.
     cd dist/public && printf '\n/%s\n  Cache-Control: public, max-age=31536000, immutable\n' assets/* >> _headers
-
-cloudflare: prepare-cloudflare
-    cd ../../deploy/studio && node_modules/.bin/cf build
 
 # Build an unsigned bundle on the destination OS.
 [positional-arguments]

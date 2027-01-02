@@ -7,7 +7,7 @@ import { expect, test } from './fixtures';
 
 type GalleryWindow = Window & { galleryAnnouncements?: string[] };
 
-const root = join(import.meta.dirname, '../../../site');
+const root = process.env.SITE_DIR ?? join(import.meta.dirname, '../../../site');
 const site = `http://127.0.0.1:${process.env.SITE_PORT ?? '9381'}`;
 
 test('gallery, guides, sharing and tutorial PDF', async ({ page, context, browserName, baseURL }) => {

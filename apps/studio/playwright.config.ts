@@ -43,12 +43,12 @@ export default defineConfig({
       testMatch: /readiness\.setup\.ts/,
       timeout: 600_000,
     },
-    {
+    ...(!production ? [{
       name: "web",
       use: { ...devices["Desktop Chrome"], channel: "chromium" },
       testMatch: /new-document\.spec\.ts/,
       dependencies: ["readiness"],
-    },
+    }] : []),
     ...(production
       ? (["chromium", "firefox", "webkit"] as const).map((browserName) => ({
           name: browserName,
@@ -65,7 +65,7 @@ export default defineConfig({
                 }
               : undefined,
           },
-          testMatch: /public-site\.spec\.ts/,
+          testMatch: /(?:public-site|new-document)\.spec\.ts/,
           dependencies: ["readiness"],
           // WebKit repeats the gallery and route sequence six times.
           timeout: 600_000,

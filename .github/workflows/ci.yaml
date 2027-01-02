@@ -18,13 +18,17 @@ env:
   CARGO_INCREMENTAL: 0
   RUSTFLAGS: -D warnings
 
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   fmt:
     name: Format
     runs-on: ubuntu-latest
     # One job populates the shared shell cache; the rest only pull.
     environment:
-      name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'cachix-ci' || '' }}
+      name: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CACHIX_CI_CACHE && 'cachix-ci' || '' }}
       deployment: false
     steps:
       - &checkout
@@ -38,11 +42,14 @@ jobs:
         uses: sagikazarmark/setup-devenv@e37feb35a23781b60257c52d6ecdffb1dfbd3247 # v0.5.0
         with:
           cachix-cache: ${{ vars.CACHIX_CI_CACHE }}
-          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
-          cachix-skip-push: ${{ !secrets.CACHIX_AUTH_TOKEN }}
+          cachix-auth-token: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CACHIX_CI_CACHE && secrets.CACHIX_AUTH_TOKEN || '' }}
+          cachix-skip-push: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' || !vars.CACHIX_CI_CACHE || !secrets.CACHIX_AUTH_TOKEN }}
 
       - name: Check formatting
         run: just fmt
+
+      - name: Lint workflows
+        run: just check-workflows
 
   clippy:
     name: Clippy
@@ -57,7 +64,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
           cmd-format: devenv shell -- {0}
 
-      - name: Run Clippy on native and wasm32 targets
+      - name: Run Clippy
         run: just clippy
 
   tests:
@@ -68,10 +75,13 @@ jobs:
       - *devenv
       - *rust-cache
       - &test
+        name: Run tests
         run: just test
       - &determinism
+        name: Generate determinism hashes
         run: just determinism
       - &upload-hashes
+        name: Upload determinism hashes
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: determinism-${{ runner.os }}
@@ -93,15 +103,18 @@ jobs:
       - *checkout
       - name: Install Rust from rust-toolchain.toml
         run: rustup toolchain install
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Set up Rust cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           save-if: ${{ github.ref == 'refs/heads/main' }}
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/studio/package-lock.json
-      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+      - name: Set up just
+        uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
         with:
           tool: just
       - *test
@@ -109,11 +122,12 @@ jobs:
       - *upload-hashes
 
   determinism:
-    name: Determinism (compare)
+    name: Determinism
     needs: [tests, desktop]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Download determinism hashes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: determinism-*
       - name: Compare all three platforms
@@ -132,7 +146,8 @@ jobs:
         with:
           profile: msrv
       - *rust-cache
-      - run: just msrv
+      - name: Check with the minimum supported Rust version
+        run: just msrv
 
   wasm:
     name: wasm32 and no_std
@@ -141,16 +156,18 @@ jobs:
       - *checkout
       - *devenv
       - *rust-cache
-      - run: just wasm
+      - name: Check wasm32 and no_std
+        run: just wasm
 
   doc:
-    name: Documentation
+    name: Docs
     runs-on: ubuntu-latest
     steps:
       - *checkout
       - *devenv
       - *rust-cache
-      - run: just doc
+      - name: Build documentation
+        run: just doc
 
   audit:
     name: Audit
@@ -158,7 +175,8 @@ jobs:
     steps:
       - *checkout
       - *devenv
-      - run: just audit
+      - name: Audit dependencies
+        run: just audit
 
   deny:
     name: Deny
@@ -166,7 +184,8 @@ jobs:
     steps:
       - *checkout
       - *devenv
-      - run: just deny
+      - name: Check dependencies
+        run: just deny
 
   server:
     name: Server / CLI parity and smoke tests
@@ -175,7 +194,8 @@ jobs:
       - *checkout
       - *devenv
       - *rust-cache
-      - run: just server
+      - name: Test server and CLI parity
+        run: just server
 
   package:
     name: Package
@@ -184,7 +204,8 @@ jobs:
       - *checkout
       - *devenv
       - *rust-cache
-      - run: just package
+      - name: Verify packages
+        run: just package
 
   artifacts:
     name: Artifacts
@@ -192,8 +213,8 @@ jobs:
     secrets:
       CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
 
-  e2e:
-    name: Studio / E2E
+  studio-checks:
+    name: Studio / Upgrade, visual and performance checks
     needs: artifacts
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -209,15 +230,12 @@ jobs:
       - name: Download web bundle
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: web
+          artifact-ids: ${{ needs.artifacts.outputs.web_artifact_id }}
+          merge-multiple: true
           path: target/app-release
 
       - name: Stage the web bundle and run Studio tooling tests
         run: just stage-workers target/app-release studio::build-assets studio::test
-      - name: Run Playwright
-        env:
-          SITE_DIR: ${{ github.workspace }}/target/workers/site
-        run: just studio e2e-production
       - name: Build the previous app for the offline upgrade
         run: just studio previous
       - name: Browser, accessibility, offline upgrade and visual checks
@@ -228,18 +246,8 @@ jobs:
       - name: Strict edit and Undo performance gates
         if: github.event_name == 'push'
         run: just studio perf
-      - name: Validate both Workers configurations
-        run: just check-workers
-
-      - name: Upload Playwright report
-        if: failure()
+      - name: Upload Studio test evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: demo-e2e
-          path: apps/studio/build/playwright
-          retention-days: 7
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: knotwork-studio-web-evidence-${{ github.sha }}
@@ -250,10 +258,46 @@ jobs:
             target/app-browser/visual-polish-report.json
           if-no-files-found: warn
 
-  preview:
-    name: Deploy
-    # Studio E2E runs independently while we assess hosted-runner timings.
-    needs: [fmt, clippy, determinism, doc, audit, deny, msrv, wasm, server, package, artifacts]
+  e2e:
+    name: E2E (${{ matrix.browser }})
+    needs: artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      E2E_NO_SANDBOX: "1"
+      SITE_DIR: ${{ github.workspace }}/target/workers/site
+    steps:
+      - *checkout
+      - *devenv
+
+      - name: Download web bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.artifacts.outputs.web_artifact_id }}
+          merge-multiple: true
+          path: target/app-release
+
+      - name: Exercise packaged web app
+        shell: devenv shell -- bash -eo pipefail {0}
+        run: |
+          just stage-workers target/app-release studio::build-assets
+          just studio e2e-production --project=${{ matrix.browser }}
+
+      - name: Upload browser evidence
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: studio-${{ matrix.browser }}-${{ github.run_attempt }}
+          path: apps/studio/build/playwright
+          retention-days: 7
+
+  deploy:
+    name: Deploy preview
+    needs: artifacts
     if: >-
       github.event_name == 'push' ||
       (github.event.pull_request.head.repo.full_name == github.repository &&
@@ -269,4 +313,5 @@ jobs:
     uses: ./.github/workflows/deploy.yaml
     with:
       target: preview
+      web_artifact_id: ${{ needs.artifacts.outputs.web_artifact_id }}
       sha: ${{ github.sha }}
