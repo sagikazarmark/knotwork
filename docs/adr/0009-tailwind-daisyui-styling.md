@@ -49,7 +49,7 @@ compact controls from fitting at enlarged UI scales.
 - Logical properties remain the rule for app-authored CSS (07 §9); Tailwind's `w-*`/`h-*` are physical, so sizes are `[inline-size:…]`/`[block-size:…]` or live in the `knot` layer. The 44 px targets stay in px: `min-h-11` is 38.5 px at the 14 px root. UI scale keeps working through the root `font-size` because every Tailwind unit is `rem`.
 
 **Toolchain and tests.** `apps/studio/package.json` and its lockfile pin Tailwind,
-its CLI and daisyUI. `just build-assets` generates the ignored `assets/tailwind.css`
+its CLI and daisyUI. `just build-assets` generates the ignored `assets/style.css`
 before plain `cargo` resolves `asset!()`. CI and the devenv `studio:assets`
 task use `just studio build-assets` for this. Release builds validate the version in the served stylesheet.
 Class names are complete literals in Rust (`format!("badge conf-{c}")` is invisible to the scanner): dynamic variants are written out in full or safelisted with `@source inline()`. Tests reach elements by `data-testid`, roles and ids, never by styling classes; the SVG hook classes (`strands`, `pivot-dot`, `is-hover`, `is-selected`, `overlay`, …) are not styling and keep their names.

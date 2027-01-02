@@ -55,7 +55,7 @@ def versions():
 
 def validate(public):
     public = Path(public)
-    styles = list((public / "assets").glob("tailwind-*.css"))
+    styles = list((public / "assets").glob("style-*.css"))
     assert len(styles) == 1, "missing or ambiguous stylesheet"
     pin = json.loads((APP / "package.json").read_text(encoding="utf-8"))["devDependencies"]["tailwindcss"]
     assert f"tailwindcss v{pin} " in styles[0].read_text(encoding="utf-8")[:200], f"expected tailwindcss v{pin}"

@@ -23,6 +23,6 @@ apps/studio/build/
 deploy/*/node_modules/
 deploy/*/.cloudflare/
 # Generated from apps/studio/style.css by just build-assets
-apps/studio/assets/tailwind.css
+apps/studio/assets/style.css
 apps/studio/bundle/generated/
 .wrangler/

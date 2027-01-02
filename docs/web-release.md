@@ -165,7 +165,7 @@ just build-web          # local bundle in apps/studio/dist/public
 The [Studio recipe](../apps/studio/justfile) runs `npm ci --ignore-scripts` and
 the following steps in `apps/studio/`:
 
-0. Compile `style.css` with Tailwind and daisyUI into `assets/tailwind.css`,
+0. Compile `style.css` with Tailwind and daisyUI into `assets/style.css`,
    check the application version and generate notices (below).
 1. `dx bundle --locked --platform web --release --fullstack false --debug-symbols false --wasm-split --features wasm-split --out-dir dist`:
    * profile `wasm-release` (root `Cargo.toml`): `opt-level = "s"`, `lto = true`,
@@ -190,7 +190,7 @@ the following steps in `apps/studio/`:
    precache list, and deletes hashed files earlier builds left in `assets/`
    (dx never clears it).
 4. `python3 scripts/release.py validate <public dir>` — exactly one
-   `assets/tailwind-*.css` with the pinned version in its header, split modules,
+   `assets/style-*.css` with the pinned version in its header, split modules,
    matching index/worker build identity, complete precache and offline notices.
 5. `bun tests/e2e/sizes.ts <public dir>` — mandatory size report and budget gate.
 
@@ -303,7 +303,7 @@ it and loading the release build in headless Chromium:
 | `'wasm-unsafe-eval'` | compile the app's WebAssembly | `CompileError: … Refused to compile or instantiate WebAssembly module`; blank page |
 | `'unsafe-eval'` | Dioxus 0.7's `document::eval` builds a `Function` from the script text; the app uses it for `document.title`, the a11y focus script, prefs, the time zone, `#k=` links, `beforeunload` and the service-worker registration | `EvalError … 'unsafe-eval' is not an allowed source`, then a wasm panic at start-up; blank page |
 | `style-src-attr 'unsafe-inline'` | Dioxus applies `style:` attributes with `setAttribute` (palette swatches, hidden print iframe) | 8 `style-src-attr` violations on the Editor; swatches unstyled |
-| `style-src-elem 'self'` | no inline `<style>` element exists; the one stylesheet is the hashed `assets/tailwind-*.css` generated from `style.css` (Tailwind + daisyUI + the hand-written `assets/*.css` in cascade layers, ADR 0009; `package.json` pins the Tailwind version and the release script asserts it in the served header) | — (kept strict) |
+| `style-src-elem 'self'` | no inline `<style>` element exists; the one stylesheet is the hashed `assets/style-*.css` generated from `style.css` (Tailwind + daisyUI + the hand-written `assets/*.css` in cascade layers, ADR 0009; `package.json` pins the Tailwind version and the release script asserts it in the served header) | — (kept strict) |
 | `style-src 'self' 'unsafe-inline'` | fallback for engines without `style-src-attr` (older Safari) | — |
 | `img-src blob: data:` | template thumbnails and export previews are `data:` SVG; downloads use `blob:` | thumbnails missing |
 | `frame-src blob:`, `object-src blob:` | `Printer::print_pdf` loads the PDF from a `blob:` URL in a hidden iframe (06 §5.2) | Print dialog cannot open the PDF |
