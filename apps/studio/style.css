@@ -1,5 +1,5 @@
 /* Tailwind CSS 4 + daisyUI 5 input for knotwork-studio. `just build-assets`
-   compiles it to assets/tailwind.css,
+   compiles it to assets/style.css,
    the app's ONE stylesheet, bundled by ui/mod.rs with asset!(). Nothing else
    is linked at runtime (CSP: style-src-elem 'self').
 
@@ -64,6 +64,7 @@
    complete literals in Rust; dynamic variants are written out in
    full or safelisted with `@source inline()`. */
 @source "./src";
+@source "./index.html";
 
 /* Reserve a clear text-to-caret gap at every select size, including w-auto.
    Plain utilities outrank daisyUI's size variants. */
@@ -254,4 +255,8 @@
   --knot-editor-focus: #0000c8;
   --knot-editor-guide: #0033cc;
   --knot-editor-danger: #9b1c1c;
+}
+
+@layer utilities {
+  #main:not(:empty) + #splash { display: none; }
 }

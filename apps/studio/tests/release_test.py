@@ -18,7 +18,7 @@ class ReleaseTests(unittest.TestCase):
         self.public = self.root / "public"
         (self.public / "assets").mkdir(parents=True)
         pin = json.loads((release.APP / "package.json").read_text())["devDependencies"]["tailwindcss"]
-        (self.public / "assets/tailwind-abc.css").write_text(f"/*! tailwindcss v{pin} | MIT License */")
+        (self.public / "assets/style-abc.css").write_text(f"/*! tailwindcss v{pin} | MIT License */")
         for name in ("knot_bg-abc.wasm", "module_1_routeExport_abc.wasm", "module_2_routePrint_abc.wasm"):
             (self.public / "assets" / name).write_bytes(b"test wasm")
         self.build = "1234567890abcdef"

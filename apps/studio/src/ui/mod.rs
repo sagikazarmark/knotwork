@@ -65,7 +65,8 @@ use editor::EditorShell;
 /// crate root by `just build-assets`, which `@import`s the
 /// hand-written `assets/*.css` into their cascade layers. Nothing else is
 /// linked, so the layer order cannot drift and the CSP stays `'self'`.
-const TAILWIND_CSS: Asset = asset!("/assets/tailwind.css");
+#[used]
+static STYLE: Asset = asset!("/assets/style.css", AssetOptions::css().with_static_head(true).with_minify(false));
 
 /// Routes. The Editor is the main page; New, Templates, Learn, Packs, Export,
 /// Print, Settings and the Worksheet are dialogs over it, leaves of
@@ -130,7 +131,9 @@ pub fn App() -> Element {
     // arguments from being folded into the template.
     let boot = use_hook(|| format!("{}{}", std::hint::black_box("knot."), std::hint::black_box("boot")));
     rsx! {
-        document::Stylesheet { href: TAILWIND_CSS }
+        if cfg!(all(feature = "desktop", not(target_arch = "wasm32"))) {
+            document::Stylesheet { href: STYLE }
+        }
         document::Meta { name: "knot-boot", content: boot }
         lifecycle::DocHost {
             a11y::Announcer {}

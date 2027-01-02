@@ -17,6 +17,7 @@ let
     fileset = lib.fileset.unions [
       ./src
       ./assets
+      ./index.html
       ./style.css
       ./scripts/input-toggle.mjs
       ./justfile

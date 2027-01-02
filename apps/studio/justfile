@@ -27,11 +27,11 @@ build-assets: install css
 
 [private]
 css:
-    node_modules/.bin/tailwindcss -i style.css -o assets/tailwind.css --minify
+    node_modules/.bin/tailwindcss -i style.css -o assets/style.css --minify
 
 # Rebuild the stylesheet when CSS or RSX classes change.
 watch-assets:
-    node_modules/.bin/tailwindcss -i style.css -o assets/tailwind.css --watch=always
+    node_modules/.bin/tailwindcss -i style.css -o assets/style.css --watch=always
 
 # Serve Studio with Dioxus.
 [positional-arguments]
