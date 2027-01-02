@@ -1,32 +1,17 @@
+[web.app]
+title = "Knotwork Studio"
+
 [application]
 name = "Knotwork Studio"
-# Copied verbatim to the web build's root: manifest.webmanifest, sw.js (its
-# precache list is filled in by `examples/pwa_precache.rs` after the build)
-# and icons/. `index.html` in this directory is the page template.
-public_dir = "public"
 
 [web]
 # Brotli siblings (`*.br`) of every asset, for static hosts that serve them.
 pre_compress = true
 
-[web.app]
-title = "Knotwork Studio"
-
 [web.wasm_opt]
 # dx runs wasm-opt on every release web build; "z" is its default, stated so
 # the size budget (docs/web-release.md) does not hang on a dx default.
 level = "z"
-
-[web.watcher]
-index_on_404 = true
-watch_path = ["src", "assets", "public", "index.html"]
-
-[web.resource]
-style = []
-script = []
-
-[web.resource.dev]
-script = []
 
 [bundle]
 identifier = "cc.knotwork.studio"
